@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261202T075313Z-b1268ebce8",
+  "task_id": "river-dorm-20261202",
+  "timestamp_utc": "2026-12-02T07:53:13.878744+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "PR 28 live: both host directions passed on normal public Pages with Tencent rooms and independently decoded team QRs. Physical iPhone and campus Wi-Fi remain field tests. Playable dorm/solo links delivered via personal SeaTalk (acknowledged).",
+  "commit_shas": [
+    "2e67ee9245bd47e59240590d6f9431707ada25d8"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

@@ -917,3 +917,7 @@ Riverfall PR 27 is live: PC and emulated mobile opened one-click invitations in 
 ## Sync note - 2026-12-02T15:47:33.3920814+08:00
 
 Dorm room opt-in candidate: two Chromium profiles swapped host roles; QR decoding, side choice and explicit start with 2 humans/6 AI passed locally. Public validation pending. Unrelated private-vault changes preserved.
+
+## Sync note - 2026-12-02T15:53:13.4744886+08:00
+
+PR 28 live: both host directions passed on normal public Pages with Tencent rooms and independently decoded team QRs. Physical iPhone and campus Wi-Fi remain field tests. Playable dorm/solo links delivered via personal SeaTalk (acknowledged).
