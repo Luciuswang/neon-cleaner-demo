@@ -21,7 +21,7 @@ export function lowerSkySun(image,sunPixel,degrees=AFTERRAIN_LIGHT.elevation,tin
  return{data:output,sunPixel:newSun,scale};
 }
 
-// Shared default-river daylight preset: clear 67-degree noon. PC runtime, mobile runtime and
-// tools/bake-mobile-maps.mjs all read elevation/sunU/tint/env from here; sun azimuth (sunU) is unchanged.
-// Brilliant sunny grade: energetic neutral-warm key, full exposure, cool sky fill and cool-neutral ground bounce for shade.
-export const AFTERRAIN_LIGHT=Object.freeze({elevation:67,sunU:.36,tint:Object.freeze([1,1,1]),env:.85,sun:7,ambient:1.9,exposure:1.06,sky:1,key:0xfff6ea,skyFill:0xbcd6f8,groundFill:0x9a9ea4});
+// Shared default-river daylight preset: clear 49-degree 10:30 morning. PC runtime, mobile runtime and
+// tools/bake-mobile-maps.mjs all read elevation/sunU/tint/env from here; sun azimuth (sunU) is nudged slightly for the morning angle.
+// Clear morning grade: subtle warm-peach key (not sunset), moderate exposure, slightly cool blue-violet sky fill and ground bounce for shade.
+export const AFTERRAIN_LIGHT=Object.freeze({elevation:49,sunU:.385,tint:Object.freeze([1,.985,.96]),env:.8,sun:6.3,ambient:1.75,exposure:1,sky:1,key:0xffe8d0,skyFill:0xb6c6f6,groundFill:0x9090a4});

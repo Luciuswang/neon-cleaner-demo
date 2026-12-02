@@ -20,7 +20,7 @@ export const GRASS_VARIANTS=Object.freeze([
 ].map(v=>Object.freeze({...v,range:Object.freeze(v.range)})));
 export const meadowSuperseded=(x,z)=>!outside(x,z)&&Math.abs(x)>riverWidth(z)+1.5;
 export function grassBatches(plan){
- const grass=[...plan.low,...plan.medium,...plan.tall].filter(p=>!((p.variant===4||p.variant===5)&&meadowSuperseded(p.x,p.z)));
+ const grass=[...plan.low,...plan.medium,...plan.tall].filter(p=>p.variant>=6); // curled low Bermuda (0-3) and broad leafy (4-5) stay in the plan but are not drawn; upright grasses only
  return GRASS_VARIANTS.map((spec,variant)=>({...spec,variant,placements:grass.filter(p=>p.variant===variant)}));
 }
 export function inGrassGap(x,z,gaps,padding=0){
@@ -236,7 +236,7 @@ diffuseColor.rgb*=mix(vec3(.62,.68,.74),vec3(1.12,1.08,.93),smoothstep(.36,.95,v
  // decorative only (raycast no-op, no collider), every blade capped below .48m.
  const ribbon=(()=>{
   let s=71933;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
-  const MAX_BLADES=6000,MAX_H=.46,MAX_DRIFTS=16,pos=[],col=[],nor=[],idx=[],drifts=[];let blades=0,flecks=0,rejected=0,maxH=0;
+  const MAX_BLADES=0/* coarse curved ribbon layer not drawn (was 6000) */,MAX_H=.46,MAX_DRIFTS=16,pos=[],col=[],nor=[],idx=[],drifts=[];let blades=0,flecks=0,rejected=0,maxH=0;
   const ok=(x,z)=>{if(meadowSuperseded(x,z)||!grassAllowed(x,z,.6)||inGrassGap(x,z,plan.gaps,.5))return false;for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;if(!grassAllowed(x+Math.cos(a)*.35,z+Math.sin(a)*.35,.6))return false}return true};
   // The low-frequency field keeps broad areas bare: drifts never fill every gap.
   const field=(x,z)=>Math.sin(x*.21+1.3)*Math.cos(z*.17-.6)+.5*Math.sin((x+z)*.09+2.1);
@@ -319,5 +319,5 @@ normal=normalize(vNormal);`)};
  })();
  const polish=polishOptions?buildEnvironmentPolish({T,world,...polishOptions,grassSource:assets[4].scene.getObjectByName('grass_bermuda_01_small_a'),treeSources:[assets[0].scene,assets[2].scene]}):null;
  const triangles=batches.reduce((n,b)=>n+b.triangles,0)+ribbon.triangles+bankCards.info.triangles,shadowTriangles=batches.filter(b=>b.shadow).reduce((n,b)=>n+b.triangles,0);
- return{update(t){time.value=t;polish?.update(t)},setWeather(w){polish?.setWeather(w)},info(){return{revision:'wildbank-mixed-posture-r3-plus-meadow-canopy',counts,drawCalls:meshes.length,triangles,shadowCalls:batches.filter(b=>b.shadow).length,shadowTriangles,polish:polish?.info(),patches:plan.patches.length,clumps:plan.clumps.length,bareIntervals:plan.gaps.map(g=>({...g})),infill:{added:0,removed:true},bankCards:bankCards.info,ribbonMeadow:ribbon.info,crownLight:'height-graded leaf shader on tree and shrub leaves; maps, roots and geometry unchanged',treeCollidersNeeded:0,source:'Poly Haven CC0 trees/low Bermuda; ambientCG CC0 narrow blades; accepted original near forest and grass clusters plus separately budgeted meadow/mineral/distant canopy layer',limits:'CPU geometry budgets only; main must validate frame times and visual quality'}}};
+ return{update(t){time.value=t;polish?.update(t)},setWeather(w){polish?.setWeather(w)},info(){return{revision:'wildbank-mixed-posture-r3-plus-meadow-canopy',counts,drawCalls:meshes.length,triangles,shadowCalls:batches.filter(b=>b.shadow).length,shadowTriangles,polish:polish?.info(),patches:plan.patches.length,clumps:plan.clumps.length,bareIntervals:plan.gaps.map(g=>({...g})),infill:{added:0,removed:true},bankCards:bankCards.info,ribbonMeadow:ribbon.info,crownLight:'height-graded leaf shader on tree and shrub leaves; maps, roots and geometry unchanged',treeCollidersNeeded:0,source:'Poly Haven CC0 trees; ambientCG CC0 upright blades (low Bermuda, broad leafy and ribbon layers planned but not drawn); accepted original near forest and grass clusters plus separately budgeted meadow/mineral/distant canopy layer',limits:'CPU geometry budgets only; main must validate frame times and visual quality'}}};
 }

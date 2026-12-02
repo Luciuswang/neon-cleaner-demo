@@ -136,18 +136,37 @@ function cleanPlayer(p) {
     hp: num(p.hp, 0, 1000), mag: int(p.mag, 0, 999),
     reload: typeof p.reload === 'boolean' ? p.reload : num(p.reload, 0, 60),
     kills: int(p.kills, 0, 9999), shots: int(p.shots, 0, 1e6),
+    ...(p.shield == null ? {} : { shield: int(p.shield, 0, 25) }), // optional match-only gear; older hosts omit it
   };
+}
+
+// Match-only gear drops (transient room state, never persisted). Returns null on any malformed entry.
+function cleanDrops(list) {
+  if (!Array.isArray(list) || list.length > 32) return null;
+  const out = [], ids = new Set();
+  for (const d of list) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    if (!Number.isFinite(d.id) || d.id <= 0 || d.id > Number.MAX_SAFE_INTEGER || ids.has(d.id)) return null;
+    if (!Number.isFinite(d.x) || !Number.isFinite(d.y) || !Number.isFinite(d.z)) return null;
+    if (d.team !== 0 && d.team !== 1) return null;
+    ids.add(d.id);
+    out.push({ id: d.id, x: num(d.x, -1e4, 1e4), y: num(d.y, -1e4, 1e4), z: num(d.z, -1e4, 1e4), team: d.team });
+  }
+  return out;
 }
 
 function cleanSnapshot(s) {
   if (!s || typeof s !== 'object' || !PHASES.includes(s.phase)) return null;
   if (!Array.isArray(s.players) || s.players.length > MAX_SLOTS) return null;
   if (!Array.isArray(s.score) || s.score.length !== 2) return null;
-  const players = [], seen = new Set();
+  const players = [], seen = new Set(), live = s.phase === 'live';
+  const drops = live && s.drops != null ? cleanDrops(s.drops) : undefined; // gear exists only in the live phase
+  if (drops === null) return null;
   for (const raw of s.players) {
     if (raw == null) continue; // sparse seats: empty slots may arrive as null
     const p = cleanPlayer(raw);
     if (!p || seen.has(p.slot)) return null;
+    if (!live) delete p.shield;
     seen.add(p.slot);
     players.push(p);
   }
@@ -155,6 +174,7 @@ function cleanSnapshot(s) {
     seq: int(s.seq, 0, Number.MAX_SAFE_INTEGER), round: int(s.round, 0, 999), phase: s.phase,
     seconds: num(s.seconds, 0, 1e5), score: [int(s.score[0], 0, 999), int(s.score[1], 0, 999)],
     winner: s.winner === 0 || s.winner === 1 ? s.winner : -1, players,
+    ...(drops ? { drops } : {}),
   };
 }
 
