@@ -14,6 +14,18 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
+    },
+    "river-room-tencent-20261202": {
+      "base_commit": "ed1177663f74cb2ef90e336182f89d0030539622",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-02T11:36:34.586781+00:00",
+      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
+      "scopes": [
+        "docs/tasks/river-room-tencent-20261202.md",
+        "docs/handoff.md"
+      ],
+      "task_id": "river-room-tencent-20261202",
+      "updated_at": "2026-12-02T03:36:34.586781+00:00"
     }
   },
   "schema": 1
