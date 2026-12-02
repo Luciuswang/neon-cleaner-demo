@@ -1,0 +1,26 @@
+{
+  "pr": 30,
+  "publicCommit": "8a0a0d232dacb9299e59276643d43d6c62c41864",
+  "sourceCommit": "df7ad90af5dd085b6dfb9f369bc11dd973cb0aa5",
+  "url": "https://luciuswang.github.io/neon-cleaner-demo/sunbreak/river/",
+  "uploaded": true,
+  "liveVerified": true,
+  "matches": [
+    "index.html",
+    "dorm.html",
+    "squads-cloud.js",
+    "squads-sim.js",
+    "squads-view.js",
+    "afterrain-light.js",
+    "world.js",
+    "wall-meadow.js",
+    "vegetation.js",
+    "field-gear.js",
+    "weapon.js",
+    "reload-pose.js",
+    "mobile-world.js",
+    "mobile-ecology.js",
+    "assets/mobile-look/sky.jpg"
+  ],
+  "publicRelayFieldGear": false
+}

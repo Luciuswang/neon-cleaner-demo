@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261202T090633Z-965240a31e",
+  "task_id": "river-midmorning-loot-20261202",
+  "timestamp_utc": "2026-12-02T09:06:33.407709+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall morning release 30 verified on Pages, public solo both profiles and paired friend room passed; SeaTalk delivered. Tencent field-gear capability still off.",
+  "commit_shas": [
+    "df7ad90af5dd085b6dfb9f369bc11dd973cb0aa5"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

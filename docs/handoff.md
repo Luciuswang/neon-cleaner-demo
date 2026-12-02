@@ -933,3 +933,7 @@ Pages PR 29 live, both browser host directions passed using the real room servic
 ## Sync note - 2026-12-02T16:57:40.7475769+08:00
 
 Riverfall 10:30 lighting and session armor pass local game, render and relay tests; public verification pending. See river-midmorning-loot-20261202.
+
+## Sync note - 2026-12-02T17:06:33.0086026+08:00
+
+Riverfall morning release 30 verified on Pages, public solo both profiles and paired friend room passed; SeaTalk delivered. Tencent field-gear capability still off.

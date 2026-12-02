@@ -1,0 +1,242 @@
+{
+  "pass": true,
+  "dir": "pc-host",
+  "edge": true,
+  "local": false,
+  "timing": {
+    "createMs": 131,
+    "prepareMs": 63047,
+    "switchClicks": 1,
+    "startMs": 3496,
+    "snapshot": {
+      "phase": "warmup",
+      "humans": 2,
+      "bots": 6
+    },
+    "countdown": {
+      "installed": [
+        true,
+        true
+      ],
+      "host": {
+        "ok": true,
+        "source": "element",
+        "values": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "decreasing": true,
+        "sawWarmup": true,
+        "sawLive": true,
+        "goneInLive": true,
+        "phases": [
+          "lobby",
+          "warmup",
+          "live"
+        ],
+        "dropped": 0,
+        "samples": [
+          {
+            "p": "lobby",
+            "e": null,
+            "t": null,
+            "ms": 0
+          },
+          {
+            "p": "warmup",
+            "e": 6,
+            "t": null,
+            "ms": 144
+          },
+          {
+            "p": "warmup",
+            "e": 5,
+            "t": null,
+            "ms": 2044
+          },
+          {
+            "p": "warmup",
+            "e": 4,
+            "t": null,
+            "ms": 3383
+          },
+          {
+            "p": "warmup",
+            "e": 3,
+            "t": null,
+            "ms": 4383
+          },
+          {
+            "p": "warmup",
+            "e": 2,
+            "t": null,
+            "ms": 5381
+          },
+          {
+            "p": "warmup",
+            "e": 1,
+            "t": 1,
+            "ms": 6420
+          },
+          {
+            "p": "warmup",
+            "e": 0,
+            "t": null,
+            "ms": 7381
+          },
+          {
+            "p": "live",
+            "e": null,
+            "t": null,
+            "ms": 7423
+          }
+        ]
+      },
+      "guest": {
+        "ok": true,
+        "source": "element",
+        "values": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "decreasing": true,
+        "sawWarmup": true,
+        "sawLive": true,
+        "goneInLive": true,
+        "phases": [
+          "lobby",
+          "warmup",
+          "live"
+        ],
+        "dropped": 0,
+        "samples": [
+          {
+            "p": "lobby",
+            "e": null,
+            "t": null,
+            "ms": 0
+          },
+          {
+            "p": "warmup",
+            "e": 6,
+            "t": null,
+            "ms": 1454
+          },
+          {
+            "p": "warmup",
+            "e": 5,
+            "t": null,
+            "ms": 3495
+          },
+          {
+            "p": "warmup",
+            "e": 4,
+            "t": null,
+            "ms": 3826
+          },
+          {
+            "p": "warmup",
+            "e": 3,
+            "t": null,
+            "ms": 4805
+          },
+          {
+            "p": "warmup",
+            "e": 2,
+            "t": null,
+            "ms": 5795
+          },
+          {
+            "p": "warmup",
+            "e": 1,
+            "t": 1,
+            "ms": 6771
+          },
+          {
+            "p": "warmup",
+            "e": 0,
+            "t": null,
+            "ms": 7756
+          },
+          {
+            "p": "live",
+            "e": null,
+            "t": null,
+            "ms": 8420
+          }
+        ]
+      }
+    }
+  },
+  "failures": [],
+  "missing": [],
+  "status": {
+    "at": "bridgeOnce",
+    "prepared": [
+      false,
+      true
+    ],
+    "bridge": "null",
+    "host": {
+      "playing": true,
+      "seats": [
+        "1/4",
+        "1/4"
+      ],
+      "frame": true,
+      "go": "disabled",
+      "phase": "live",
+      "connected": "1",
+      "slot": "0",
+      "bridgeFrame": true
+    },
+    "guest": {
+      "playing": true,
+      "seats": [
+        "1/4",
+        "1/4"
+      ],
+      "frame": true,
+      "go": "hidden",
+      "phase": "live",
+      "connected": "1",
+      "slot": "1",
+      "bridgeFrame": true
+    },
+    "pageErrors": {
+      "host": [],
+      "guest": []
+    }
+  },
+  "steps": [
+    "no3dBeforeCreate",
+    "hostAlone",
+    "share0",
+    "qr0",
+    "share1",
+    "qr1",
+    "sameRoom",
+    "guestJoin",
+    "guestSwitch",
+    "countsMatch",
+    "roomLock",
+    "connected",
+    "notPlayingYet",
+    "goState",
+    "bothPlaying",
+    "slotsDiffer",
+    "snapshot",
+    "countdown",
+    "bridgeOnce"
+  ]
+}
