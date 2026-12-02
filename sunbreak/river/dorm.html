@@ -56,6 +56,9 @@ header{padding-bottom:.75rem;border-bottom:1px dashed var(--line)}
   font-size:.92rem;border-radius:0 6px 6px 0;
 }
 section{margin-top:1rem}
+#count{position:sticky;top:.5rem;z-index:3;display:flex;flex-direction:column;align-items:center;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;padding:.35rem 1.5rem .5rem;background:#05080f;border:2px solid var(--amber);border-radius:12px;text-align:center;pointer-events:none}
+#countn{font:800 clamp(3rem,16vmin,5.5rem)/1 ui-monospace,Consolas,monospace;color:#fff;font-variant-numeric:tabular-nums}
+#countl{font-weight:700;font-size:.95rem;color:var(--amber)}
 .card{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:1rem}
 .note{color:var(--dim);font-size:.88rem}
 .stack>*+*{margin-top:.75rem}
@@ -140,10 +143,12 @@ footer p+p{margin-top:.35rem}
     </section>
 
     <section id="hall" class="stack" aria-labelledby="hall-h" hidden>
+      <div id="count" hidden><b id="countn" aria-hidden="true"></b><span id="countl"></span></div>
       <div class="card meta">
         <h2 id="hall-h">房间</h2>
         <span id="code" aria-label="房间码">――――</span>
         <span id="mapstate" class="note">地图准备中</span>
+        <span id="boot" class="note"></span>
       </div>
 
       <div class="split" id="lobby">

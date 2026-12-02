@@ -1,9 +1,23 @@
 {
-  "generated": "2026-11-24T06:16:57.335Z",
+  "generated": "2026-12-02T08:17:32.472Z",
+  "skyPreset": {
+    "source": "afterrain-light.js AFTERRAIN_LIGHT",
+    "sunU": 0.36,
+    "elevation": 67,
+    "tint": [
+      1,
+      1,
+      1
+    ]
+  },
   "sources": [
     {
       "file": "assets/afterrain-light/kloofendal_43d_clear_puresky_2k.hdr",
       "sha256": "462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6"
+    },
+    {
+      "file": "afterrain-light.js",
+      "sha256": "bcee0a51969be258a6a499ec56212b51e307740490acb0b127c79fdb1ab4ab39"
     },
     {
       "file": "procedural-materials.js",
@@ -11,7 +25,7 @@
     },
     {
       "file": "tools/bake-mobile-maps.mjs",
-      "sha256": "e70ba536dfdc435fd7a8d16fcc8853c67281fc8c7c30c4574453ceebc121047b"
+      "sha256": "329626b7d16cdca37b05e4ecc492bdbe30555e97dc0af5f8cbf457378f2fad15"
     },
     {
       "file": "tools/bake-mobile-trees.mjs",
@@ -28,7 +42,7 @@
   ],
   "provenance": [
     "*-color/-normal/-roughness.jpg: createProceduralBaker 512 bake of PROCEDURAL_FAMILIES, RGB taken without alpha compositing, roughness = ORM green, resized to 256x256.",
-    "sky.jpg: assets/afterrain-light/kloofendal_43d_clear_puresky_2k.hdr via python/cv2 — brightest texel rotated to u=.36, sun lowered to 26deg with atan(tan(elevation)/scale), warmed, 1024x512, ACES filmic + sRGB.",
+    "sky.jpg: assets/afterrain-light/kloofendal_43d_clear_puresky_2k.hdr via python/cv2 — brightest texel rotated to u=0.36, sun remapped to 67deg with atan(tan(elevation)/scale), tint 1/1/1 (R/G/B) from the shared AFTERRAIN_LIGHT preset, 1024x512, ACES filmic + sRGB.",
     "tree-0.png, tree-1.png: produced by the separate tree tool; only hashed here."
   ],
   "files": [
@@ -124,8 +138,8 @@
     },
     {
       "file": "assets/mobile-look/sky.jpg",
-      "sha256": "42c21ed24d8a7ca4c4fba76c769704ed74942e13f2d82b30486556b508cb6ca6",
-      "bytes": 27489
+      "sha256": "24d7435446297f6cf9fc7e9875f91500548a5900d334e735482b0d8b7242f844",
+      "bytes": 29486
     },
     {
       "file": "assets/mobile-look/stone-color.jpg",
