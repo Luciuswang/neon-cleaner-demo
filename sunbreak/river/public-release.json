@@ -1,7 +1,7 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "91dad7d6c61461e9ed815fb14b7ffa208e4ebabb",
-  "created": "2026-11-26T08:30:09.949Z",
+  "sourceCommit": "b1db54b8bf01d1d5b84d49d531d374f1dfbd5dde",
+  "created": "2026-12-02T06:01:49.569Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
@@ -280,9 +280,14 @@
       "sha256": "42517d0bcb81eac32787a69aeaf57fe3588bd9acecdc846613fc2c8fc4a59fa8"
     },
     {
+      "path": "squads-cloud.js",
+      "bytes": 14005,
+      "sha256": "cfe1fcbd44c7361f19ee440d157b6bd5b3feac96675de498a7a3dc3120e43738"
+    },
+    {
       "path": "squads-view.js",
-      "bytes": 43025,
-      "sha256": "329ec27f78e8029e62ce43ee7a4c05138de0624df8aa406e066fb66ce39892ae"
+      "bytes": 45290,
+      "sha256": "ba067e5765ed606e9c5841cc3830073832a55758c0d0112482eb39f0ae0f5de3"
     },
     {
       "path": "peer-runtime.js",
