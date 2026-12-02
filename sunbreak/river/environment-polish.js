@@ -78,7 +78,8 @@ export function buildEnvironmentPolish({T,world,renderer,grassSource,treeSources
   mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);meshes.push(mesh);triangles+=(g.index?.count||g.attributes.position.count)/3*ps.length;return mesh;
  };
  grassSource.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(grassSource),center=box.getCenter(new T.Vector3()),height=box.max.y-box.min.y;
- grassSource.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);geo.translate(-center.x,-box.min.y,-center.z);geo.scale(1/height,1/height,1/height);
+ const drawLowMeadow=false; // curled low Bermuda scatter is planned (RNG/layout preserved) but not drawn
+ grassSource.traverse(o=>{if(!drawLowMeadow||!o.isMesh)return;const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);geo.translate(-center.x,-box.min.y,-center.z);geo.scale(1/height,1/height,1/height);
   const mat=o.material.clone();mat.name='dense-low-meadow';mat.roughness=.93;mat.metalness=0;mat.envMapIntensity=.44;mat.alphaTest=.35;mat.transparent=false;mat.side=T.DoubleSide;mat.forceSinglePass=true;
   mat.normalScale?.multiplyScalar(.5);mat.aoMapIntensity=.2;
   mat.onBeforeCompile=s=>{s.uniforms.meadowTime=clock;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float meadowTime;varying float meadowHeight;').replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -123,6 +124,6 @@ export function buildEnvironmentPolish({T,world,renderer,grassSource,treeSources
   g.setAttribute('treeSpecies',new T.InstancedBufferAttribute(new Float32Array(ps.map(p=>p.species)),1));g.setAttribute('treeYaw',new T.InstancedBufferAttribute(new Float32Array(ps.map(p=>p.yaw)),1));
   const mesh=add(g,forestMat,ps,'distant-layered-forest-'+side,(p,d)=>{d.rotation.set(0,0,0);d.scale.setScalar(p.height*1.18)});mesh.castShadow=false;mesh.receiveShadow=false;mesh.boundingSphere.radius+=20;
  }
- const info=()=>({revision:ENVIRONMENT_POLISH_REVISION,grass:plan.grass.length,patches:plan.patches.length,grit:plan.grit.length,distantTrees:plan.forest.length,triangles,drawCalls:meshes.length,shadowDraws:0,atlas:[2048,1024],atlasBytesWithMips:2048*1024*4*4/3,maxSupportDetail:.028,source:'existing CC0 grass, stone and four actual rendered source-tree views; original close 3D forest unchanged',limitation:'Distant canopy uses orientation-selected whole-tree cards, baked sun with weather tint, no close-up parallax/self-shadow'});
+ const info=()=>({revision:ENVIRONMENT_POLISH_REVISION,grass:drawLowMeadow?plan.grass.length:0,plannedGrass:plan.grass.length,patches:plan.patches.length,grit:plan.grit.length,distantTrees:plan.forest.length,triangles,drawCalls:meshes.length,shadowDraws:0,atlas:[2048,1024],atlasBytesWithMips:2048*1024*4*4/3,maxSupportDetail:.028,source:'existing CC0 grass, stone and four actual rendered source-tree views; original close 3D forest unchanged',limitation:'Distant canopy uses orientation-selected whole-tree cards, baked sun with weather tint, no close-up parallax/self-shadow'});
  return{update(t){clock.value=t},setWeather(w){forestMat.color.setRGB(w===0?1:.55,w===0?1:.66,w===0?1:.74)},info};
 }

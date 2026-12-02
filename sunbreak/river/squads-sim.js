@@ -25,6 +25,8 @@ const HP = 100, DAMAGE = 25, MAG = 30;
 const FIRE_INTERVAL = 0.105, RELOAD_TIME = 2.25;
 const RANGE = 90, RAY_STEP = 0.15, HIT_RADIUS = 0.45;
 const PITCH_LIMIT = 1.5;
+// Match-only field gear: one vest pouch per eliminated actor, opponents of the previous owner only.
+const SHIELD_MAX = 25, PICKUP_R = 1.6, PICKUP_Y = 2.5, MAX_DROPS = 8;
 const BOT_TURN = 3.2, BOT_REACT = 0.7, BOT_SPREAD = 0.03, BOT_AIM_OK = 0.08, BOT_RANGE = 20;
 // Bot-only burst fire: 0.5s burst, then ~0.9-1.2s pause on a per-bot clock (human weapons untouched).
 // Every bot gets the same reaction time and burst length; only the pause varies slightly.
@@ -183,18 +185,19 @@ function sanitize(p) {
 }
 
 // ---------- match ----------
-export function createMatch({ waiting = false } = {}) {
+export function createMatch({ waiting = false, fieldGear = true } = {}) {
   const rand = rng32(0x52495646);
   const players = [];
   let seq = 0, round = 1, phase = waiting ? 'lobby' : 'warmup', seconds = waiting ? 0 : FIRST_WARMUP;
   let winner = -1, acc = 0;
   const score = [0, 0];
+  let drops = [], dropId = 0; // in-memory only, cleared with the round
 
   for (let slot = 0; slot < SEATS; slot++) {
     players.push({
       slot, team: slot % 2, bot: true,
       x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
-      hp: HP, mag: MAG, reload: 0, cooldown: 0, kills: 0, shots: 0,
+      hp: HP, mag: MAG, reload: 0, cooldown: 0, kills: 0, shots: 0, shield: 0,
       in: neutralInput(), age: 0,
       ai: { field: null, target: -1, repath: 0, seen: 0, strafe: 1, strafeT: 0, stuck: 0, dodge: 0, dodgeA: 0 },
     });
@@ -202,11 +205,12 @@ export function createMatch({ waiting = false } = {}) {
   resetRound();
 
   function resetRound() {
+    drops = [];
     for (const p of players) {
       const [x, z] = spawnPoint(p.slot);
       p.x = x; p.z = z; p.y = ground(x, z);
       p.pitch = 0;
-      p.hp = HP; p.mag = MAG; p.reload = 0; p.cooldown = 0;
+      p.hp = HP; p.mag = MAG; p.reload = 0; p.cooldown = 0; p.shield = 0;
       p.in = neutralInput(); p.age = 0;
       const a = p.ai;
       {
@@ -286,10 +290,33 @@ export function createMatch({ waiting = false } = {}) {
         if (y < e.y || y > e.y + HEIGHT) continue;
         const ex = x - e.x, ez = z - e.z;
         if (ex * ex + ez * ez > HIT_RADIUS * HIT_RADIUS) continue;
-        e.hp = Math.max(0, e.hp - DAMAGE);
-        if (e.hp === 0) p.kills++;
+        let dmg = DAMAGE;
+        if (e.shield > 0) { const ab = Math.min(e.shield, dmg); e.shield -= ab; dmg -= ab; } // shield absorbs before HP
+        e.hp = Math.max(0, e.hp - dmg);
+        if (e.hp === 0) { p.kills++; dropGear(e); }
         return;
       }
+    }
+  }
+
+  // ----- field gear: host-authoritative drop and walk-over pickup -----
+  function dropGear(e) {
+    e.shield = 0;
+    if (fieldGear) drops.push({ id: ++dropId, x: e.x, y: e.y, z: e.z, team: e.team });
+    if (drops.length > MAX_DROPS) drops.shift();
+  }
+  function collectGear() {
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      let best = null, bd = PICKUP_R * PICKUP_R;
+      for (const p of players) {
+        if (p.hp <= 0 || p.team === d.team || p.shield >= SHIELD_MAX) continue; // alive opponents of the previous owner only
+        if (Math.abs(p.y - d.y) > PICKUP_Y) continue;
+        const dx = p.x - d.x, dz = p.z - d.z, q = dx * dx + dz * dz;
+        if (q > bd) continue;
+        if (!best || q < bd) { best = p; bd = q; }
+      }
+      if (best) { best.shield = SHIELD_MAX; drops.splice(i, 1); } // once only
     }
   }
 
@@ -446,6 +473,8 @@ export function createMatch({ waiting = false } = {}) {
     winner = w;
     if (w >= 0) score[w]++;
     phase = 'result'; seconds = RESULT_TIME;
+    drops = [];
+    for (const p of players) p.shield = 0;
   }
 
   function tick(dt) {
@@ -476,6 +505,7 @@ export function createMatch({ waiting = false } = {}) {
       if (p.bot) botStep(p, dt); else humanStep(p, dt);
     }
     seconds -= dt;
+    collectGear();
     const { alive, health } = tally();
     if (alive[0] === 0 || alive[1] === 0) {
       endRound(alive[0] > 0 ? 0 : alive[1] > 0 ? 1 : -1);
@@ -501,6 +531,7 @@ export function createMatch({ waiting = false } = {}) {
       seq, round, phase,
       seconds: r3(Math.max(0, seconds)),
       score: [score[0], score[1]],
+      drops: phase === 'live' ? drops.map((d) => ({ id: d.id, x: r3(d.x), y: r3(d.y), z: r3(d.z), team: d.team })) : [],
       winner,
       players: (phase === 'lobby' ? players.filter((p) => !p.bot) : players).map((p) => ({
         slot: p.slot, team: p.team, bot: p.bot,
@@ -508,6 +539,7 @@ export function createMatch({ waiting = false } = {}) {
         yaw: r3(p.yaw), pitch: r3(p.pitch),
         hp: p.hp, mag: p.mag, reload: r3(p.reload),
         kills: p.kills, shots: p.shots,
+        shield: p.shield | 0,
       })),
     };
   }

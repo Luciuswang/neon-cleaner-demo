@@ -8,15 +8,15 @@ import * as desktop from './vegetation.js';
 const FOLIAGE='./river/assets/foliage-revision/',WILD='./river/assets/wild-grass/',LOOK='./river/assets/mobile-look/';
 const NEAR_H=[11.6,10.4],FAR_H=[14,12.8],SHRUB_H=3.2;      // identical to desktop species heights
 const TREE_TRI_BUDGET=300000,MAX_3D_PER_SPECIES=10,MAX_3D_SHRUBS=8,GRASS_TRI_BUDGET=240000;
-// Desktop variant index -> one of the two wild grass GLBs that mobile loads (true heights retained).
-const GRASS_SOURCE=[0,0,0,0,0,0,1,1],GRASS_NODES=['wild_leafy_a','wild_upright_a'];
+// Desktop variant index -> whether it is an upright type; mobile loads and draws only the upright GLB (true heights retained).
+const UPRIGHT_VARIANT=[false,false,false,false,false,false,true,true],GRASS_NODE='wild_upright_a';
 
 export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHeight,riverWidth:rwArg=layoutWidth}){
  const plan=desktop.vegetationPlan();
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),texLoader=new T.TextureLoader();
- const [tree0,tree1,grassA,grassB,bb0,bb1]=await Promise.all([
+ const [tree0,tree1,grassB,bb0,bb1]=await Promise.all([
   loader.loadAsync(FOLIAGE+'island_tree_01-far.glb'),loader.loadAsync(FOLIAGE+'tree_small_02-far.glb'),
-  loader.loadAsync(WILD+'wild_leafy_a.glb'),loader.loadAsync(WILD+'wild_upright_a.glb'),
+  loader.loadAsync(WILD+'wild_upright_a.glb'),
   texLoader.loadAsync(LOOK+'tree-0.png'),texLoader.loadAsync(LOOK+'tree-1.png')]);
  const meshes=[],batches=[],textures=new Set(),dummy=new T.Object3D(),color=new T.Color();
  const stats={trees3D:0,shrubs3D:0,treeBillboards:0,infillBillboards:0,horizonBillboards:0,grassRoots:0,grassKeptFraction:1};
@@ -165,18 +165,17 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
  });
  // ---------- grass: desktop clump positions, original alpha maps, true .12–.55 m heights
  const GRASS_HEIGHT=desktop.GRASS_VARIANTS?desktop.GRASS_VARIANTS.map(v=>v.height):[.14,.18,.22,.23,.34,.22,.48,.48];
- const grassBaked=[grassA,grassB].map((gltf,i)=>bake(gltf.scene.getObjectByName(GRASS_NODES[i])||gltf.scene,()=>true));
- const roots=[...plan.low,...plan.medium,...plan.tall].filter(p=>!(GRASS_SOURCE[p.variant]===0&&desktop.meadowSuperseded(p.x,p.z)));
- const grassTotal=roots.reduce((a,p)=>a+grassBaked[GRASS_SOURCE[p.variant]??0].triangles,0);
+ const grassBaked=bake(grassB.scene.getObjectByName(GRASS_NODE)||grassB.scene,()=>true);
+ const roots=[...plan.low,...plan.medium,...plan.tall].filter(p=>UPRIGHT_VARIANT[p.variant]===true); // curled Bermuda/leafy types are not drawn on mobile; upright only
+ const grassTotal=roots.length*grassBaked.triangles;
  const keep=Math.min(1,GRASS_TRI_BUDGET/Math.max(1,grassTotal));
- const grassItems=[[],[]];
+ const grassItems=[];
  roots.forEach((p,i)=>{
   if(keep<1&&hash(p.clumpId??i)>keep)return;                  // thin whole clumps, never single blades out of a cluster
-  grassItems[GRASS_SOURCE[p.variant]??0].push({p,h:GRASS_HEIGHT[p.variant]??.3});
+  grassItems.push({p,h:GRASS_HEIGHT[p.variant]??.3});
  });
- stats.grassRoots=grassItems[0].length+grassItems[1].length;stats.grassKeptFraction=roots.length?stats.grassRoots/roots.length:1;
- instance3D(grassBaked[0],grassItems[0],'grass-leafy',true);
- instance3D(grassBaked[1],grassItems[1],'grass-upright',true);
+ stats.grassRoots=grassItems.length;stats.grassKeptFraction=roots.length?stats.grassRoots/roots.length:1;
+ instance3D(grassBaked,grassItems,'grass-upright',true);
 
  // ---------- actual measurement
  const sum=kind=>batches.filter(b=>!kind||b.kind===kind).reduce((a,b)=>a+b.triangles,0);
@@ -185,7 +184,7 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
   textures:textures.size,billboardTextures:2,
   trees3D:stats.trees3D,shrubs3D:stats.shrubs3D,treeBillboards:stats.treeBillboards,infillBillboards:stats.infillBillboards,
   horizonBillboards:stats.horizonBillboards,grassRoots:stats.grassRoots,grassKeptFraction:+stats.grassKeptFraction.toFixed(3),
-  planTrees:plan.near.flat().length+plan.far.flat().length,planShrubs:plan.shrubs.length,planGrassRoots:roots.length,
+  planTrees:plan.near.flat().length+plan.far.flat().length,planShrubs:plan.shrubs.length,planGrassRoots:roots.length,curledGrassExcluded:true,
   terrainSource:landscapeHeight===sampledHeight?'sampled-plan-heights':'landscapeHeight',riverGuard:!!riverWidth,
   budgets:{tree:TREE_TRI_BUDGET,grass:GRASS_TRI_BUDGET}
  });

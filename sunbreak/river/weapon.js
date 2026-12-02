@@ -230,7 +230,7 @@ function repairLeftSleeve(T,root){
  const bone=name=>{const b=root.getObjectByName(name);if(!b)throw Error('Missing source arm joint: '+name);return b};
  const arm=bone('Arm_L'),upper=bone('UpArm_L'),elbow=bone('Forearm_L'),hand=bone('IK_Hand_Cntrl_L');
  const wp=o=>o.getWorldPosition(new T.Vector3()),wq=o=>o.getWorldQuaternion(new T.Quaternion());
- const positions=[],original=[],grip=[],left=[],joints=source.geometry.attributes.skinIndex,weights=source.geometry.attributes.skinWeight,v=new T.Vector3();
+ const positions=[],original=[],grip=[],left=[],hold=[],joints=source.geometry.attributes.skinIndex,weights=source.geometry.attributes.skinWeight,v=new T.Vector3();
  source.skeleton.update();
  for(let i=0;i<13137;i++){
   source.getVertexPosition(i,v);original.push(v.clone());
@@ -242,6 +242,8 @@ function repairLeftSleeve(T,root){
    if(/_L|Twist_0\dL/.test(name))isLeft=true;
   }
   grip.push(contactWeight>.999||tip);left.push(isLeft);
+  let total=0;for(let k=0;k<4;k++)total+=weights.getComponent(i,k);
+  hold.push(total>0?contactWeight/total:0);
  }
  const wrist=wp(hand),elbowHome=wp(elbow),shoulderHome=wp(upper);
  const lengths=[wrist.distanceTo(elbowHome),elbowHome.distanceTo(shoulderHome)];
@@ -259,13 +261,23 @@ function repairLeftSleeve(T,root){
  turnArm(wrist,wristAxis.clone(),25*Math.PI/180);
  const pivot=wp(elbow),elbowAxis=wp(upper).sub(pivot).cross(new T.Vector3(0,-1,0)).normalize();
  turnArm(pivot,elbowAxis.clone(),15*Math.PI/180,true);source.skeleton.update();
- let changed=0,gripCount=0,maxGripDelta=0;
+ let changed=0,gripCount=0,maxGripDelta=0,blended=0,maxBlendResidual=0;
+ // Continuous wrist transition in source space: mixed hand/forearm vertices
+ // rotate rigidly about the wrist joint by a smoothly weighted fraction of the
+ // baked wrist angle, instead of shearing between a pinned and a rotated copy.
+ const inverse=new T.Matrix4().copy(source.matrixWorld).invert(),wristLocal=wrist.clone().applyMatrix4(inverse);
+ const axisLocal=wristAxis.clone().transformDirection(inverse),blendQ=new T.Quaternion(),probe=new T.Vector3(),wristAngle=25*Math.PI/180;
  for(let i=0;i<13137;i++){
   source.getVertexPosition(i,v);
   // Pure hand/digit vertices and finger tips preserve exact contact; retain
   // authored mixed wrist weights
   // instead of hard-pinning their cuff transition into a stretched seam.
   if(grip[i]){v.copy(original[i]);gripCount++}
+  else if(left[i]&&hold[i]>1e-4){
+   const h=Math.min(1,hold[i]),s=h*h*h*(h*(h*6-15)+10);
+   if(h<.02){probe.copy(original[i]).sub(wristLocal).applyQuaternion(blendQ.setFromAxisAngle(axisLocal,wristAngle)).add(wristLocal);maxBlendResidual=Math.max(maxBlendResidual,probe.distanceTo(v))}
+   v.copy(original[i]).sub(wristLocal).applyQuaternion(blendQ.setFromAxisAngle(axisLocal,wristAngle*(1-s))).add(wristLocal);blended++;
+  }
   if(v.distanceTo(original[i])>1e-6)changed++;
   positions.push(v.x,v.y,v.z);
  }
@@ -312,7 +324,13 @@ function repairLeftSleeve(T,root){
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setIndex(index);
  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setAttribute('uv1',new T.Float32BufferAttribute(uv1,2));
  geometry.morphAttributes={};for(const name of ['skinIndex','skinWeight','tangent','normal'])geometry.deleteAttribute(name);
- geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ geometry.computeVertexNormals();
+ {// Smooth left-arm normals across UV-seam duplicates; right hand untouched.
+  const na=geometry.attributes.normal,acc=new Float32Array(weld.size*3);
+  for(let i=0;i<13137;i++)if(left[i]){const o=ids[i]*3;acc[o]+=na.getX(i);acc[o+1]+=na.getY(i);acc[o+2]+=na.getZ(i)}
+  for(let i=0;i<13137;i++)if(left[i]){const o=ids[i]*3;v.set(acc[o],acc[o+1],acc[o+2]);if(v.lengthSq()>1e-12){v.normalize();na.setXYZ(i,v.x,v.y,v.z)}}
+ }
+ geometry.computeBoundingBox();geometry.computeBoundingSphere();
  for(let i=0;i<13137;i++)if(grip[i]){v.fromBufferAttribute(geometry.attributes.position,i);maxGripDelta=Math.max(maxGripDelta,v.distanceTo(original[i]))}
  const afterLengths=[wp(hand).distanceTo(wp(elbow)),wp(elbow).distanceTo(wp(upper))];
  const mesh=new T.Mesh(geometry,source.material);mesh.name='source-fabric-articulated-held-arms';
@@ -330,7 +348,7 @@ function repairLeftSleeve(T,root){
  mesh.userData.reloadRig={weights:reloadWeights,palm:palm.divideScalar(palmCount),
   shoulder:source.worldToLocal(wp(upper)),elbow:source.worldToLocal(wp(elbow)),wrist:source.worldToLocal(wp(hand))};
  source.parent.add(mesh);source.removeFromParent();old.dispose();source.skeleton.dispose();
- return{repair:'rigid-joint-repose-and-shoulder-closure',bakedHeldPose:true,retainedSourceFabric:true,
+ return{revision:'left-sleeve-continuous-wrist-blend-v4',wristTransition:'per-vertex rigid rotation about the wrist joint, angle scaled by smootherstep of normalized hand weight',wristBlendVertices:blended,maxWristBlendResidual:maxBlendResidual,seamNormalsSmoothed:'left arm only',repair:'rigid-joint-repose-and-shoulder-closure',bakedHeldPose:true,retainedSourceFabric:true,
   proceduralExtension:true,extensionKind:'new tapered shoulder garment closure, not stretched original vertices',
   rearSleeveVerticesAdjusted:0,nonrigidRearTranslation:false,wristDegrees:25,upperArmDegrees:15,
   wristAxis:wristAxis.toArray(),upperArmAxis:elbowAxis.toArray(),sourceVertices:13137,articulatedVertices:changed,

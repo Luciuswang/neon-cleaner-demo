@@ -255,8 +255,8 @@ export async function buildWorld(ctx){
    if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*(day?(afterRain?AFTERRAIN_LIGHT.env:1.05):1)}
    if(m.emissiveIntensity>0){m.userData.weatherBase??=m.emissiveIntensity;m.emissiveIntensity=m.userData.weatherBase*(day?.15:1)}
   }});
-  document.getElementById('weatherName').textContent=[afterRain?'正午 · 晴朗河谷':'雨后 · 湿润河谷','阴天 · 山林薄雾','降雨 · 双岸村落'][weather];
-  document.getElementById('styleName').textContent=style?'暖调 · 雨后天光':afterRain?'自然 · 正午日照':'自然 · 山谷日照';
+  document.getElementById('weatherName').textContent=[afterRain?'上午 10:30 · 晴朗河谷':'雨后 · 湿润河谷','阴天 · 山林薄雾','降雨 · 双岸村落'][weather];
+  document.getElementById('styleName').textContent=style?'暖调 · 雨后天光':afterRain?'自然 · 上午 10:30 日照':'自然 · 山谷日照';
   // The viewmodel consumes actual world lights in weapon.update, never a
   // camera-fixed studio rig with an unrelated highlight direction.
  }
@@ -281,7 +281,7 @@ export async function buildWorld(ctx){
   }});
   migrationMaterials??=used;
   migrationAnalytic??=analytic;
-  return{enabled:procedural,mode:procedural?'procedural':'legacy',frozen:migrationFrozen,time,materials:migrationMaterials,analyticMaterials:migrationAnalytic,legacyTextureURLs,bake:proceduralPack?.info||null,resources:{geometries:rnd.info.memory.geometries,textures:rnd.info.memory.textures,programs:rnd.info.programs?.length},ground:procedural?mud.userData.proceduralGround:null,river:'existing scanned substrate, modeled stones and planar flow preserved',sky:afterRain?'CC0 sky remapped in memory with measured matching '+AFTERRAIN_LIGHT.elevation+'-degree neutral noon sun':'existing CC0 HDR and matching sun preserved',extraReflectionPasses:puddleReflection?1:0,extraGeometry:(forestFloor?.info().triangles||0)+(puddleReflection?.info().proxyTriangles||0)};
+  return{enabled:procedural,mode:procedural?'procedural':'legacy',frozen:migrationFrozen,time,materials:migrationMaterials,analyticMaterials:migrationAnalytic,legacyTextureURLs,bake:proceduralPack?.info||null,resources:{geometries:rnd.info.memory.geometries,textures:rnd.info.memory.textures,programs:rnd.info.programs?.length},ground:procedural?mud.userData.proceduralGround:null,river:'existing scanned substrate, modeled stones and planar flow preserved',sky:afterRain?'CC0 sky remapped in memory with measured matching '+AFTERRAIN_LIGHT.elevation+'-degree warm 10:30 morning sun':'existing CC0 HDR and matching sun preserved',extraReflectionPasses:puddleReflection?1:0,extraGeometry:(forestFloor?.info().triangles||0)+(puddleReflection?.info().proxyTriangles||0)};
  }
  applyWeather();
  return{

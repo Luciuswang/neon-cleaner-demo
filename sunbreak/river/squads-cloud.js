@@ -169,16 +169,14 @@ export async function connectCloud({ action, room, onState, onStatus, onEnd, url
   }
 
   // ---------- first authenticated sync ----------
-  if (host) {
-    sim = createMatch({ waiting: true });
-    hostSlot = sim.join();
-    if (hostSlot < 0) throw new Error('无法创建本地对局');
-  }
   const first = await firm(api, () => (host ? { op: 'sync', room, token, seq: ++seq } : body()));
   if (host) {
     if (first.member !== 0) throw new Error('身份验证失败，无法恢复房主身份');
     // A started room cannot be rebuilt from a fresh sim; fail without leaving, so the room is not deleted.
     if (first.started) throw new Error('对局已开始，刷新后无法恢复房主对局');
+    sim = createMatch({ waiting: true, fieldGear: first.capabilities?.fieldGear === 1 });
+    hostSlot = sim.join();
+    if (hostSlot < 0) throw new Error('无法创建本地对局');
     applyRoster(first.roster);
   } else {
     if (Number.isInteger(first.slot) && first.slot >= 0) slot = first.slot;

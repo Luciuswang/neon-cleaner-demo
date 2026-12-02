@@ -13,6 +13,7 @@ import {createMatch} from './squads-sim.js';
 const ACTION_CREATE = 'create', ACTION_JOIN = 'join', ACTION_QUICK = 'quick';
 const EYE = 1.7, SEND_MS = 50, SLOTS = 8;
 const ROOM_RE = /^(?:rf4-v1-(?:[0-9a-f]{20}|q[0-7])|rf4-h2-[0-9a-f]{32})$/;
+import {createGearView} from './field-gear.js';
 const H2_RE = /^rf4-h2-[0-9a-f]{32}$/;
 // Production URL is not assigned yet: fill only after the public anonymous API is verified. Must be https.
 const CLOUD_ROOM_URL = 'https://youkongwa.com/riverfall/api/room';
@@ -32,6 +33,7 @@ const CSS = `
 body.squads-on [data-solo-only],body.squads-on .solo-only,body.squads-on #bPause,body.squads-on #bPres,body.squads-on #bPresOff,body.squads-on #bAssist,body.squads-on #kills,body.squads-on #help{display:none!important}
 .sq-root{position:fixed;inset:0;z-index:50;pointer-events:none;font:13px/1.35 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:#e8eefc}
 .sq-root [hidden]{display:none!important}
+.sq-shield{position:absolute;left:12px;top:38%;padding:4px 10px;border-radius:6px;background:rgba(8,20,44,.82);border:1px solid #4da3ff;color:#bfe0ff;font-weight:700;font-size:14px;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
 .sq-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,10,24,.72);pointer-events:auto}
 .sq-overlay.sq-bare{background:none;pointer-events:none}
 .sq-card{pointer-events:auto;width:min(92vw,460px);background:linear-gradient(180deg,#12244a,#0b1730);border:1px solid #2b4480;border-top:3px solid #ffb62e;border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
@@ -107,6 +109,11 @@ function localPractice(onState) {
 export function mountSquads(o) {
   const {S, pos, cam, gun, enemies, keys, trigger, lockReq, clearKeys, updHUD, initAudio, onShot} = o;
   const T = o.THREE;
+  let gearView = null, gearKey = '', lastShield = -1, shieldNoteT = 0;
+  try { if (o.THREE && o.scene) gearView = createGearView(o.THREE, o.scene); } catch (e) { gearView = null; }
+  function disposeGear() { const v = gearView; gearView = null; gearKey = ''; if (v) { try { v.dispose(); } catch (e) {} } }
+  function ensureGear() { if (!gearView) { try { if (o.THREE && o.scene) gearView = createGearView(o.THREE, o.scene); } catch (e) { gearView = null; } } return gearView; }
+  try { window.addEventListener('pagehide', ev => { if (!ev || !ev.persisted) disposeGear(); }); } catch (e) {}
   const stateKey = Object.keys(S).find(k => S[k] === 'menu') || 'state';
   const hasYaw = 'yaw' in S;
   S[stateKey] = 'menu';
@@ -212,12 +219,13 @@ export function mountSquads(o) {
   const invNote = el('span', 'sq-sub', '');
   invPanel.append(invInput, invCopy, invShare, invMsg, invNote);
 
+  const shieldEl = el('div', 'sq-shield', ''); shieldEl.hidden = true; shieldEl.setAttribute('role', 'status'); shieldEl.setAttribute('aria-live', 'polite');
   const banner = el('div', 'sq-banner'); banner.hidden = true; banner.setAttribute('role', 'status'); banner.setAttribute('aria-live', 'polite');
   const prompt = el('div', 'sq-prompt', (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches ? '触摸摇杆开始操作' : '点击画面开始操作 · Esc 释放鼠标')); prompt.hidden = true; prompt.setAttribute('role', 'status');
   const count = el('div', 'sq-count'); count.hidden = true; count.setAttribute('aria-hidden', 'true'); const countSr = el('div', 'sq-sr'); countSr.setAttribute('role', 'status'); countSr.setAttribute('aria-live', 'polite'); countSr.setAttribute('aria-atomic', 'true');
   const countN = el('b', '', ''), countL = el('span', '', ''); count.append(countN, countL);
   let countKey = '', countHold = false; const hideCount = () => { countKey = ''; count.hidden = true; countSr.textContent = ''; };
-  root.append(board, invPanel, banner, prompt, overlay, count, countSr);
+  root.append(board, invPanel, banner, prompt, shieldEl, overlay, count, countSr);
   document.body.appendChild(root);
 
   const btn = (text, fn, alt) => { const b = el('button', 'sq-btn' + (alt ? ' sq-alt' : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -486,6 +494,7 @@ export function mountSquads(o) {
     for (let i = 0; i < SLOTS; i++) { const e = enemies[i]; if (e && e.g) e.g.visible = false; }
     if (gun) gun.visible = true;
     board.hidden = true; invPanel.hidden = true; banner.hidden = true; prompt.hidden = true; hideCount(); countHold = false;
+    resetGear();
     root.dataset.connected = '0';
     S[stateKey] = 'menu';
     try { clearKeys && clearKeys(); } catch (e) {}
@@ -565,7 +574,7 @@ export function mountSquads(o) {
       for (let i = 0; i < SLOTS; i++) { const e = enemies[i]; if (e && e.g) e.g.visible = false; }
       if (gun) gun.visible = false;
       R.fill(null);
-      hideCount(); root.dataset.phase = 'lobby'; root.dataset.slot = String(slot); root.dataset.round = String(s.round);
+      resetGear(); hideCount(); root.dataset.phase = 'lobby'; root.dataset.slot = String(slot); root.dataset.round = String(s.round);
       if (session) {
         const key = [session.role, slot, s.players.map(p => [p.slot, p.name, p.team, p.ai, p.bot, p.ready].join(':')).join(',')].join('|');
         if (key !== partyKey) { partyKey = key; overlay.hidden = false; renderParty(s, slot); }
@@ -615,10 +624,42 @@ export function mountSquads(o) {
       if ('mag' in S) S.mag = me.mag;
       try { if (typeof me !== 'undefined' && me) { S.reload = me.reload || 0; S.res = Infinity; } updHUD && updHUD(); for (const n of document.querySelectorAll('#hud *')) if (!n.firstElementChild && n.textContent.includes('Infinity')) n.textContent = n.textContent.replace('Infinity', '∞'); } catch (e) {}
     }
+    updateGear(s, me);
     updateBoard(s, me);
     if (s.phase === 'finished') { if (!finalShown) showFinal(); }
     else if (finalShown) { finalShown = false; overlay.hidden = true; }
     updatePrompt();
+  }
+
+  // ---------- field gear: drops + shield (absent fields from older hosts are treated as none) ----------
+  function resetGear() {
+    gearKey = ''; lastShield = -1; shieldNoteT = 0;
+    if (gearView) { try { gearView.clear(); } catch (e) {} }
+    if (shieldEl.textContent) shieldEl.textContent = '';
+    shieldEl.hidden = true;
+  }
+  function updateGear(s, me) {
+    const live = s.phase === 'live';
+    const raw = live && Array.isArray(s.drops) ? s.drops : [];
+    const list = [];
+    for (let i = 0; i < raw.length && list.length < 8; i++) {
+      const d = raw[i];
+      if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.y) || !Number.isFinite(d.z)) continue;
+      list.push({id: d.id | 0, x: d.x, y: d.y, z: d.z, team: d.team === 1 ? 1 : 0});
+    }
+    const key = list.map(d => d.id + ':' + d.x + ':' + d.z).join(',');
+    if (key !== gearKey) {
+      gearKey = key;
+      if (list.length ? ensureGear() : gearView) { try { if (list.length) gearView.set(list); else gearView.clear(); } catch (e) {} }
+    }
+    const sh = live && me && me.hp > 0 ? Math.max(0, Math.min(25, Math.round(+me.shield || 0))) : 0;
+    const now = Date.now();
+    if (lastShield >= 0 && sh > lastShield) shieldNoteT = now + 1000;
+    if (!live) shieldNoteT = 0;
+    lastShield = me ? sh : -1;
+    const text = now < shieldNoteT ? '已拾取护甲包 · 护盾 ' + sh : sh > 0 ? '护盾 ' + sh : '';
+    if (shieldEl.textContent !== text) shieldEl.textContent = text;
+    if (shieldEl.hidden !== !text) shieldEl.hidden = !text;
   }
 
   function updateBoard(s, me) {
@@ -870,5 +911,5 @@ export function mountSquads(o) {
     return {session, snap};
   }
   function touchReload() { if (engaged && mayTouch()) reloadLatch = true; }
-  return {frame, leave, mayTouch, touchEngage, touchReload};
+  return {frame, leave, mayTouch, touchEngage, touchReload, disposeGear};
 }

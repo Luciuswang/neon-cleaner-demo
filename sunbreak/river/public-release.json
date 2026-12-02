@@ -1,18 +1,18 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "94ad1922d5ea01d80354bd80c037021d5935dbc5",
-  "created": "2026-12-02T08:24:49.882Z",
+  "sourceCommit": "df7ad90af5dd085b6dfb9f369bc11dd973cb0aa5",
+  "created": "2026-12-02T08:58:09.786Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
       "path": "index.html",
-      "bytes": 55471,
-      "sha256": "8d39877e8c60971b0c57d07020c381ed369a4d77c97c81eb489f2176ef4f429a"
+      "bytes": 58088,
+      "sha256": "25c26529395472557c0d9d75e5d25cc83c484d5d54c480f8870436db69d22548"
     },
     {
       "path": "world.js",
-      "bytes": 33023,
-      "sha256": "dec256afb795d7d0e059be88cb55766aa6b5362449aaac83bcb1a6b47a509c1f"
+      "bytes": 33042,
+      "sha256": "5904694630ba70a3352dbed423ba844623f0f9b7fc18711e6cf55f46c80ba976"
     },
     {
       "path": "village.js",
@@ -51,8 +51,8 @@
     },
     {
       "path": "vegetation.js",
-      "bytes": 26651,
-      "sha256": "9549e40341118dbb6d214bb1fc4bf3418abe0d2da2bbea6284b95c62053a30f9"
+      "bytes": 26816,
+      "sha256": "bab5e53b2be48a010a4fdb9e58e344ffb1ca2179befd3d4dcc0f6db5adb09e15"
     },
     {
       "path": "map-layout.js",
@@ -66,8 +66,8 @@
     },
     {
       "path": "weapon.js",
-      "bytes": 27096,
-      "sha256": "b917b883a9dabd02bb87105619ae1b239db23a788945e7dfb418a4612f851f65"
+      "bytes": 28856,
+      "sha256": "6a64c27189c52180364024f4345b2e988eff15bc32e2b45fbf72b7611fdd5996"
     },
     {
       "path": "actors.js",
@@ -101,8 +101,8 @@
     },
     {
       "path": "reload-pose.js",
-      "bytes": 8250,
-      "sha256": "fa68ce57a07fa318c348347598f64bf31d5b418dc0652f4cd20fcf1e4547e546"
+      "bytes": 9344,
+      "sha256": "4be64fda884d8f610974ccf2e74545900d605d1805df2c0635af7192caa3b208"
     },
     {
       "path": "credits.html",
@@ -205,6 +205,11 @@
       "sha256": "ba94cf715e992baeca18aa1b86d5244a5f07022ae8377cd8541338ddbb1431d5"
     },
     {
+      "path": "field-gear.js",
+      "bytes": 6607,
+      "sha256": "116c2a91fb37a2103299f30f3cc5fa2920bf25fe3d70eb0b46da1eaa0f7fee0e"
+    },
+    {
       "path": "perimeter-layout.js",
       "bytes": 392,
       "sha256": "d8da04faf5976e89eb92ec984881e0eb4e7f2a8ceeadfd84a6e6bfa6639b3401"
@@ -216,8 +221,8 @@
     },
     {
       "path": "mobile-world.js",
-      "bytes": 14191,
-      "sha256": "71ca311e2561a46e9cb6f3b68322de89ce1a205fad2944ff8eaff176d30fe772"
+      "bytes": 14204,
+      "sha256": "020150d431cdbae1f9b54cf38be84f3e571879e76e11aff028282116df58442c"
     },
     {
       "path": "mobile-controls.js",
@@ -231,8 +236,8 @@
     },
     {
       "path": "wall-meadow.js",
-      "bytes": 7065,
-      "sha256": "79279bfd8a258ed1601b644591bdc4b3966a499d76b09635f8555d569bfcb31c"
+      "bytes": 7550,
+      "sha256": "354312127f3a0f21751325c63ffe82ac17288e933b1b5b80c13305ca7353274b"
     },
     {
       "path": "slope-sward.js",
@@ -261,33 +266,33 @@
     },
     {
       "path": "mobile-ecology.js",
-      "bytes": 13843,
-      "sha256": "b6585395b9f41aee465d135c7637690eb07af7373a4368a44319c730e2d67999"
+      "bytes": 13701,
+      "sha256": "591c03a9c5a9426dfb5c5262d181a5201a059e43c81976a14a4ad9f9b8aa8745"
     },
     {
       "path": "mobile-look.json",
-      "bytes": 6456,
-      "sha256": "2c886ac26e3067244300ee144288113b7b3aa76529c39e6d28326f2d45279b22"
+      "bytes": 6472,
+      "sha256": "a74efc89233869d63a996b1e350cea0fd6b0cda8f3cebbd4ed52a198635e93cb"
     },
     {
       "path": "squads-sim.js",
-      "bytes": 22503,
-      "sha256": "373f0efa58fb57e362182bee4be20dbd8523ce91ed2b9138712f01fcbb76d0b5"
+      "bytes": 24065,
+      "sha256": "3f0bc0d653dee54c0c2e9bd8f7dc4e1b04befc86eec5035e38b5b6db7fa7c776"
     },
     {
       "path": "squads-net.js",
-      "bytes": 21502,
-      "sha256": "42517d0bcb81eac32787a69aeaf57fe3588bd9acecdc846613fc2c8fc4a59fa8"
+      "bytes": 22589,
+      "sha256": "7e1c7fd852f411d8eaa65418f391ff2daf1f9cb84ec6cf4aa1caff1654874abb"
     },
     {
       "path": "squads-cloud.js",
-      "bytes": 14005,
-      "sha256": "cfe1fcbd44c7361f19ee440d157b6bd5b3feac96675de498a7a3dc3120e43738"
+      "bytes": 14035,
+      "sha256": "c62de39ea69d5768fe091a986c048ed54a720f035f59987d7e5e96f44dc21ab7"
     },
     {
       "path": "squads-view.js",
-      "bytes": 49982,
-      "sha256": "d81d2a7e701ad22a333c250c8aca7ac7d5e85eb04f9343355733828ee77ae1b1"
+      "bytes": 52618,
+      "sha256": "76dc3da5ac985ffff1558d36081683382af59fa314adf1751ad65bf2891d92a6"
     },
     {
       "path": "peer-runtime.js",
@@ -326,8 +331,8 @@
     },
     {
       "path": "environment-polish.js",
-      "bytes": 12500,
-      "sha256": "2d176195d9fadd05e8c7107f52f1182806efca8c49554f892ccec53b8834c046"
+      "bytes": 12669,
+      "sha256": "3093da6bab721f2d610786f1e3ac32373441f41020d2fb80b9ec08ffdfae23fe"
     },
     {
       "path": "stone-cover.js",
@@ -361,8 +366,8 @@
     },
     {
       "path": "afterrain-light.js",
-      "bytes": 1725,
-      "sha256": "bcee0a51969be258a6a499ec56212b51e307740490acb0b127c79fdb1ab4ab39"
+      "bytes": 1785,
+      "sha256": "8e857532b63e1e11a82c5284ef358a1e3408c6132eb0e0c66de767c97b5aa1d5"
     },
     {
       "path": "forest-floor.js",
@@ -686,8 +691,8 @@
     },
     {
       "path": "assets/mobile-look/sky.jpg",
-      "bytes": 29486,
-      "sha256": "24d7435446297f6cf9fc7e9875f91500548a5900d334e735482b0d8b7242f844"
+      "bytes": 29209,
+      "sha256": "35ee98cc2c42556f7f6af5adc1d0189e0b28dc8bdbfd457311a7715f79577da6"
     },
     {
       "path": "assets/mobile-look/stone-color.jpg",
