@@ -1,0 +1,59 @@
+TAP version 13
+# Subtest: riverfall room service
+    # Subtest: CORS
+    ok 1 - CORS
+      ---
+      duration_ms: 15.6337
+      type: 'test'
+      ...
+    # Subtest: create, no host preroll, join
+    ok 2 - create, no host preroll, join
+      ---
+      duration_ms: 12.4912
+      type: 'test'
+      ...
+    # Subtest: host-only start, guest sync
+    ok 3 - host-only start, guest sync
+      ---
+      duration_ms: 167.4572
+      type: 'test'
+      ...
+    # Subtest: refresh identity and restart persistence
+    ok 4 - refresh identity and restart persistence
+      ---
+      duration_ms: 311.9731
+      type: 'test'
+      ...
+    # Subtest: loopback limits
+    ok 5 - loopback limits
+      ---
+      duration_ms: 8.8403
+      type: 'test'
+      ...
+    # Subtest: invalid port refused
+    ok 6 - invalid port refused
+      ---
+      duration_ms: 97.9793
+      type: 'test'
+      ...
+    # Subtest: local origins only with RIVER_LOCAL_QA=1
+    ok 7 - local origins only with RIVER_LOCAL_QA=1
+      ---
+      duration_ms: 152.2309
+      type: 'test'
+      ...
+    1..7
+ok 1 - riverfall room service
+  ---
+  duration_ms: 947.6723
+  type: 'test'
+  ...
+1..1
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1069.9792

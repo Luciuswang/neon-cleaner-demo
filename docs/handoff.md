@@ -901,3 +901,7 @@ Riverfall PR 26 live with byte checks and public invitation/team/start UI PASS o
 ## Sync note - 2026-11-26T17:10:27.6248059+08:00
 
 Server-backed auto-invite candidate only. No public service or new live link; public endpoint and release gates remain pending. See river-room-service-20261126.
+
+## Sync note - 2026-12-02T11:33:44.3169095+08:00
+
+Riverfall Tencent candidate only: both local invitation directions passed after the response-handling fix. No Mahjong or Pages change; authenticated Tencent access and public connection QA are outstanding. See docs/tasks/river-room-tencent-20261202.md.

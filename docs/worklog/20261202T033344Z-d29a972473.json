@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261202T033344Z-d29a972473",
+  "task_id": "river-room-tencent-20261202",
+  "timestamp_utc": "2026-12-02T03:33:44.750567+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall Tencent candidate only: both local invitation directions passed after the response-handling fix. No Mahjong or Pages change; authenticated Tencent access and public connection QA are outstanding. See docs/tasks/river-room-tencent-20261202.md.",
+  "commit_shas": [
+    "a4b8393a32a363de578fafabe170a5793d6f96d2"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

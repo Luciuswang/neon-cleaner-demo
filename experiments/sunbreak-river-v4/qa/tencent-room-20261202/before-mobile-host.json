@@ -1,0 +1,13 @@
+{
+  "mobileHost": true,
+  "steps": [
+    "creator reached waiting room and copied a room-specific link; no solo start"
+  ],
+  "errors": [],
+  "http": [],
+  "issue": "TimeoutError: locator.waitFor: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('好友房 · 等待开战', { exact: true }) to be visible\u001b[22m\n",
+  "ui": [
+    "好友房 · 等待开战\n复制邀请链接\n邀请好友\n已有 1/8 人 · 把链接发给好友\n蓝队 1/4\n1号位 · 你\n2号位 · 空位\n3号位 · 空位\n4号位 · 空位\n已在蓝队\n橙队 0/4\n1号位 · 空位\n2号位 · 空位\n3号位 · 空位\n4号位 · 空位\n选 橙队\n有空位：至少需要 2 名真人玩家才能开战；只有房主开始对战后，空位才由 [AI] 补齐\n开始对战\n离开房间",
+    "联机大厅\n\n连接失败：服务器错误（200）。请稍后重试。\n\n你收到了一个邀请房间：ROOM\n\n重试加入\n返回单人"
+  ]
+}

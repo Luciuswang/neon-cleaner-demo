@@ -1,0 +1,35 @@
+{
+  "phase": "tencent02-build",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "ok": true,
+  "code": 0,
+  "utc": "2026-12-02T03:25:29.322Z",
+  "result": "completed",
+  "responseSHA": "fef96d8ecad1d858154c7ac17d828fcc514e8120a11666ebac1b1170a86824d3",
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 15385,
+    "cache_read_input_tokens": 8881,
+    "output_tokens": 20635,
+    "output_tokens_details": {
+      "thinking_tokens": 12171
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15385
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "cost": 0.9811542
+}

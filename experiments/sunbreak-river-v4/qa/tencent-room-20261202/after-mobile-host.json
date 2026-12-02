@@ -1,0 +1,11 @@
+{
+  "mobileHost": true,
+  "steps": [
+    "creator reached waiting room and copied a room-specific link; no solo start",
+    "guest only opened link, no consent or join tap, roster shows two people on chosen team",
+    "host manual start; live on both, 6 AI and zero WebRTC constructions"
+  ],
+  "errors": [],
+  "http": [],
+  "pass": true
+}

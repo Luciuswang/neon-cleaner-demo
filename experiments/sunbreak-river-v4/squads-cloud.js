@@ -2,6 +2,7 @@ import { createMatch } from './squads-sim.js';
 
 const ROOM_RE = /^rf4-h2-[0-9a-f]{32}$/;
 const KEY = 'rf4-cloud:';
+const FIRST_TIMEOUT = 25000, FIRST_RETRIES = 4, FIRST_BUDGET = 60000; // join/first sync: 25s per attempt, at most 4 retries, no new attempt after 60s
 const TIMEOUT = 7000, GRACE = 90000, LIVE_MS = 300, LOBBY_MS = 700, TICK_MS = 33;
 
 const hex = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''); };
@@ -23,6 +24,7 @@ function fail(code, status) { const e = new Error(text(code, status)); e.code = 
 function text(code, status) {
   const c = String(code == null ? '' : code).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
   if (c === 'offline' || c === 'timeout') return '网络已离线或服务器无响应';
+  if (c === 'badresp') return '服务器响应不可读（空或无效 JSON），请稍后重试';
   if (c === 'started') return '对局已开始';
   if (c === 'need_players') return '人数不足，无法开始';
   if (c === 'invalid') return '请求无效';
@@ -38,17 +40,20 @@ const slowErr = (e) => e.status === 429 || String(e.code || '').toLowerCase() ==
 const staleErr = (e) => String(e.code || '').toLowerCase() === 'stale';
 const plain = (v, d = 0) => { if (!v || typeof v !== 'object') return null; const o = {}; let n = 0; for (const k of Object.keys(v)) { if (++n > 16) break; const x = v[k]; if (typeof x === 'boolean' || (typeof x === 'number' && Number.isFinite(x))) o[k] = x; else if (!d && x && typeof x === 'object') { const p = plain(x, 1); if (p) o[k] = p; } } return o; };
 
-async function post(api, body, keepalive) {
+async function post(api, body, keepalive, ms) {
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), TIMEOUT);
+  const t = setTimeout(() => ac.abort(), ms || TIMEOUT);
   let res, data = null;
   try {
     res = await fetch(api, { method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', keepalive: !!keepalive, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal });
-    try { data = await res.json(); } catch (e) { data = null; }
+    let raw = null;
+    try { raw = await res.text(); } catch (e) { if (ac.signal.aborted) throw e; raw = null; } // abort during body read -> 'timeout', never 'error 200'
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
   } catch (e) {
     throw fail(ac.signal.aborted ? 'timeout' : 'offline', 0);
   } finally { clearTimeout(t); }
-  if (!res.ok || !data || typeof data !== 'object' || data.code) throw fail(data && data.code, res.status);
+  if (res.ok && (!data || typeof data !== 'object')) { const e = fail('badresp', res.status); e.unreadable = true; throw e; } // local flag only; a server-sent code cannot set it
+  if (!res.ok || data.code) throw fail(data && data.code, res.status);
   return data;
 }
 
@@ -56,9 +61,10 @@ async function post(api, body, keepalive) {
 async function firm(api, body, sure) {
   const t0 = Date.now();
   for (let n = 0; ; n++) {
-    try { return await post(api, typeof body === 'function' ? body() : body); } catch (e) {
-      const again = sure ? slowErr(e) || String(e.code || '').toLowerCase() === 'retry' : transient(e) || (typeof body === 'function' && staleErr(e));
-      if (!again || Date.now() - t0 > 20000) throw e;
+    try { return await post(api, typeof body === 'function' ? body() : body, false, sure ? TIMEOUT : FIRST_TIMEOUT); } catch (e) {
+      const again = sure ? slowErr(e) || String(e.code || '').toLowerCase() === 'retry' : transient(e) || e.unreadable === true || (typeof body === 'function' && staleErr(e)); // create (sure) still never retries an ambiguous 200
+      const spent = Date.now() - t0;
+      if (!again || (sure ? spent > 20000 : n >= FIRST_RETRIES || spent > FIRST_BUDGET)) throw e;
       await new Promise((r) => setTimeout(r, slowErr(e) ? 2500 : Math.min(3000, 400 * 2 ** n)));
     }
   }
