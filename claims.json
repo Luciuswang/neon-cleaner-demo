@@ -14,18 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-midmorning-loot-20261202": {
-      "base_commit": "d07c5190e362568cc23fa1b364c153faa95e074f",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-02T16:41:40.243724+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "experiments/sunbreak-river-v4",
-        "docs/tasks/river-midmorning-loot-20261202.md"
-      ],
-      "task_id": "river-midmorning-loot-20261202",
-      "updated_at": "2026-12-02T08:41:40.243724+00:00"
     }
   },
   "schema": 1
