@@ -1,0 +1,13 @@
+**Verdict: CONDITIONAL PASS** for opt-in release, from a static read of `dorm.js` plus your pc-host evidence. I ran nothing and did not see `dorm.html`, `squads-cloud.js` or the iframe side of the bridge.
+
+**Release-blocking (evidence, not code):**
+- The mobile-host direction must pass on the live endpoint before release. Start stays disabled until the host's own battlefield loads, and `prepareMs` was 16.9 s on desktop against the 20 s slow-load threshold, so a phone host is the direction most likely to fail.
+
+**No code blockers found.** Stale callbacks, bridge attach, credential exposure, the tab lock and the full-team path all look sound.
+
+**Non-blocking follow-ups:**
+- `start()` has no timeout: if the start is accepted but the snapshot never leaves lobby, the host is stuck on “正在开始…”.
+- Without `navigator.locks`, duplicate-tab protection relies on the server alone.
+- A create-time lock failure leaves the stored identity behind.
+
+Keep the no-physical-device disclaimer in the release notes.

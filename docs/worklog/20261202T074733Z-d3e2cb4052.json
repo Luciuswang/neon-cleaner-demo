@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261202T074733Z-d3e2cb4052",
+  "task_id": "river-dorm-20261202",
+  "timestamp_utc": "2026-12-02T07:47:33.861211+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Dorm room opt-in candidate: two Chromium profiles swapped host roles; QR decoding, side choice and explicit start with 2 humans/6 AI passed locally. Public validation pending. Unrelated private-vault changes preserved.",
+  "commit_shas": [
+    "978bfb79987d7d6d57898af96a8ab92a134a17e6"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
