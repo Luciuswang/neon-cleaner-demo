@@ -15,3 +15,7 @@ The principal daylight is at 67 degrees. Hemisphere lighting and material enviro
 Evidence: `experiments/sunbreak-river-v4/qa/noon-countdown-20261202/`. Paired tests use Chromium browser contexts and real room traffic. The slow-guest test holds the actual mobile scene JavaScript, not room messages. Its first two iterations exposed incorrect test assumptions about the child boot element and second-round warmup; distinguish a rightful later round from replaying round one. Reconnect across a phone process restart and physical-device readability are not certified.
 
 The source checkpoint and public delivery are tracked separately. The unrelated dirty private UE vault is preserved; no private UE assets are needed for this web-only change.
+
+## Release
+
+Published by protected Pages PR 29, source `94ad192`, production `790608d`. Production verified the digest of eight changed front-end resources, the solo entry returned HTTP 200, and the dorm room pair passed in both host directions, including visible warmup and dismissal in live play. Local delayed-guest gates passed with the explicit round check. The personal SeaTalk delivery of both play links and the paired frame link was acknowledged. Verdict: released for playtest; physical handset and out-of-process reconnection checks remain open.

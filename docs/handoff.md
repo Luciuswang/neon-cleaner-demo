@@ -925,3 +925,7 @@ PR 28 live: both host directions passed on normal public Pages with Tencent room
 ## Sync note - 2026-12-02T16:24:32.1888025+08:00
 
 Source/local QA: PC/mobile paired countdown, delayed map load and eight fixed-camera lighting comparisons. Public Pages checks next; real device checks outstanding.
+
+## Sync note - 2026-12-02T16:29:53.8000964+08:00
+
+Pages PR 29 live, both browser host directions passed using the real room service. CDN hashes verified. Owner SeaTalk DM confirmed. Physical-phone verification is still outstanding.
