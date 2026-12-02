@@ -226,7 +226,17 @@ export function mountSquads(o) {
     let v = ''; try { v = decodeURIComponent(m[1]); } catch (e) { v = ''; }
     return {given: true, room: ROOM_RE.test(v) ? v : ''};
   };
-  const soloUrl = () => { const u = new URL(location.href); u.searchParams.delete('mode'); u.hash = ''; return u.href; };
+  const soloUrl = () => { const u = new URL(location.href); u.searchParams.delete('mode'); u.searchParams.delete('dormBridge'); u.hash = ''; return u.href; };
+  // Dorm bridge: embedded under dorm.html, the parent owns the single cloud session; this child never creates or joins.
+  const dormNonce = (() => { try { const q = new URLSearchParams(location.search); return window.parent !== window && q.has('dormBridge') ? q.get('dormBridge') : null; } catch (e) { return null; } })();
+  const dorm = dormNonce != null;
+  const dormUrl = () => new URL('dorm.html', location.href).href; // relative to location, not <base href>
+  const dormLobbyUrl = () => { const u = new URL(soloUrl()); u.searchParams.set('mode', 'squads'); return u.href; };
+  const dormChoices = err => {
+    if (!err) { window.parent.location.href = dormLobbyUrl(); return; } // explicit exit: never trap the user in the child
+    const p = el('p', 'sq-err', err); p.setAttribute('role', 'alert');
+    render('宿舍约战', false, p, btnRow(btn('重新组队', () => { window.parent.location.reload(); }), btn('返回联机大厅', () => dormChoices(), true), btn('返回单人', backSolo, true)));
+  };
   const MEM_KEY = 'sq-host-room', MEM_TTL = 10 * 60 * 1000;
   let hostRoom = '', keepTimer = 0;
   const forgetRoom = () => { try { sessionStorage.removeItem(MEM_KEY); } catch (e) {} };
@@ -239,7 +249,7 @@ export function mountSquads(o) {
     } catch (e) {}
     forgetRoom(); return '';
   };
-  const backSolo = () => { forgetRoom(); leave(); location.href = soloUrl(); };
+  const backSolo = () => { forgetRoom(); leave(); (dorm ? window.parent : window).location.href = soloUrl(); };
 
   function renderParty(s, slot) {
     const players = (s.players || []).slice(0, 8);
@@ -362,6 +372,7 @@ export function mountSquads(o) {
   }
 
   function showChoices(err) {
+    if (dorm) return dormChoices(err);
     const h = hashRoom(); const nodes = [];
     if (err) { const p = el('p', 'sq-err', err); p.setAttribute('role', 'alert'); nodes.push(p); }
     if (h.given && h.room) {
@@ -378,6 +389,7 @@ export function mountSquads(o) {
       nodes.push(btnRow(btn(cloudUrl() ? '创建服务器房间' : '创建邀请房间', () => connect(ACTION_CREATE))));
       nodes.push(el('p', '', '可选 · 立即开打：无需邀请，直接进入对局。不足八人时由 [AI] 补位。快速匹配为点对点（P2P），连接前会先显示 IP 可见性说明并征得同意。'));
       nodes.push(btnRow(btn('快速匹配（P2P）', () => connect(ACTION_QUICK), true), btn('4v4 AI 练习（不联网）', () => connect('practice'), true), btn('返回单人', backSolo, true)));
+      nodes.push(btnRow(btn('宿舍约战 · 扫码组队', () => { location.href = dormUrl(); }, true)));
     }
     render('联机大厅', false, ...nodes);
   }
@@ -412,6 +424,7 @@ export function mountSquads(o) {
   // ---------- connection ----------
   function connect(action, room) {
     closeSession();
+    if (dorm) return showChoices(); // the dorm child never opens its own connection
     if (action === 'restore' && (hashRoom().given || !ROOM_RE.test(String(room || '')))) return showChoices('无法恢复原房间。');
     const curl = cloudUrl();
     const cloud = action === ACTION_CREATE ? !!curl : ((action === ACTION_JOIN || action === 'restore') && H2_RE.test(String(room || '')));
@@ -689,6 +702,7 @@ export function mountSquads(o) {
   const inviteUrl = () => {
     const u = new URL(location.href);
     u.searchParams.set('mode', 'squads');
+    u.searchParams.delete('dormBridge');
     u.hash = 'room=' + encodeURIComponent(String(session.room));
     return u.href;
   };
@@ -810,7 +824,35 @@ export function mountSquads(o) {
     document.body.classList.remove('squads-on');
   }
 
-  { const h0 = hashRoom(); if (h0.given && H2_RE.test(h0.room)) connect(ACTION_JOIN, h0.room); else showChoices(); } // h2 invite: server only, no peer contact, so no consent step; one attempt, no retry loop
+  function attachDorm() {
+    const g = ++gen; last = null;
+    statusEl = el('p', '', '正在同步宿舍房间…'); statusEl.setAttribute('role', 'status'); statusEl.setAttribute('aria-live', 'polite');
+    render('宿舍约战', false, statusEl);
+    let s = null;
+    try {
+      s = window.parent.rfDormAttach(window, dormNonce, {
+        onState: (st, slot) => { if (g === gen) onState(st, slot); },
+        onStatus: t => { if (g === gen) setStatus(t); },
+        onEnd: t => { if (g === gen) ended(t); }
+      });
+      if (!s || typeof s.send !== 'function' || typeof s.close !== 'function') throw new Error('宿舍会话不可用');
+    } catch (e) {
+      if (g === gen) { gen++; dormChoices('无法接入宿舍房间：' + readable(e) + '。请回到宿舍页面重新组队。'); }
+      return;
+    }
+    if (g !== gen) return; // ended during attach: the error is already shown, no second leave
+    session = s;
+    const hold = snap ? snap.phase === 'lobby' : true;
+    S[stateKey] = hold ? 'menu' : 'play';
+    invBtn.hidden = false; root.dataset.practice = '0';
+    netMsg.textContent = '';
+    if (s.role === 'host' && typeof s.start === 'function' && ROOM_RE.test(String(s.room || ''))) hostRoom = String(s.room);
+    root.dataset.connected = '1'; root.dataset.room = String(s.room || '');
+    if (hold) { lobbyOn = true; partyKey = ''; if (snap) onState(snap, mySlot); return; }
+    overlay.hidden = true; board.hidden = false;
+    updatePrompt();
+  }
+  if (dorm) attachDorm(); else { const h0 = hashRoom(); if (h0.given && H2_RE.test(h0.room)) connect(ACTION_JOIN, h0.room); else showChoices(); } // h2 invite: server only, no peer contact, so no consent step; one attempt, no retry loop
   function mayTouch() { return !!(session && snap && !finalShown && snap.phase !== 'finished' && snap.phase !== 'lobby'); }
   function touchEngage() {
     if (!mayTouch()) return null;

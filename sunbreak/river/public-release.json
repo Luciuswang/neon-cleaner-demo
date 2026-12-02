@@ -1,7 +1,7 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "b1db54b8bf01d1d5b84d49d531d374f1dfbd5dde",
-  "created": "2026-12-02T06:01:49.569Z",
+  "sourceCommit": "2e67ee9245bd47e59240590d6f9431707ada25d8",
+  "created": "2026-12-02T07:47:51.607Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
@@ -286,8 +286,8 @@
     },
     {
       "path": "squads-view.js",
-      "bytes": 45290,
-      "sha256": "ba067e5765ed606e9c5841cc3830073832a55758c0d0112482eb39f0ae0f5de3"
+      "bytes": 48148,
+      "sha256": "768ad8e66ec2bd28e031627c3a0f6a092712368056240ae4dd434ad26f85a76b"
     },
     {
       "path": "peer-runtime.js",
@@ -298,6 +298,26 @@
       "path": "peer-notice.html",
       "bytes": 1210,
       "sha256": "6327fa336429d08944a18527747c061adb191cafd34b2419c67ba8e91412888c"
+    },
+    {
+      "path": "dorm.html",
+      "bytes": 8607,
+      "sha256": "a27064f9179f60d2a0b036e835d54e7bc460827451b538b1de54e3ffc359cec5"
+    },
+    {
+      "path": "dorm.js",
+      "bytes": 17781,
+      "sha256": "858336cc94a55d6d1dc22d4817ba06a5651981e08a6ef0fbfdecaa9401f72cbb"
+    },
+    {
+      "path": "qrcode.min.js",
+      "bytes": 20509,
+      "sha256": "3d30c808d81cac7ce516e961e4116c9ebe49e0d3dcbcf72bf777ef5aa5eb6719"
+    },
+    {
+      "path": "qr-license.html",
+      "bytes": 1223,
+      "sha256": "abf27a16d9cecf172128a3aaea3b1daa5a1f68bf0bdd19c8b8937aac9c271b5b"
     },
     {
       "path": "downloaded-dressing.js",
