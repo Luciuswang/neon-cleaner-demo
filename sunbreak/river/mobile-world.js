@@ -17,10 +17,10 @@ import {buildDistantLandscape} from './distant-landscape.js';
 const SKY_URL=new URL('./assets/mobile-look/sky.jpg',import.meta.url).href;
 const BUDGET={draws:450,triangles:1400000};
 const ROLES=['wood','plaster','stone','metal','brick','roof','mud','dirt','forest_ground_04','bark'];
-const LIGHT_KEYS=['key','skyFill','groundFill','sun','ambient','exposure','sky'];
+const LIGHT_KEYS=['key','skyFill','groundFill','sun','ambient','exposure','sky','elevation','sunU','tint','env'];
 
 export async function buildWorld(ctx){
- const T=ctx.THREE, latitude=26*Math.PI/180, phi=(.36-.5)*Math.PI*2;
+ const T=ctx.THREE, latitude=AFTERRAIN_LIGHT.elevation*Math.PI/180, phi=(AFTERRAIN_LIGHT.sunU-.5)*Math.PI*2;
  const sunDirection=new T.Vector3(Math.cos(latitude)*Math.cos(phi),Math.sin(latitude),Math.cos(latitude)*Math.sin(phi));
  if(!T)throw new Error('mobile-world: ctx.THREE is required');
  const {scene,cam,rnd,gscene,gun,sun,amb,enemies,solids,colliders}=ctx;
@@ -109,7 +109,7 @@ export async function buildWorld(ctx){
   scene.background=look.sky;scene.environment=gscene.environment=look.env.texture;
   scene.fog=new T.Fog(0x9db7ce,95,920);
   rnd.toneMappingExposure=AFTERRAIN_LIGHT.exposure;scene.backgroundIntensity=AFTERRAIN_LIGHT.sky;
-  const weatherName=document.getElementById('weatherName');if(weatherName)weatherName.textContent='雨后 · 湿润河谷';
+  const weatherName=document.getElementById('weatherName');if(weatherName)weatherName.textContent='正午 · 晴朗河谷';
  }
  applyDaylight();
 
@@ -121,7 +121,7 @@ export async function buildWorld(ctx){
   if(o.isMesh)for(const m of [].concat(o.material)){
    if(!m||visited.has(m))continue;visited.add(m);
    if(m.name==='WindowTrim')m.color.set(0x999d92);
-   if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*.72}
+   if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*AFTERRAIN_LIGHT.env}
    if(m.emissiveIntensity>0){m.userData.weatherBase??=m.emissiveIntensity;m.emissiveIntensity=m.userData.weatherBase*.15}
   }
  });
@@ -173,7 +173,7 @@ export async function buildWorld(ctx){
    weapon:{info:weapon.info?.()??null,names:namesIn([gun])},
    ecology:ecology.info(),meadow:wallMeadow.info(),
    shadow:{size:shadowSize,cachedStatic:true,dynamicActorShadows:false,contactShadows:true},
-   sky:{url:SKY_URL,size:look.size,envSource:256,runtimeRotation:0},
+   sky:{url:SKY_URL,size:look.size,envSource:256,runtimeRotation:0,sunElevation:AFTERRAIN_LIGHT.elevation,sunU:AFTERRAIN_LIGHT.sunU,tint:AFTERRAIN_LIGHT.tint},
    light:{sun:sun.intensity,ambient:amb.intensity,exposure:rnd.toneMappingExposure,toneMapping:rnd.toneMapping,backgroundIntensity:scene.backgroundIntensity},
    pointLights,lowMemory,pixelRatio:rnd.getPixelRatio(),stages,time
   };
@@ -190,7 +190,7 @@ export async function buildWorld(ctx){
   floorHeight,ceilingY,blocksMovement:(p,actor)=>buffers.blocksMovement(p,actor),
   resetHouse(){buffers.reset();refreshShadow()},
   // Mobile ships the PC default daylight only; the cached shadow is baked for it.
-  setStyle(i){style=i?1:0;applyDaylight();const styleName=document.getElementById('styleName');if(styleName)styleName.textContent='自然 · 山谷日照'},
+  setStyle(i){style=i?1:0;applyDaylight();const styleName=document.getElementById('styleName');if(styleName)styleName.textContent='自然 · 正午日照'},
   cycleWeather(){applyDaylight();return 0},
   update(dt,{S,pres,live,player}){
    const active=!pres&&!['pause','dead','win'].includes(S.state);if(active&&!frozen)time+=dt;

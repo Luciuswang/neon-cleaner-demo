@@ -65,6 +65,11 @@ body.squads-on [data-solo-only],body.squads-on .solo-only,body.squads-on #bPause
 .sq-pteam .sq-seat{min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#182c58;border-radius:4px;padding:3px 5px}
 @media (pointer:coarse){.sq-btn:not(.sq-mini){min-height:44px}}
 @media (max-height:480px){.sq-card{box-sizing:border-box;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px}}
+.sq-count{position:absolute;top:max(96px,24%);left:50%;transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 22px 8px;background:rgba(5,10,22,.84);border:2px solid #ffb62e;border-radius:14px;text-align:center;white-space:nowrap}
+.sq-count[hidden],.sq-overlay:not([hidden]):not(.sq-bare)~.sq-count{display:none}
+.sq-count b{font-size:clamp(44px,14vmin,96px);line-height:1;font-weight:800;color:#fff;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
+.sq-count span{font-size:13px;font-weight:700;letter-spacing:.12em;color:#ffb62e}.sq-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-height:420px){.sq-count{top:90px;padding:3px 16px 5px}.sq-count b{font-size:40px}}
 .sq-prompt{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(11,23,48,.9);border:1px solid #ffb62e;color:#ffd98a;border-radius:999px;padding:6px 16px}
 `;
 
@@ -209,7 +214,10 @@ export function mountSquads(o) {
 
   const banner = el('div', 'sq-banner'); banner.hidden = true; banner.setAttribute('role', 'status'); banner.setAttribute('aria-live', 'polite');
   const prompt = el('div', 'sq-prompt', (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches ? '触摸摇杆开始操作' : '点击画面开始操作 · Esc 释放鼠标')); prompt.hidden = true; prompt.setAttribute('role', 'status');
-  root.append(board, invPanel, banner, prompt, overlay);
+  const count = el('div', 'sq-count'); count.hidden = true; count.setAttribute('aria-hidden', 'true'); const countSr = el('div', 'sq-sr'); countSr.setAttribute('role', 'status'); countSr.setAttribute('aria-live', 'polite'); countSr.setAttribute('aria-atomic', 'true');
+  const countN = el('b', '', ''), countL = el('span', '', ''); count.append(countN, countL);
+  let countKey = '', countHold = false; const hideCount = () => { countKey = ''; count.hidden = true; countSr.textContent = ''; };
+  root.append(board, invPanel, banner, prompt, overlay, count, countSr);
   document.body.appendChild(root);
 
   const btn = (text, fn, alt) => { const b = el('button', 'sq-btn' + (alt ? ' sq-alt' : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -407,7 +415,7 @@ export function mountSquads(o) {
     statusEl = el('p', '', '正在连接…'); statusEl.setAttribute('role', 'status'); statusEl.setAttribute('aria-live', 'polite');
     render('正在连接', false, statusEl, btnRow(btn('取消', () => { closeSession(); showChoices(); }, true)));
   }
-  const setStatus = t => { if (session) netMsg.textContent = String(t == null ? '' : t).slice(0, 200); if (statusEl) statusEl.textContent = String(t == null ? '' : t).slice(0, 200); };
+  const setStatus = t => { countHold = !!String(t == null ? '' : t); if (countHold) hideCount(); if (session) netMsg.textContent = String(t == null ? '' : t).slice(0, 200); if (statusEl) statusEl.textContent = String(t == null ? '' : t).slice(0, 200); };
 
   function showFinal() {
     finalShown = true; disengage(); forgetRoom(); hostRoom = '';
@@ -477,7 +485,7 @@ export function mountSquads(o) {
     R.fill(null);
     for (let i = 0; i < SLOTS; i++) { const e = enemies[i]; if (e && e.g) e.g.visible = false; }
     if (gun) gun.visible = true;
-    board.hidden = true; invPanel.hidden = true; banner.hidden = true; prompt.hidden = true;
+    board.hidden = true; invPanel.hidden = true; banner.hidden = true; prompt.hidden = true; hideCount(); countHold = false;
     root.dataset.connected = '0';
     S[stateKey] = 'menu';
     try { clearKeys && clearKeys(); } catch (e) {}
@@ -557,7 +565,7 @@ export function mountSquads(o) {
       for (let i = 0; i < SLOTS; i++) { const e = enemies[i]; if (e && e.g) e.g.visible = false; }
       if (gun) gun.visible = false;
       R.fill(null);
-      root.dataset.phase = 'lobby'; root.dataset.slot = String(slot); root.dataset.round = String(s.round);
+      hideCount(); root.dataset.phase = 'lobby'; root.dataset.slot = String(slot); root.dataset.round = String(s.round);
       if (session) {
         const key = [session.role, slot, s.players.map(p => [p.slot, p.name, p.team, p.ai, p.bot, p.ready].join(':')).join(',')].join('|');
         if (key !== partyKey) { partyKey = key; overlay.hidden = false; renderParty(s, slot); }
@@ -632,7 +640,7 @@ export function mountSquads(o) {
     }
     let text = '';
     const sec = Math.max(0, Math.ceil(+s.seconds || 0));
-    if (s.phase === 'warmup') text = '准备 · ' + sec + ' 秒后开始';
+    if (s.phase === 'warmup') text = '';
     else if (s.phase === 'result') {
       const mt = me ? (me.team === 1 ? 1 : 0) : 0;
       text = (s.winner < 0 ? '本回合平局' : s.winner === mt ? '本回合胜利' : '本回合失败') + ' · ' + sec + ' 秒后继续';
@@ -640,6 +648,8 @@ export function mountSquads(o) {
       text = watchSlot >= 0 ? '你已阵亡 · 正在观战 ' + (R[watchSlot] && R[watchSlot].bot ? '[AI] ' : '玩家 ') + (watchSlot + 1) : '你已阵亡 · 等待回合结束';
     }
     banner.textContent = text; banner.hidden = !text;
+    const ck = s.phase === 'warmup' && !countHold ? sec + '|' + (s.round | 0) : '';
+    if (ck !== countKey) { if (!ck) hideCount(); else { const rl = s.round > 0 ? '第 ' + (s.round | 0) + ' 回合' : '回合'; countKey = ck; count.hidden = false; countN.textContent = String(sec); countL.textContent = rl + ' · 准备'; countSr.textContent = rl + '准备，' + sec + ' 秒后开始'; } }
   }
 
   function updatePrompt() {
@@ -820,7 +830,7 @@ export function mountSquads(o) {
       rim.own.forEach(c => c.dispose()); // owned clones only
       rims[i] = null;
     }
-    root.remove(); style.remove();
+    hideCount(); root.remove(); style.remove();
     document.body.classList.remove('squads-on');
   }
 
