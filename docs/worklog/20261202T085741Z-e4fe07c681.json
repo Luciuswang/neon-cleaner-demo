@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261202T085741Z-e4fe07c681",
+  "task_id": "river-midmorning-loot-20261202",
+  "timestamp_utc": "2026-12-02T08:57:41.149552+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall 10:30 lighting and session armor pass local game, render and relay tests; public verification pending. See river-midmorning-loot-20261202.",
+  "commit_shas": [
+    "d07c5190e362568cc23fa1b364c153faa95e074f"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

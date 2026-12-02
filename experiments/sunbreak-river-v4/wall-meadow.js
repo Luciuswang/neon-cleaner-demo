@@ -31,7 +31,7 @@ export function buildWallMeadow(T, world, mobile = false) {
       const tx = Math.min(px + P * .97, Math.max(px + P * .03, x0 + (R() - .5) * P * (low ? .7 : .42)));
       const L = low ? 20 + R() * 6 : 26 + R() * 10, sat = dry ? 20 + R() * 10 : 22 + R() * 12;
       const g = c.createLinearGradient(0, y0, 0, y0 - len);
-      g.addColorStop(0, 'hsl(168,16%,10%)');
+      g.addColorStop(0, `hsl(${hue},${sat}%,${L * .6}%)`); // root occlusion now comes from geometric height in the shader, not the atlas
       g.addColorStop(.38, `hsl(${hue},${sat}%,${L * .8}%)`);
       g.addColorStop(1, `hsl(${hue},${sat}%,${L}%)`);
       blade(x0, y0, tx, y0 - len, P * (.007 + R() * .007), g, low ? 0 : `hsl(${hue},${sat * .5}%,${L + 4}%)`);
@@ -49,17 +49,19 @@ export function buildWallMeadow(T, world, mobile = false) {
   map.colorSpace = T.SRGBColorSpace; map.anisotropy = alphaMap.anisotropy = 4;
   const uT = {value: 0};
   const mat = new T.MeshStandardMaterial({map, alphaMap, alphaTest: .4, transparent: false, depthWrite: true,
-    side: T.DoubleSide, roughness: 1, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .05});
+    side: T.DoubleSide, roughness: 1, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .025});
   mat.onBeforeCompile = s => {
     s.uniforms.uT = uT;
-    s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>',
+    s.vertexShader = 'uniform float uT;\nvarying float vRootH;\n' + s.vertexShader.replace('#include <begin_vertex>',
       `#include <begin_vertex>
 #ifdef USE_INSTANCING
+vRootH=position.y;
+transformed.y-=.05*(1.-position.y)*(1.-position.y);
 float wp=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;
 transformed.x+=sin(uT*1.3+wp)*.05*position.y*position.y;
 transformed.z+=cos(uT*.9+wp*1.3)*.03*position.y*position.y;
 #endif`);
-    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+    s.fragmentShader=('varying float vRootH;\n'+s.fragmentShader).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.5,.45,.37),vec3(1.),smoothstep(0.,.4,vRootH));').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=smoothstep(.05,.5,vRootH);').replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
 #ifdef DOUBLE_SIDED
 if (!gl_FrontFacing) normal=-normal;
 #endif`);

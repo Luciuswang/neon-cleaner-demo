@@ -158,14 +158,14 @@ html.touch{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-
   <div id="soundControls"><button class="btn" id="bMute" aria-pressed="false">静音</button><label for="soundVolume">音量</label><input id="soundVolume" type="range" min="0" max="100" value="65" aria-label="音效音量"/><span id="audioStatus" role="status">点击开始启用音效</span></div>
   <div id="stormControls"><button class="btn" id="bPost" aria-pressed="true">后期：开</button><button class="btn" id="bFlash" aria-pressed="true">闪电：开启</button><button class="btn" id="bAssist" aria-pressed="true" title="轻度辅助瞄准：仅对视线内的敌人，不会自动开火">辅助瞄准：开</button></div>
   <div id="quality"><strong>RIVERFALL</strong> / 新地图<br><span id="weatherName">雨后 · 山谷日照</span></div><div id="tip"></div>
-  <div class="bar"><b id="styleName">热带竞技</b><b>生命值 HP</b><div class="track"><div class="fill" id="hpf"></div></div></div>
+  <div class="bar"><b id="styleName">热带竞技</b><b>生命值 HP</b><div class="track"><div class="fill" id="hpf"></div></div><div id="shieldRow" hidden style="margin-top:4px;font-size:11px;letter-spacing:.06em;color:#bfe6ff">护甲 <span id="shv">0</span>/25 <span id="shNote" role="status" style="color:#ffe6a8"></span><div style="height:3px;margin-top:3px;background:rgba(255,255,255,.18)"><div id="shf" style="height:100%;width:0;background:#8fd0ff"></div></div></div></div>
   <div id="ammo"><i id="am">30</i><s>/90</s><em>全自动 · R 更换弹匣</em><progress id="reloadProgress" max="1" value="0" aria-label="换弹进度" style="display:none;width:120px;height:3px;accent-color:#ddbd8a"></progress></div>
   <div id="kills">击倒 <span id="kl">0</span>/6</div>
   <div id="cross"><div style="left:12px;top:0;width:2px;height:8px"></div><div style="left:12px;top:18px;width:2px;height:8px"></div><div style="left:0;top:12px;width:8px;height:2px"></div><div style="left:18px;top:12px;width:8px;height:2px"></div></div>
   <div id="flash"></div>
   <div id="help"><span>W A S D</span> 移动　 <span>鼠标 / 方向键</span> 瞄准　 <span>按住左键 / F</span> 连射　 <span>R</span> 换弹　 <span>E</span> 木屋开关门　 <span>Shift</span> 冲刺</div>
 </div>
-<div class="panel" id="menu"><div class="eyebrow">SUNBREAK / RIVER VILLAGE</div><h1>RIVER<br>FALL</h1><h2>雨林河谷 · 双岸交火</h2><p>按住鼠标左键持续开火，松开即停。<br>R 更换弹匣，E 开关木屋门。<br>两岸斜对称木屋、浅河与坍塌村落。</p><div id="bootStatus"><span id="bootLabel" role="status">正在加载 · 1/6 主程序</span><progress id="bootBar" max="6" value="1" aria-labelledby="bootLabel"></progress><span id="bootTime"></span><noscript>需要启用 JavaScript 才能加载。</noscript></div><button class="btn" id="bStart" disabled>开始作战</button><button class="btn" id="bStyle2">切换色调</button><br><a class="compare" href="./original/" target="_blank" rel="noopener">01 原版 ↗</a><a class="compare" href="./v2/" target="_blank" rel="noopener">02 写实版 ↗</a><a class="compare" href="./" target="_blank" rel="noopener">03 暴雨版 ↗</a><a class="compare" href="./v4/" target="_blank" rel="noopener">04 连射版 ↗</a><small>电脑键盘与鼠标操作。单人 Demo。<a href="./river/?mode=squads" rel="noopener">4v4 联机试玩（可选，好友邀请 / AI 补位）</a><br>包含闪电效果，可在左上角关闭。建议适中音量。<br>独立网页实时渲染，非 Unreal 引擎。<br><a href="./river/credits.html" target="_blank" rel="noopener">模型、材质与音效鸣谢</a></small></div>
+<div class="panel" id="menu"><div class="eyebrow">SUNBREAK / RIVER VILLAGE</div><h1>RIVER<br>FALL</h1><h2>雨林河谷 · 双岸交火</h2><p>按住鼠标左键持续开火，松开即停。<br>R 更换弹匣，E 开关木屋门。<br>走过敌人掉落的护甲包可获 +25 护甲（仅本局有效）。<br>两岸斜对称木屋、浅河与坍塌村落。</p><div id="bootStatus"><span id="bootLabel" role="status">正在加载 · 1/6 主程序</span><progress id="bootBar" max="6" value="1" aria-labelledby="bootLabel"></progress><span id="bootTime"></span><noscript>需要启用 JavaScript 才能加载。</noscript></div><button class="btn" id="bStart" disabled>开始作战</button><button class="btn" id="bStyle2">切换色调</button><br><a class="compare" href="./original/" target="_blank" rel="noopener">01 原版 ↗</a><a class="compare" href="./v2/" target="_blank" rel="noopener">02 写实版 ↗</a><a class="compare" href="./" target="_blank" rel="noopener">03 暴雨版 ↗</a><a class="compare" href="./v4/" target="_blank" rel="noopener">04 连射版 ↗</a><small>电脑键盘与鼠标操作。单人 Demo。<a href="./river/?mode=squads" rel="noopener">4v4 联机试玩（可选，好友邀请 / AI 补位）</a><br>包含闪电效果，可在左上角关闭。建议适中音量。<br>独立网页实时渲染，非 Unreal 引擎。<br><a href="./river/credits.html" target="_blank" rel="noopener">模型、材质与音效鸣谢</a></small></div>
 <div class="panel hide" id="over"><h1 id="ot">任务完成</h1><p id="op"></p><button class="btn" id="bAgain">重新开始</button></div>
 <div id="err"></div>
 <div id="fsTip" role="dialog" aria-label="全屏提示" hidden><span id="fsTipText">此浏览器无法直接进入全屏。iPhone / iPad：在 Safari 打开 → 分享 → 添加到主屏幕 → 打开为网页 App → 添加 → 从图标启动并横屏；其他浏览器：在菜单中选择「添加到主屏幕」或「全屏」。</span><button class="btn" id="bFsTipOk" type="button">知道了</button></div>
@@ -482,6 +482,28 @@ const ray=new THREE.Raycaster();const tmp=new THREE.Vector3();
 const shotFeedback=createShotFeedbackAdapter(THREE,solids,()=>visual?.waterTime()||0);
 const tracers=[];
 let tactical=null;
+// Field gear (solo only): a slain NPC leaves one vest pouch; walking over it grants a 25-point shield.
+// Session-only state, never persisted. The shared renderer lives in ./river/field-gear.js; 4v4 owns its own view.
+const GEAR_MAX=25,GEAR_RADIUS=1.6,GEAR_HEIGHT=1.5;
+let gearDrops=[],gearSeq=0,gearView=null,gearShield=0,gearNoteT=0;
+function gearSync(){try{gearView?.set(gearDrops)}catch(err){console.error(err)}}
+function gearHUD(){const row=document.getElementById('shieldRow');if(!row)return;
+ row.hidden=squadsMode||!(gearShield>0||gearNoteT>0);
+ document.getElementById('shv').textContent=Math.ceil(gearShield);
+ document.getElementById('shf').style.width=(gearShield/GEAR_MAX*100)+'%';
+ document.getElementById('shNote').textContent=gearNoteT>0?'已拾取 +'+GEAR_MAX:''}
+function gearSpawn(x,y,z,team){if(squadsMode)return null;const d={id:'g'+(++gearSeq),x,y,z,team};gearDrops=[...gearDrops,d];gearSync();return d}
+function gearDrop(e){return gearSpawn(e.g.position.x,e.g.position.y,e.g.position.z,'enemy')}
+function gearPickup(dt){
+ if(gearNoteT>0){gearNoteT=Math.max(0,gearNoteT-dt);if(gearNoteT===0)gearHUD()}
+ if(squadsMode||S.state!=='play'||pres||gearShield>=GEAR_MAX||!gearDrops.length)return false;
+ const feet=pos.y-1.5;
+ const hit=gearDrops.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<=GEAR_RADIUS&&Math.abs(feet-d.y)<=GEAR_HEIGHT);
+ if(!hit)return false;
+ gearDrops=gearDrops.filter(d=>d!==hit);gearShield=GEAR_MAX;gearNoteT=1.8;gearSync();gearHUD();return true}
+function gearAbsorb(n){const a=Math.min(gearShield,n);if(a>0){gearShield-=a;if(gearShield<.001)gearShield=0;gearHUD()}return n-a}
+function gearReset(){gearDrops=[];gearShield=0;gearNoteT=0;try{gearView?.clear()}catch(err){console.error(err)}gearHUD()}
+addEventListener('pagehide',()=>gearReset());
 function fire(){
  if(squadsMode||S.state!=='play'||pres||document.hidden||S.mag<=0||S.reload>0||performance.now()<(S.next||0))return;
  const now=performance.now();S.next=now+SHOT_INTERVAL_MS;S.mag--;recoil=1;muz.intensity=5;snd('shot');updHUD();
@@ -501,8 +523,8 @@ function fire(){
  tracer(end);
  visual?.shot(shotFeedback.event({cam,gun,wall,best,end,direction:dir}));
  if(best){best.hp-=Math.random()<.22?60:28;snd('hit');tactical?.hit(best);
-  if(best.hp<=0){best.alive=false;best.g.rotation.x=-1.4;best.g.position.y=.35;S.kills++;updHUD();
-   if(S.kills>=6){S.state='win';cancelReload();showOver('任务完成','全部 6 名敌对单元已清除。')}}}
+  if(best.hp<=0){best.alive=false;gearDrop(best);best.g.rotation.x=-1.4;best.g.position.y=.35;S.kills++;updHUD();
+   if(S.kills>=6){S.state='win';cancelReload();gearReset();showOver('任务完成','全部 6 名敌对单元已清除。')}}}
 }
 // Approval uses both shoulder-to-muzzle and muzzle-to-player geometry rays:
 // a weapon protruding through a wall cannot fire from a hidden body.
@@ -526,8 +548,8 @@ function enemyShoot(e,target){
  const eg=new THREE.BufferGeometry().setFromPoints([o,hitp]);
  const el=new THREE.Line(eg,new THREE.LineBasicMaterial({color:0xffc070,transparent:true,opacity:.95}));
  scene.add(el);tracers.push({l:el,t:.1});snd('enemy',[o.x,o.y,o.z]);
- if(Math.random()<.55-Math.min(.3,d*.012)){S.hp-=5+Math.random()*7;fl.style.opacity=.9;updHUD();
-  if(S.hp<=0){S.hp=0;S.state='dead';cancelReload();updHUD();showOver('作战失败','你已倒下。击倒数 '+S.kills+'/6')}}
+ if(Math.random()<.55-Math.min(.3,d*.012)){S.hp-=gearAbsorb(5+Math.random()*7);fl.style.opacity=.9;updHUD();
+  if(S.hp<=0){S.hp=0;S.state='dead';cancelReload();gearReset();updHUD();showOver('作战失败','你已倒下。击倒数 '+S.kills+'/6')}}
  return true;
 }
 function tracer(end){
@@ -564,6 +586,7 @@ document.getElementById('bPresOff').onclick=()=>setPres(false);
 function resetGame(){
  visual?.resetHouse();
  visual?.resetFeedback();
+ gearReset();
  cancelReload();S.hp=100;S.mag=30;S.res=90;S.kills=0;S.yaw=-1.35;S.pitch=-.06;S.aim=0;S.aimHold=false;S.next=0;S.reload=0;
  pos.copy(SPAWNPOS);vel.set(0,0,0);vy=0;onGround=true;bob=0;recoil=0;clearKeys();
  enemies.forEach((e,i)=>{e.alive=true;e.hp=100;e.g.rotation.set(0,0,0);e.wg2.rotation.set(0,0,0);e.g.position.set(SPAWN[i][0],0,SPAWN[i][1]);e.cd=1+Math.random()*2;e.ph=Math.random()*6;e.warn=0});
@@ -619,6 +642,7 @@ function tick(){
    if(S.reload===0)finishReload();else updHUD()}
   // v3-authorized NPC behavior: cover selection, peeking/bursts and navigation.
   tactical?.update(dt,{live:S.state==='play'&&!pres,player:pos});
+  gearPickup(dt);
   // sea shimmer
   sea.position.x=pos.x;sea.position.z=pos.z;
  }
@@ -650,12 +674,19 @@ if(!squadsMode)tactical=createTacticalAI({enemies,bounds:colliders,
  isBlocked:p=>collide(new THREE.Vector3(p.x,p.y,p.z),'enemy'),canSee:clearSight,onShoot:enemyShoot,floorHeight:visual.floorHeight});
 visual.setStyle(si);
 document.getElementById('bWeather').onclick=()=>visual.cycleWeather();
+if(!squadsMode){
+ try{
+  window.riverBootStage='野外装备 / river/field-gear.js';
+  const {createGearView}=await riverImport('./river/field-gear.js','野外装备');
+  gearView=createGearView(THREE,scene);gearSync();
+ }catch(err){console.error(err)}
+}
 if(squadsMode){
  S.state='squads';
  try{
   window.riverBootStage='4v4 大厅 / river/squads-view.js';
   const {mountSquads}=await riverImport('./river/squads-view.js','4v4 大厅');
-  squads=await mountSquads({THREE,S,pos,cam,gun,enemies,keys,trigger,snd,lockReq,clearKeys,updHUD,initAudio,onShot({local,actor,player}){
+  squads=await mountSquads({THREE,scene,S,pos,cam,gun,enemies,keys,trigger,snd,lockReq,clearKeys,updHUD,initAudio,onShot({local,actor,player}){
    if(!local){if(actor&&player)snd('enemy',[player.x,player.y+1.5,player.z]);return}
    recoil=1;muz.intensity=5;snd('shot');
    cam.getWorldDirection(tmp);ray.set(cam.position,tmp);ray.far=140;
@@ -682,7 +713,7 @@ if(MOBILE){
   reload:()=>{if(squadsMode){if(squads&&squads.touchReload)squads.touchReload()}else if(S.state==='play'&&!pres)reload()},
   engage:()=>squadsMode?!!(squads&&squads.touchEngage&&squads.touchEngage()):S.state==='play'&&!pres,
   isActive:()=>squadsMode?!!(squads&&squads.mayTouch&&squads.mayTouch()):S.state==='play'&&!pres});
- const mh=document.querySelector('#menu p');if(mh)mh.textContent='左摇杆移动 · 右侧滑动瞄准 · 开火 / 换弹按钮';
+ const mh=document.querySelector('#menu p');if(mh)mh.textContent='左摇杆移动 · 右侧滑动瞄准 · 开火 / 换弹按钮 · 走过敌人掉落的护甲包可获 +25 护甲（仅本局有效）';
 }
 tick();
 

@@ -52,6 +52,10 @@ export function createReloadPose(T, root, magazine) {
  const replacement = magazine.clone(true); replacement.name = 'reload-replacement-magazine';
  magazine.parent.add(replacement); replacement.visible = false;
  const qUpper = new T.Quaternion(), qFore = new T.Quaternion(), qHand = new T.Quaternion();
+ // Joint transitions blend rotations (sign-aligned nlerp) about the shared
+ // joint, not linearly blended positions, so cuff and elbow keep their volume.
+ const qMix = new T.Quaternion(), qForeU = new T.Quaternion(), qHandF = new T.Quaternion();
+ const mix = (p, r, t) => qMix.set(p.x+(r.x-p.x)*t, p.y+(r.y-p.y)*t, p.z+(r.z-p.z)*t, p.w+(r.w-p.w)*t).normalize();
  const v = new T.Vector3(), moved = new T.Vector3(), sum = new T.Vector3();
  let wasActive = false, lastPhase = 0, maximumLengthError = 0;
  let last = {stage: 'held', phase: 0, upperLengthError: 0, foreLengthError: 0, reachError: 0};
@@ -104,18 +108,25 @@ export function createReloadPose(T, root, magazine) {
   const [handTurn]=sampleTrack([[0,0],[.06,0],[.21,1],[.85,1],[1,0]],phase);
   qHand.identity().slerp(gripTurn,handTurn);
   qHand.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),roll*.8));
+  qForeU.copy(qFore); if (qUpper.dot(qFore) < 0) qForeU.set(-qFore.x,-qFore.y,-qFore.z,-qFore.w);
+  qHandF.copy(qHand); if (qFore.dot(qHand) < 0) qHandF.set(-qHand.x,-qHand.y,-qHand.z,-qHand.w);
   for (let i = 0; i < position.count; i++) {
    const weights = rig.weights, a = weights[i*3], b = weights[i*3+1], c = weights[i*3+2], weight = a+b+c;
    if (weight < 1e-6) continue;
    v.fromArray(base,i*3); sum.copy(v).multiplyScalar(Math.max(0,1-weight));
-   if (a) sum.addScaledVector(moved.copy(v).sub(rig.shoulder).applyQuaternion(qUpper).add(rig.shoulder),a);
-   if (b) sum.addScaledVector(moved.copy(v).sub(rig.elbow).applyQuaternion(qFore).add(solved.elbow),b);
-   if (c) sum.addScaledVector(moved.copy(v).sub(handHome).applyQuaternion(qHand).add(solved.wrist),c);
+   let q = null, from = rig.elbow, to = solved.elbow;
+   if (!c) q = !b ? qUpper : !a ? qFore : mix(qUpper, qForeU, b/(a+b));
+   else if (!a) { from = handHome; to = solved.wrist; q = !b ? qHand : mix(qFore, qHandF, c/(b+c)); }
+   if (q) sum.addScaledVector(moved.copy(v).sub(from).applyQuaternion(q).add(to),weight);
+   if (!q && a) sum.addScaledVector(moved.copy(v).sub(rig.shoulder).applyQuaternion(qUpper).add(rig.shoulder),a);
+   if (!q && b) sum.addScaledVector(moved.copy(v).sub(rig.elbow).applyQuaternion(qFore).add(solved.elbow),b);
+   if (!q && c) sum.addScaledVector(moved.copy(v).sub(handHome).applyQuaternion(qHand).add(solved.wrist),c);
    position.setXYZ(i,sum.x,sum.y,sum.z);
    v.fromArray(baseNormals,i*3); sum.copy(v).multiplyScalar(Math.max(0,1-weight));
-   if(a)sum.addScaledVector(moved.copy(v).applyQuaternion(qUpper),a);
-   if(b)sum.addScaledVector(moved.copy(v).applyQuaternion(qFore),b);
-   if(c)sum.addScaledVector(moved.copy(v).applyQuaternion(qHand),c);
+   if(q)sum.addScaledVector(moved.copy(v).applyQuaternion(q),weight);
+   if(!q&&a)sum.addScaledVector(moved.copy(v).applyQuaternion(qUpper),a);
+   if(!q&&b)sum.addScaledVector(moved.copy(v).applyQuaternion(qFore),b);
+   if(!q&&c)sum.addScaledVector(moved.copy(v).applyQuaternion(qHand),c);
    sum.normalize();normal.setXYZ(i,sum.x,sum.y,sum.z);
   }
   position.needsUpdate = normal.needsUpdate = true;
@@ -127,7 +138,7 @@ export function createReloadPose(T, root, magazine) {
    magazineOffset:magazine.position.clone().sub(home).toArray(),replacementVisible:replacement.visible};
   wasActive = true; lastPhase = phase;
  }
- return {update,info(){return {...last,maximumLengthError,lastPhase,
+ return {update,info(){return {...last,maximumLengthError,lastPhase,revision:'reload-joint-rotation-blend-v2',jointBlend:'sign-aligned quaternion nlerp about shared elbow/wrist joints',
   method:'authored magazine/hand tracks, fixed-length two-bone IK, original arm skin weights on repaired visible mesh',
   anchors:{shoulder:rig.shoulder.toArray(),elbow:rig.elbow.toArray(),wrist:handHome.toArray(),palm:rig.palm.toArray(),magGrip:contact.toArray()},
   sourceRightHandUnchanged:true,sourceAssetsUnchanged:true};},

@@ -39,10 +39,23 @@ function cleanInput(v) {
     ...(v.sprint === undefined ? {} : { sprint: bool(v.sprint) })
   };
 }
+// Match-only gear drops: relayed as transient room state only, never persisted to any profile/inventory.
+function cleanDrops(v) {
+  if (!Array.isArray(v) || v.length > 32) throw E(400, 'bad_snapshot');
+  const ids = new Set();
+  return v.map(d => {
+    if (!isObj(d)) throw E(400, 'bad_snapshot');
+    if (typeof d.id !== 'number' || !Number.isFinite(d.id) || d.id <= 0 || d.id > Number.MAX_SAFE_INTEGER || ids.has(d.id)) throw E(400, 'bad_snapshot');
+    ids.add(d.id);
+    return { id: d.id, x: num(d.x, -1e4, 1e4), y: num(d.y, -1e4, 1e4), z: num(d.z, -1e4, 1e4), team: int(d.team, 0, 1) };
+  });
+}
 function cleanSnapshot(v) {
   if (!isObj(v) || !Array.isArray(v.players) || v.players.length > 8) throw E(400, 'bad_snapshot');
   if (!Array.isArray(v.score) || v.score.length !== 2 || typeof v.phase !== 'string' || !PHASE.test(v.phase)) throw E(400, 'bad_snapshot');
   const seen = new Set();
+  const live = v.phase === 'live';
+  const drops = live && v.drops != null ? cleanDrops(v.drops) : undefined;
   const players = v.players.map(p => {
     if (!isObj(p)) throw E(400, 'bad_snapshot');
     const slot = int(p.slot, 0, 7);
@@ -53,14 +66,16 @@ function cleanSnapshot(v) {
       x: num(p.x, -1e4, 1e4), y: num(p.y, -1e4, 1e4), z: num(p.z, -1e4, 1e4),
       yaw: wrap(p.yaw), pitch: num(p.pitch, -1.6, 1.6),
       hp: num(p.hp, 0, 1000), mag: int(p.mag, 0, 999), reload: num(p.reload, 0, 60),
-      kills: int(p.kills, 0, 1e6), shots: int(p.shots, 0, 1e9)
+      kills: int(p.kills, 0, 1e6), shots: int(p.shots, 0, 1e9),
+      ...(p.shield == null ? {} : live ? { shield: int(p.shield, 0, 25) } : (int(p.shield, 0, 25), {}))
     };
   });
   return {
     seq: int(v.seq, 0, Number.MAX_SAFE_INTEGER), round: int(v.round, 0, 1e6), phase: v.phase,
     seconds: num(v.seconds, 0, 1e7),
     score: [int(v.score[0], 0, 1e6), int(v.score[1], 0, 1e6)],
-    winner: v.winner === null || v.winner === undefined ? null : int(v.winner, -1, 1), players
+    winner: v.winner === null || v.winner === undefined ? null : int(v.winner, -1, 1), players,
+    ...(drops ? { drops } : {})
   };
 }
 function cleanPlayers(v, s) {
@@ -155,7 +170,7 @@ function view(s, me) {
     return me === 0 ? { id: +k, team: m.team, input: m.input, seq: m.seq, epoch: m.epoch } : { id: +k };
   });
   const slot = s.players[me];
-  return { member: me, slot: slot === undefined ? null : slot, snapshot: s.snapshot, roster, started: s.started };
+  return { member: me, slot: slot === undefined ? null : slot, snapshot: s.snapshot, roster, started: s.started, capabilities: { fieldGear: 1 } };
 }
 
 const sync = (db, b, h) => tx(db, b.room, (s, now) => {

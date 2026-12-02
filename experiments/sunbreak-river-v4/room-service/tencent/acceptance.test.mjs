@@ -108,6 +108,76 @@ test('riverfall room service', async (t) => {
     assert.ok(noSeq.status >= 400 && noSeq.status < 500);
   });
 
+  await t.test('field gear relay: live drop and shield reach guest, then clear', async () => {
+    // Loopback only. Own room and tokens, so the suite room's per-member seq/throttle state is untouched.
+    const { createMatch } = await import(new URL('../../squads-sim.js', import.meta.url).href);
+    const gh = tok(); const gg = tok();
+    const caps = { fieldGear: 1 };
+    const pause = () => new Promise((r) => setTimeout(r, 150)); // clear the 80ms per-member limit
+    const c = await call(port, { op: 'create', token: gh });
+    assert.equal(c.status, 200); assert.equal(c.json.member, 0);
+    assert.match(c.json.room, /^rf4-h2-[0-9a-f]{32}$/);
+    // The handler's create() returns only {room, member}; capabilities are advertised on sync.
+    // If create ever advertises them, they must agree.
+    if (c.json.capabilities !== undefined) assert.deepEqual(c.json.capabilities, caps);
+    const gr = c.json.room;
+    let closed = false;
+    try {
+      const j = await call(port, { op: 'join', room: gr, token: gg });
+      assert.equal(j.status, 200); assert.equal(j.json.member, 1);
+
+      const sim = createMatch({ waiting: true });
+      const hs = sim.join(); const gs = sim.join();
+      assert.ok(hs >= 0 && gs >= 0 && hs !== gs);
+      assert.equal(sim.start(), true);
+      for (let i = 0; i < 60 && sim.snapshot().phase !== 'live'; i++) sim.step(0.25);
+      const live = sim.snapshot();
+      assert.equal(live.phase, 'live'); assert.equal(live.players.length, 8);
+      const holder = live.players.find((p) => p.slot === gs);
+      const drop = { id: 1, x: -12.5, y: 0.25, z: 20.75, team: 1 - holder.team }; // within handler bounds
+      live.drops = [drop];
+      holder.shield = 25;
+
+      const h1 = await call(port, { op: 'sync', room: gr, token: gh, seq: 1, started: true, players: { 0: hs, 1: gs }, snapshot: live });
+      assert.equal(h1.status, 200);
+      assert.deepEqual(h1.json.capabilities, caps);
+      assert.equal(h1.json.started, true); assert.equal(h1.json.member, 0); assert.equal(h1.json.slot, hs);
+
+      const g1 = await call(port, { op: 'sync', room: gr, token: gg, seq: 1 });
+      assert.equal(g1.status, 200);
+      assert.deepEqual(g1.json.capabilities, caps);
+      assert.equal(g1.json.member, 1); assert.equal(g1.json.slot, gs); assert.equal(g1.json.started, true);
+      assert.equal(g1.json.snapshot.phase, 'live'); assert.equal(g1.json.snapshot.seq, live.seq);
+      assert.equal(g1.json.snapshot.players.length, 8);
+      assert.deepEqual(g1.json.snapshot.drops, [drop]);
+      for (const p of g1.json.snapshot.players) assert.strictEqual(p.shield, p.slot === gs ? 25 : 0);
+
+      await pause();
+      sim.step(1 / 60);
+      const cleared = sim.snapshot(); // sim never held the injected drop/shield: plain live state
+      assert.equal(cleared.phase, 'live');
+      assert.deepEqual(cleared.drops, []);
+      assert.ok(cleared.players.every((p) => p.shield === 0));
+      const h2 = await call(port, { op: 'sync', room: gr, token: gh, seq: 2, snapshot: cleared });
+      assert.equal(h2.status, 200);
+      assert.deepEqual(h2.json.capabilities, caps);
+
+      const g2 = await call(port, { op: 'sync', room: gr, token: gg, seq: 2 });
+      assert.equal(g2.status, 200);
+      assert.equal(g2.json.snapshot.seq, cleared.seq);
+      assert.deepEqual(g2.json.snapshot.drops, []);
+      assert.equal(g2.json.snapshot.players.length, 8);
+      for (const p of g2.json.snapshot.players) assert.strictEqual(p.shield, 0);
+
+      const bye = await call(port, { op: 'leave', room: gr, token: gh });
+      closed = true;
+      assert.equal(bye.status, 200); assert.equal(bye.json.left, true);
+      assert.equal((await call(port, { op: 'sync', room: gr, token: gg, seq: 3 })).status, 404);
+    } finally {
+      if (!closed) { try { await call(port, { op: 'leave', room: gr, token: gh }); } catch {} }
+    }
+  });
+
   await t.test('refresh identity and restart persistence', async () => {
     const again = await call(port, { op: 'join', room, token: guest });
     assert.equal(again.status, 200); assert.equal(again.json.member, 1);

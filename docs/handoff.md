@@ -929,3 +929,7 @@ Source/local QA: PC/mobile paired countdown, delayed map load and eight fixed-ca
 ## Sync note - 2026-12-02T16:29:53.8000964+08:00
 
 Pages PR 29 live, both browser host directions passed using the real room service. CDN hashes verified. Owner SeaTalk DM confirmed. Physical-phone verification is still outstanding.
+
+## Sync note - 2026-12-02T16:57:40.7475769+08:00
+
+Riverfall 10:30 lighting and session armor pass local game, render and relay tests; public verification pending. See river-midmorning-loot-20261202.

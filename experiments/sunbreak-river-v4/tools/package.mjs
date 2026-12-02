@@ -11,7 +11,7 @@ const git=args=>execFileSync('git',args,{cwd:repo,encoding:'utf8',maxBuffer:8e6}
 const runtime=['index.html','world.js','village.js','ruins.js','fracture-geometry.js','buffer-house.js','buffer-house-logic.js','timber-house.js','house-logic.js','vegetation.js','map-layout.js','terrain-ray.js','weapon.js','actors.js','audio.js','storm-audio.js','tactical-ai.js','boot-ui.js','combat-controls.js','reload-pose.js','credits.html','asset-sources.json','foliage-derivatives.json','foliage-revision.json','fable-production.json','fable-art-revision.json','weapon-provenance.json','soldier-provenance.json'];
 runtime.push('distant-landscape.js','riverbank-detail.js','river-water.js','ground-moisture.js','daylight-assets.json','afterrain-assets.json','wild-grass-assets.json');
 runtime.push('ground-surface.js','ground-surface-assets.json','height-fog.js','masonry-materials.js');
-runtime.push('aim-assist.js');
+runtime.push('aim-assist.js'); runtime.push('field-gear.js');
 runtime.push('perimeter-layout.js','perimeter-art.js');
 runtime.push('mobile-world.js','mobile-controls.js');
 runtime.push('meadow-roots.js','wall-meadow.js','slope-sward.js','coconut-grove.js','cover-creepers.js','roof-patina.js');

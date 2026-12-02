@@ -1,0 +1,279 @@
+{
+  "profiles": [
+    {
+      "profile": "desktop",
+      "errors": [],
+      "views": [
+        "palm",
+        "stone",
+        "roof",
+        "village"
+      ],
+      "edges": [],
+      "surface": {
+        "palms": {
+          "barkMap": "coconut-bark-atlas",
+          "frondMap": "coconut-frond-atlas",
+          "palms": 5,
+          "groups": 2,
+          "draws": 2,
+          "triangles": 14130,
+          "decorative": true,
+          "collision": false
+        },
+        "creepers": {
+          "walls": 10,
+          "clusters": 37,
+          "leaves": 2770,
+          "draws": 1,
+          "triangles": 29840
+        },
+        "roofMaterials": 4
+      },
+      "pass": true
+    },
+    {
+      "profile": "phone-profile",
+      "errors": [],
+      "views": [
+        "palm",
+        "stone",
+        "roof",
+        "village"
+      ],
+      "edges": [],
+      "surface": {
+        "palms": {
+          "barkMap": "coconut-bark-atlas",
+          "frondMap": "coconut-frond-atlas",
+          "palms": 5,
+          "groups": 2,
+          "draws": 2,
+          "triangles": 6300,
+          "decorative": true,
+          "collision": false
+        },
+        "creepers": {
+          "walls": 10,
+          "clusters": 37,
+          "leaves": 2770,
+          "draws": 1,
+          "triangles": 29840
+        },
+        "roofMaterials": 4
+      },
+      "pass": true
+    },
+    {
+      "tag": "desktop",
+      "frames": [
+        {
+          "name": "hip",
+          "stage": "held",
+          "error": 0,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "aim",
+          "stage": "held",
+          "error": 0,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "out",
+          "stage": "remove-magazine",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "swap",
+          "stage": "retrieve-replacement",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "insert",
+          "stage": "insert-magazine",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "back",
+          "stage": "return-to-grip",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        }
+      ],
+      "loot": {
+        "far": false,
+        "picked": true,
+        "hud": true,
+        "shield": 25,
+        "double": false,
+        "residual1": 0,
+        "after1": 10,
+        "residual2": 10,
+        "reset": [
+          0,
+          0
+        ],
+        "view": true
+      },
+      "errors": []
+    },
+    {
+      "tag": "phone-profile",
+      "frames": [
+        {
+          "name": "hip",
+          "stage": "held",
+          "error": 0,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "aim",
+          "stage": "held",
+          "error": 0,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "out",
+          "stage": "remove-magazine",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "swap",
+          "stage": "retrieve-replacement",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "insert",
+          "stage": "insert-magazine",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        },
+        {
+          "name": "back",
+          "stage": "return-to-grip",
+          "error": 1.6653345369377348e-16,
+          "revision": "reload-joint-rotation-blend-v2"
+        }
+      ],
+      "loot": {
+        "far": false,
+        "picked": true,
+        "hud": true,
+        "shield": 25,
+        "double": false,
+        "residual1": 0,
+        "after1": 10,
+        "residual2": 10,
+        "reset": [
+          0,
+          0
+        ],
+        "view": true
+      },
+      "errors": []
+    }
+  ],
+  "sim": [
+    {
+      "ok": true,
+      "test": "field-gear-round",
+      "freshClean": true,
+      "lobbyStartClean": true,
+      "firstHit": "open",
+      "killDist": 5.191,
+      "noDistantPickup": true,
+      "sameTeamDenied": true,
+      "pickupDist": 1.588,
+      "shield": 25,
+      "noDuplicate": true,
+      "absorb": {
+        "shield": [
+          25,
+          0,
+          0
+        ],
+        "hp": [
+          100,
+          100,
+          75
+        ]
+      },
+      "resultCleared": true,
+      "newRoundClean": true,
+      "unpickedDropClearedByReset": true,
+      "rounds": 3,
+      "isolatedFixtures": [],
+      "deterministic": true
+    },
+    {
+      "ok": true,
+      "seats": {
+        "slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ninth": -1,
+        "a": [
+          -27,
+          20
+        ],
+        "b": [
+          24,
+          -29
+        ]
+      },
+      "ticksPerQuarterSecond": 15,
+      "clampChecked": true,
+      "inputExpiry": true,
+      "firstHit": "open",
+      "friendlyFireBlocked": true,
+      "hpTrace": [
+        100,
+        75,
+        50,
+        25,
+        0
+      ],
+      "deadSeatInert": true,
+      "phases": 16,
+      "score": [
+        5,
+        0
+      ],
+      "rounds": 5,
+      "idleDraw": true
+    }
+  ],
+  "relay-test": [
+    "▶ riverfall room service",
+    "  ✔ CORS (16.3398ms)",
+    "  ✔ create, no host preroll, join (12.9617ms)",
+    "  ✔ host-only start, guest sync (167.4147ms)",
+    "  ✔ field gear relay: live drop and shield reach guest, then clear (192.8683ms)",
+    "  ✔ refresh identity and restart persistence (324.3091ms)",
+    "  ✔ loopback limits (9.8821ms)",
+    "  ✔ invalid port refused (105.8448ms)",
+    "  ✔ local origins only with RIVER_LOCAL_QA=1 (268.5263ms)",
+    "✔ riverfall room service (1272.7234ms)",
+    "ℹ tests 9",
+    "ℹ suites 0",
+    "ℹ pass 9",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 1403.4538"
+  ]
+}
