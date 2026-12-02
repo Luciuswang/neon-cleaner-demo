@@ -15,7 +15,7 @@ const EYE = 1.7, SEND_MS = 50, SLOTS = 8;
 const ROOM_RE = /^(?:rf4-v1-(?:[0-9a-f]{20}|q[0-7])|rf4-h2-[0-9a-f]{32})$/;
 const H2_RE = /^rf4-h2-[0-9a-f]{32}$/;
 // Production URL is not assigned yet: fill only after the public anonymous API is verified. Must be https.
-const CLOUD_ROOM_URL = '';
+const CLOUD_ROOM_URL = 'https://youkongwa.com/riverfall/api/room';
 // Never derived from an invite: only the constant above, or explicit loopback QA (?cloudqa=1 on 127.0.0.1/localhost).
 const cloudUrl = () => {
   try {

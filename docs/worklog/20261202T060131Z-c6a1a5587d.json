@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261202T060131Z-c6a1a5587d",
+  "task_id": "river-room-tencent-live",
+  "timestamp_utc": "2026-12-02T06:01:31.458435+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Connect Riverfall friend rooms to verified isolated Tencent HTTPS service",
+  "commit_shas": [
+    "215f4c74ee56369529b0b633bc0c6ff97756697d"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
