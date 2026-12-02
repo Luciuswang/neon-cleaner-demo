@@ -909,3 +909,7 @@ Riverfall Tencent candidate only: both local invitation directions passed after 
 ## Sync note - 2026-12-02T11:37:33.9910874+08:00
 
 Tencent instance terminal is authenticated; preflight verified spare resources, free loopback port, healthy Mahjong web endpoint, and existing public HTTPS. No remote configuration changed. Deployment awaits action-time approval in the web terminal.
+
+## Sync note - 2026-12-02T14:14:08.7834992+08:00
+
+Riverfall PR 27 is live: PC and emulated mobile opened one-click invitations in both host directions, selected teams, started only on host action and saw six AI. Both keyboard and touch guest movement observed; physical iOS app switch not measured. Public solo and 4v4 links delivered to owner by SeaTalk. Mahjong unchanged.

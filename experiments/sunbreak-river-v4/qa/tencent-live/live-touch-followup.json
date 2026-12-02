@@ -1,0 +1,123 @@
+{
+  "mode": "live",
+  "host": "pc",
+  "guest": "mobile",
+  "startedAt": "2026-12-02T06:11:59.405Z",
+  "steps": [
+    {
+      "name": "host-open",
+      "ok": true,
+      "ms": 2071
+    },
+    {
+      "name": "host-create",
+      "ok": true,
+      "ms": 48003
+    },
+    {
+      "name": "host-copy-invite",
+      "ok": true,
+      "ms": 653
+    },
+    {
+      "name": "background-tab(optional)",
+      "ok": true,
+      "ms": 6103
+    },
+    {
+      "name": "guest-direct-navigate",
+      "ok": true,
+      "ms": 2127
+    },
+    {
+      "name": "roster-2",
+      "ok": true,
+      "ms": 28327
+    },
+    {
+      "name": "guest-choose-blue",
+      "ok": true,
+      "ms": 1912
+    },
+    {
+      "name": "host-start",
+      "ok": true,
+      "ms": 46
+    },
+    {
+      "name": "both-live",
+      "ok": true,
+      "ms": 7927
+    },
+    {
+      "name": "six-ai",
+      "ok": true,
+      "ms": 1516
+    },
+    {
+      "name": "guest-motion(optional)",
+      "ok": true,
+      "ms": 6569
+    }
+  ],
+  "candidateServed": {},
+  "webrtcBlocked": {
+    "host": true,
+    "guest": true
+  },
+  "invite": {
+    "copyUiConfirmed": true,
+    "source": "clipboard",
+    "originPathOk": true,
+    "roomFormatOk": true,
+    "noToken": true,
+    "modeSquads": true
+  },
+  "roster2": true,
+  "blue": "chosen",
+  "live": {
+    "host": true,
+    "guest": true
+  },
+  "ai": {
+    "hostUi": 6,
+    "guestUi": 6,
+    "hostApiState": 6,
+    "source": "ui-[AI]-labels"
+  },
+  "api": {
+    "total": 149,
+    "failed": 0,
+    "ok": {
+      "create": 1,
+      "join": 1,
+      "start": 1,
+      "other": 146
+    },
+    "opField": "op"
+  },
+  "motion": {
+    "label": "measured: guest slot moved in host-incoming states after real guest input",
+    "input": "touch-drag verified #rf-move center, held 2.5s",
+    "maxDelta": 12.32,
+    "hostStatesSeen": 97,
+    "caveat": "a respawn or round reset during the window would also change x/z"
+  },
+  "background": {
+    "label": "partial: separate tab fronted 5s but headless reported host visibilityState=visible (real backgrounding NOT measured)",
+    "hostVisibilityWhileBehind": "visible",
+    "waitingRoomSurvived": true,
+    "coverage": "waiting room only, before guest join; gameplay background not tested"
+  },
+  "runtimeErrors": {
+    "host": [],
+    "guest": []
+  },
+  "consoleErrors": {
+    "host": 1,
+    "guest": 0
+  },
+  "pass": true,
+  "failure": "",
+  "finishedAt": "2026-12-02T06:13:47.290Z"
+}

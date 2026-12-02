@@ -1,0 +1,126 @@
+{
+  "mode": "candidate",
+  "host": "pc",
+  "guest": "mobile",
+  "startedAt": "2026-12-02T06:04:45.685Z",
+  "steps": [
+    {
+      "name": "host-open",
+      "ok": true,
+      "ms": 588
+    },
+    {
+      "name": "host-create",
+      "ok": true,
+      "ms": 44067
+    },
+    {
+      "name": "host-copy-invite",
+      "ok": true,
+      "ms": 649
+    },
+    {
+      "name": "background-tab(optional)",
+      "ok": true,
+      "ms": 6070
+    },
+    {
+      "name": "guest-direct-navigate",
+      "ok": true,
+      "ms": 582
+    },
+    {
+      "name": "roster-2",
+      "ok": true,
+      "ms": 23775
+    },
+    {
+      "name": "guest-choose-blue",
+      "ok": true,
+      "ms": 4988
+    },
+    {
+      "name": "host-start",
+      "ok": true,
+      "ms": 37
+    },
+    {
+      "name": "both-live",
+      "ok": true,
+      "ms": 8095
+    },
+    {
+      "name": "six-ai",
+      "ok": true,
+      "ms": 1509
+    },
+    {
+      "name": "guest-motion(optional)",
+      "ok": true,
+      "ms": 6105
+    }
+  ],
+  "candidateServed": {
+    "squads-view.js": 2,
+    "squads-cloud.js": 2
+  },
+  "webrtcBlocked": {
+    "host": true,
+    "guest": true
+  },
+  "invite": {
+    "copyUiConfirmed": true,
+    "source": "clipboard",
+    "originPathOk": true,
+    "roomFormatOk": true,
+    "noToken": true,
+    "modeSquads": true
+  },
+  "roster2": true,
+  "blue": "chosen",
+  "live": {
+    "host": true,
+    "guest": true
+  },
+  "ai": {
+    "hostUi": 6,
+    "guestUi": 6,
+    "hostApiState": 6,
+    "source": "ui-[AI]-labels"
+  },
+  "api": {
+    "total": 143,
+    "failed": 1,
+    "ok": {
+      "create": 1,
+      "join": 1,
+      "start": 1,
+      "other": 139
+    },
+    "opField": "op"
+  },
+  "motion": {
+    "label": "measured-no-delta: guest slot did not move (input may not have engaged; inconclusive)",
+    "input": "touch-drag-left-lower-zone-2.5s (joystick position assumed)",
+    "maxDelta": 0,
+    "hostStatesSeen": 90,
+    "caveat": "a respawn or round reset during the window would also change x/z"
+  },
+  "background": {
+    "label": "partial: separate tab fronted 5s but headless reported host visibilityState=visible (real backgrounding NOT measured)",
+    "hostVisibilityWhileBehind": "visible",
+    "waitingRoomSurvived": true,
+    "coverage": "waiting room only, before guest join; gameplay background not tested"
+  },
+  "runtimeErrors": {
+    "host": [],
+    "guest": []
+  },
+  "consoleErrors": {
+    "host": 0,
+    "guest": 1
+  },
+  "pass": false,
+  "failure": "candidate files were not all requested and served",
+  "finishedAt": "2026-12-02T06:06:24.497Z"
+}
