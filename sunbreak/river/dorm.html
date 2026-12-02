@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>寝室开黑房 · Riverfall</title>
+<meta name="description" content="开一个 Riverfall 寝室房间：把链接或二维码发给室友当队友，或约隔壁寝室来对战。">
+<meta name="theme-color" content="#0b111c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="寝室开黑房 · Riverfall">
+<meta property="og:description" content="开一局，喊室友当队友，约隔壁来对战。">
+<meta property="og:image" content="../assets/social-cover.png">
+<meta property="og:image:alt" content="Riverfall 概念美术图，非实机画面">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="../assets/social-cover.png">
+<meta name="twitter:image:alt" content="Riverfall 概念美术图，非实机画面">
+<style>
+:root{
+  --ink:#0b111c;--ink2:#121b2b;--line:#26334a;
+  --cream:#f1e8d3;--dim:#a9a593;--amber:#f0b24a;
+  --orange:#ff8a3c;--blue:#5aa9ff;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  background:var(--ink);color:var(--cream);
+  font:16px/1.6 "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+#arena{
+  position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;
+  border:0;z-index:0;background:var(--ink);
+  visibility:hidden;pointer-events:none;
+}
+.shell{
+  position:relative;z-index:1;
+  max-width:44rem;margin:0 auto;
+  padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1.5rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
+}
+body.playing{overflow:hidden}
+body.playing .shell{display:none}
+body.playing #arena{visibility:visible;pointer-events:auto;z-index:2}
+
+h1,h2,h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",STSong,serif;line-height:1.25;margin:0}
+h1{font-size:1.5rem;letter-spacing:.04em}
+h1 small{display:block;font:500 .75rem/1.6 inherit;font-family:inherit;color:var(--amber);letter-spacing:.24em}
+h2{font-size:1.15rem}
+h3{font-size:1rem}
+p{margin:0}
+header{padding-bottom:.75rem;border-bottom:1px dashed var(--line)}
+#status{
+  margin:.75rem 0;padding:.5rem .75rem;min-height:2.6rem;
+  border-left:3px solid var(--amber);background:var(--ink2);
+  font-size:.92rem;border-radius:0 6px 6px 0;
+}
+section{margin-top:1rem}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.note{color:var(--dim);font-size:.88rem}
+.stack>*+*{margin-top:.75rem}
+
+button{
+  font:inherit;font-weight:600;color:var(--cream);
+  min-height:44px;padding:.5rem 1rem;
+  background:transparent;border:1px solid var(--line);border-radius:8px;
+  cursor:pointer;touch-action:manipulation;
+}
+button:hover{border-color:var(--amber)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.primary{background:var(--amber);border-color:var(--amber);color:#1a1204}
+.row{display:flex;flex-wrap:wrap;gap:.5rem}
+.row>*{flex:1 1 8rem}
+
+.meta{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:baseline}
+#code{
+  font:700 1.6rem/1.2 ui-monospace,"SF Mono",Consolas,monospace;
+  letter-spacing:.18em;color:var(--amber);user-select:all;
+}
+.tabs button[aria-pressed="true"],.tabs button[aria-selected="true"],.tabs button.on,.tabs button.active{
+  background:var(--cream);border-color:var(--cream);color:var(--ink);
+}
+#share0{border-bottom:3px solid var(--orange)}
+#share1{border-bottom:3px solid var(--blue)}
+figure{margin:0;text-align:center}
+#qr{
+  display:grid;place-items:center;
+  width:min(100%,15rem);aspect-ratio:1;margin:0 auto;
+  padding:1.1rem;background:#fff;border-radius:8px;
+}
+#qr img,#qr canvas,#qr svg{display:block;width:100%!important;height:auto!important;image-rendering:pixelated}
+figcaption{margin-top:.5rem}
+#link{
+  width:100%;min-height:44px;padding:.5rem .75rem;
+  font:.85rem ui-monospace,Consolas,monospace;
+  color:var(--cream);background:var(--ink);
+  border:1px solid var(--line);border-radius:8px;
+}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.team{border:1px solid var(--line);border-top:4px solid;border-radius:8px;padding:.75rem;min-width:0}
+.t0{border-top-color:var(--blue)}.t0 h3{color:var(--blue)}
+.t1{border-top-color:var(--orange)}.t1 h3{color:var(--orange)}
+.team>div{min-height:3.2rem;margin:.5rem 0;font-size:.95rem;overflow-wrap:anywhere}
+.team button{width:100%}
+a{color:var(--amber);text-underline-offset:3px}
+footer{margin-top:1.25rem;padding-top:.75rem;border-top:1px dashed var(--line)}
+footer p+p{margin-top:.35rem}
+
+@media (min-width:600px){
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1rem;align-items:start}
+  .split>*{margin-top:0!important}
+}
+@media (max-height:420px){
+  .shell{padding-top:.5rem}
+  h1{font-size:1.2rem}
+  header{padding-bottom:.4rem}
+  #status{margin:.5rem 0}
+  #qr{width:min(100%,12rem)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<iframe id="arena" title="Riverfall 对局画面" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+
+<div class="shell">
+  <header>
+    <h1><small>RIVERFALL · 好友房</small>寝室开黑房</h1>
+  </header>
+
+  <p id="status" role="status" aria-live="polite">还没开房。点“开一局”生成房间。</p>
+
+  <main>
+    <section id="gate" class="card stack" aria-labelledby="gate-h">
+      <h2 id="gate-h">先开房，再喊人</h2>
+      <p>开房后你会拿到一个房间码和两种邀请：一种拉室友进你这队，一种请隔壁进对面那队。</p>
+      <div class="row"><button id="make" class="primary" type="button">开一局</button><button id="alt" type="button" hidden></button></div>
+      <p class="note">收到别人的邀请链接？直接打开链接即可入房，不用再开。</p>
+    </section>
+
+    <section id="hall" class="stack" aria-labelledby="hall-h" hidden>
+      <div class="card meta">
+        <h2 id="hall-h">房间</h2>
+        <span id="code" aria-label="房间码">――――</span>
+        <span id="mapstate" class="note">地图准备中</span>
+      </div>
+
+      <div class="split" id="lobby">
+        <div class="card stack">
+          <h3 id="inv-h">邀请</h3>
+          <div class="row tabs" role="group" aria-labelledby="inv-h">
+            <button id="share0" type="button">喊室友当队友</button>
+            <button id="share1" type="button">约隔壁来对战</button>
+          </div>
+          <figure>
+            <div id="qr" role="img" aria-label="当前邀请的二维码"></div>
+            <figcaption id="qrcap" class="note">对方用手机扫码或打开下方链接，就会按上面选中的邀请进入本房间。</figcaption>
+          </figure>
+          <label class="note" for="link">邀请链接</label>
+          <input id="link" type="text" readonly inputmode="none" autocomplete="off" spellcheck="false">
+          <div class="row">
+            <button id="copy" type="button">复制链接</button>
+            <button id="share" type="button">转发给好友</button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <h3>分队</h3>
+          <div class="teams">
+            <div class="team t0">
+              <h3 id="t0-h">蓝队</h3>
+              <div id="seats0" aria-labelledby="t0-h"></div>
+              <button id="pick0" type="button">加入蓝队</button>
+            </div>
+            <div class="team t1">
+              <h3 id="t1-h">橙队</h3>
+              <div id="seats1" aria-labelledby="t1-h"></div>
+              <button id="pick1" type="button">加入橙队</button>
+            </div>
+          </div>
+          <div class="row">
+            <button id="go" class="primary" type="button">开始对局</button>
+            <button id="exit" type="button">离开房间</button>
+          </div>
+          <p class="note">只有房主可以开始；至少 2 名玩家且战场就绪后即可开始，空位由 AI 补齐。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="note">
+    <p>房间连不上？<a href="./?mode=squads">改用普通小队模式</a>，无需房间。</p>
+    <p>好友房为可选的试验功能。分享预览图是概念美术，不代表实机画面。</p>
+  </footer>
+</div>
+
+<script src="./qrcode.min.js"></script>
+<script type="module" src="./dorm.js"></script>
+</body>
+</html>
