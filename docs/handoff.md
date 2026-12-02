@@ -905,3 +905,7 @@ Server-backed auto-invite candidate only. No public service or new live link; pu
 ## Sync note - 2026-12-02T11:33:44.3169095+08:00
 
 Riverfall Tencent candidate only: both local invitation directions passed after the response-handling fix. No Mahjong or Pages change; authenticated Tencent access and public connection QA are outstanding. See docs/tasks/river-room-tencent-20261202.md.
+
+## Sync note - 2026-12-02T11:37:33.9910874+08:00
+
+Tencent instance terminal is authenticated; preflight verified spare resources, free loopback port, healthy Mahjong web endpoint, and existing public HTTPS. No remote configuration changed. Deployment awaits action-time approval in the web terminal.

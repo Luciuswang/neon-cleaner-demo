@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261202T033734Z-544ab351ad",
+  "task_id": "river-room-tencent-20261202",
+  "timestamp_utc": "2026-12-02T03:37:34.335619+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Tencent instance terminal is authenticated; preflight verified spare resources, free loopback port, healthy Mahjong web endpoint, and existing public HTTPS. No remote configuration changed. Deployment awaits action-time approval in the web terminal.",
+  "commit_shas": [
+    "ed1177663f74cb2ef90e336182f89d0030539622"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
