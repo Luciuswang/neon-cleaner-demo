@@ -81,7 +81,7 @@ export async function buildWorld(ctx){
  // from behind-left of the northbound hero view, lighting the visible stone
  // faces instead of backlighting all banks. Environment/reflections
  // receive the same rotated pixels, not an independently faked key direction.
- const originalSunX=sunPixel%hd.width,desiredSunU=afterRain?.36:.86,skyShift=Math.round(desiredSunU*hd.width-.5-originalSunX),rotated=new Float32Array(hd.data.length);
+ const originalSunX=sunPixel%hd.width,desiredSunU=afterRain?AFTERRAIN_LIGHT.sunU:.86,skyShift=Math.round(desiredSunU*hd.width-.5-originalSunX),rotated=new Float32Array(hd.data.length);
  for(let y=0;y<hd.height;y++)for(let x=0;x<hd.width;x++){const nx=(x+skyShift+hd.width)%hd.width,i=(y*hd.width+x)*4,j=(y*hd.width+nx)*4;rotated[j]=hd.data[i];rotated[j+1]=hd.data[i+1];rotated[j+2]=hd.data[i+2];rotated[j+3]=hd.data[i+3]}
  hd.data=rotated;hdr.needsUpdate=true;
  if(afterRain){const lowered=lowerSkySun(hd,Math.floor(sunPixel/hd.width)*hd.width+(originalSunX+skyShift+hd.width)%hd.width);hd.data=lowered.data;sunPixel=lowered.sunPixel}
@@ -252,11 +252,11 @@ export async function buildWorld(ctx){
   haze.setWeather(weather);
   const visited=new Set();world.traverse(o=>{if(o.isPointLight){o.userData.weatherBase??=o.intensity;o.intensity=o.userData.weatherBase*(day?.20:1)}if(o.isMesh)for(const m of [].concat(o.material)){if(!m||visited.has(m))continue;visited.add(m);
    if(m.name==='WindowTrim')m.color.set(0x999d92);
-   if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*(day?(afterRain?.72:1.05):1)}
+   if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*(day?(afterRain?AFTERRAIN_LIGHT.env:1.05):1)}
    if(m.emissiveIntensity>0){m.userData.weatherBase??=m.emissiveIntensity;m.emissiveIntensity=m.userData.weatherBase*(day?.15:1)}
   }});
-  document.getElementById('weatherName').textContent=['雨后 · 湿润河谷','阴天 · 山林薄雾','降雨 · 双岸村落'][weather];
-  document.getElementById('styleName').textContent=style?'暖调 · 雨后天光':'自然 · 山谷日照';
+  document.getElementById('weatherName').textContent=[afterRain?'正午 · 晴朗河谷':'雨后 · 湿润河谷','阴天 · 山林薄雾','降雨 · 双岸村落'][weather];
+  document.getElementById('styleName').textContent=style?'暖调 · 雨后天光':afterRain?'自然 · 正午日照':'自然 · 山谷日照';
   // The viewmodel consumes actual world lights in weapon.update, never a
   // camera-fixed studio rig with an unrelated highlight direction.
  }
@@ -281,7 +281,7 @@ export async function buildWorld(ctx){
   }});
   migrationMaterials??=used;
   migrationAnalytic??=analytic;
-  return{enabled:procedural,mode:procedural?'procedural':'legacy',frozen:migrationFrozen,time,materials:migrationMaterials,analyticMaterials:migrationAnalytic,legacyTextureURLs,bake:proceduralPack?.info||null,resources:{geometries:rnd.info.memory.geometries,textures:rnd.info.memory.textures,programs:rnd.info.programs?.length},ground:procedural?mud.userData.proceduralGround:null,river:'existing scanned substrate, modeled stones and planar flow preserved',sky:afterRain?'CC0 sky remapped in memory with measured matching 26-degree sun':'existing CC0 HDR and matching sun preserved',extraReflectionPasses:puddleReflection?1:0,extraGeometry:(forestFloor?.info().triangles||0)+(puddleReflection?.info().proxyTriangles||0)};
+  return{enabled:procedural,mode:procedural?'procedural':'legacy',frozen:migrationFrozen,time,materials:migrationMaterials,analyticMaterials:migrationAnalytic,legacyTextureURLs,bake:proceduralPack?.info||null,resources:{geometries:rnd.info.memory.geometries,textures:rnd.info.memory.textures,programs:rnd.info.programs?.length},ground:procedural?mud.userData.proceduralGround:null,river:'existing scanned substrate, modeled stones and planar flow preserved',sky:afterRain?'CC0 sky remapped in memory with measured matching '+AFTERRAIN_LIGHT.elevation+'-degree neutral noon sun':'existing CC0 HDR and matching sun preserved',extraReflectionPasses:puddleReflection?1:0,extraGeometry:(forestFloor?.info().triangles||0)+(puddleReflection?.info().proxyTriangles||0)};
  }
  applyWeather();
  return{

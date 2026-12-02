@@ -921,3 +921,7 @@ Dorm room opt-in candidate: two Chromium profiles swapped host roles; QR decodin
 ## Sync note - 2026-12-02T15:53:13.4744886+08:00
 
 PR 28 live: both host directions passed on normal public Pages with Tencent rooms and independently decoded team QRs. Physical iPhone and campus Wi-Fi remain field tests. Playable dorm/solo links delivered via personal SeaTalk (acknowledged).
+
+## Sync note - 2026-12-02T16:24:32.1888025+08:00
+
+Source/local QA: PC/mobile paired countdown, delayed map load and eight fixed-camera lighting comparisons. Public Pages checks next; real device checks outstanding.

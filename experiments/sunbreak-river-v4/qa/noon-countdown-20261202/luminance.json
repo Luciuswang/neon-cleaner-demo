@@ -1,0 +1,61 @@
+{
+  "scope": "Offscreen WebGL. Same camera per row. Rec.709 weighted sRGB 0\u2013255; geometry proxy = bottom 68% of frame; dark subset = old proxy pixels in (20,75). Not a player detection benchmark.",
+  "views": [
+    {
+      "view": "desktop-palm",
+      "geometryMedianOld": 79.0,
+      "geometryMedianNew": 92.2,
+      "darkPixelMedianGain": 9.5,
+      "highlightAreaOver248Percent": 0.0
+    },
+    {
+      "view": "desktop-roof",
+      "geometryMedianOld": 50.3,
+      "geometryMedianNew": 93.7,
+      "darkPixelMedianGain": 31.3,
+      "highlightAreaOver248Percent": 0.0
+    },
+    {
+      "view": "desktop-stone",
+      "geometryMedianOld": 31.9,
+      "geometryMedianNew": 77.7,
+      "darkPixelMedianGain": 38.3,
+      "highlightAreaOver248Percent": 0.025
+    },
+    {
+      "view": "desktop-village",
+      "geometryMedianOld": 74.2,
+      "geometryMedianNew": 102.7,
+      "darkPixelMedianGain": 30.4,
+      "highlightAreaOver248Percent": 0.015
+    },
+    {
+      "view": "phone-profile-palm",
+      "geometryMedianOld": 56.6,
+      "geometryMedianNew": 74.0,
+      "darkPixelMedianGain": 2.0,
+      "highlightAreaOver248Percent": 0.0
+    },
+    {
+      "view": "phone-profile-roof",
+      "geometryMedianOld": 41.9,
+      "geometryMedianNew": 87.8,
+      "darkPixelMedianGain": 34.6,
+      "highlightAreaOver248Percent": 0.0
+    },
+    {
+      "view": "phone-profile-stone",
+      "geometryMedianOld": 34.5,
+      "geometryMedianNew": 80.3,
+      "darkPixelMedianGain": 39.3,
+      "highlightAreaOver248Percent": 0.079
+    },
+    {
+      "view": "phone-profile-village",
+      "geometryMedianOld": 71.7,
+      "geometryMedianNew": 103.5,
+      "darkPixelMedianGain": 35.6,
+      "highlightAreaOver248Percent": 0.445
+    }
+  ]
+}

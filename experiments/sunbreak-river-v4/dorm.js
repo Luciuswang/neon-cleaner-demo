@@ -9,8 +9,8 @@ const KEY = 'rf4-cloud:', SIZE = 4, T = ['蓝队', '橙队'];
 
 const $ = (id) => document.getElementById(id);
 const el = {};
-for (const id of ['gate', 'hall', 'code', 'status', 'share0', 'share1', 'qr', 'copy', 'share', 'link', 'seats0', 'seats1', 'pick0', 'pick1', 'go', 'exit', 'mapstate', 'arena', 'lobby', 'alt']) el[id] = $(id);
-const make = el.gate.querySelector('button');
+for (const id of ['gate', 'hall', 'code', 'status', 'share0', 'share1', 'qr', 'copy', 'share', 'link', 'seats0', 'seats1', 'pick0', 'pick1', 'go', 'exit', 'mapstate', 'arena', 'lobby', 'alt', 'count', 'countn', 'countl', 'boot']) el[id] = $(id);
+const make = el.gate.querySelector('button'); el.countn.removeAttribute('aria-hidden'); el.count.setAttribute('role', 'status'); el.count.setAttribute('aria-live', 'polite'); el.count.setAttribute('aria-atomic', 'true');
 const safe = (fn, ...a) => { try { return typeof fn === 'function' ? fn(...a) : undefined; } catch (e) { return undefined; } };
 const hex = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''); };
 const ident = (room) => { try { const v = JSON.parse(sessionStorage.getItem(KEY + room) || 'null'); return v && /^[0-9a-f]{64}$/.test(v.token) && (v.role === 'host' || v.role === 'guest') ? v : null; } catch (e) { return null; } };
@@ -20,6 +20,7 @@ const isLive = (s) => typeof s.phase === 'string' && s.phase !== 'lobby'; // lob
 let session = null, room = '', wanted = null, snap = null, slot = -1, lastLobby = null, live = false;
 let tab = 0, net = '', endMsg = '', ended = false, busy = false, gen = 0, dup = false;
 let child = null, nonce = '', sentLobby = false, revealed = false, mapT = 0, slowT = 0, mapMsg = '', mapSlow = false;
+let countKey = '', bootT = 0, bootAt = 0, bootSec = -1, bootText = '';
 let unlock = null, key = '', qrKey = '', saidText = null, tip = '', starting = false, settled = false, roster = '', alt = null, unloading = false;
 
 function say(t) { t = String(t || ''); if (t !== saidText) { saidText = t; el.status.textContent = t; } }
@@ -43,12 +44,31 @@ async function lock(r) {
 }
 
 // ---------- 渲染（按 key 缓存，房主约 30fps 回调也不会重复写 DOM） ----------
+function clock() { // 回合倒计时只读快照（不本地递减）；文本变化才写 DOM，不触发二维码/名单重绘
+  const on = !!session && !ended && !net && live && !revealed && !!snap;
+  const me = on ? humans(snap).find((p) => p.slot === slot) : null, seated = !!me && (wanted == null || me.team === wanted);
+  const warm = on && snap.phase === 'warmup', n = warm ? Math.max(0, Math.ceil(+snap.seconds || 0)) : -1;
+  const lab = !on || snap.phase === 'finished' ? '' : warm ? (snap.round > 0 ? '第 ' + (snap.round | 0) + ' 回合' : '回合') + '即将开始' + (seated ? ' · 正在加入' : '') : seated ? '对局已开始 · 正在加入…' : '';
+  const k = n + '|' + lab;
+  if (k === countKey) return;
+  countKey = k;
+  el.count.hidden = !lab; el.countn.hidden = n < 0; el.countn.textContent = n < 0 ? '' : String(n); el.countl.textContent = lab;
+}
+function stopBoot() { clearInterval(bootT); bootT = 0; bootAt = 0; bootSec = -1; if (bootText) { bootText = ''; el.boot.textContent = ''; } }
+function boot() { // 战场加载进度：子页 bootLabel + 单调用时，直到 attach
+  if (!session || child || !bootAt) { stopBoot(); return; }
+  bootSec = Math.max(bootSec, Math.floor((performance.now() - bootAt) / 1000));
+  const lab = safe(() => { const d = el.arena.contentDocument; if (!d || !nonce || new URLSearchParams(d.location.search).get('dormBridge') !== nonce) return ''; const n = d.getElementById('bootLabel'), v = n ? n.textContent : ''; return typeof v === 'string' ? v.trim().slice(0, 60) : ''; }) || '';
+  const t = (lab ? lab + ' · ' : '') + '已用时 ' + bootSec + ' 秒';
+  if (t !== bootText) { bootText = t; el.boot.textContent = t; }
+}
 function inviteUrl(team) { return location.origin + location.pathname + (QA ? '?cloudqa=1' : '') + '#room=' + room + '&t=' + team; }
 function paint() {
   if (!room) return;
+  clock();
   const hs = humans(snap), me = hs.find((p) => p.slot === slot), mt = me ? me.team : null;
   const wrong = wanted != null && !!me && mt !== wanted;
-  const k = [hs.map((p) => p.slot + ':' + p.team), slot, wanted, live, tab, net, endMsg, ended, child ? 1 : 0, mapMsg, tip, session ? 1 : 0, starting].join('|');
+  const k = [hs.map((p) => p.slot + ':' + p.team), slot, wanted, live, tab, net, endMsg, ended, child ? 1 : 0, mapMsg, tip, session ? 1 : 0, starting, snap && snap.phase === 'warmup' ? 1 : 0].join('|');
   if (k === key) return;
   key = k;
   el.lobby.hidden = !session; // 未通过入场验证或已结束时不展示邀请/二维码
@@ -76,10 +96,10 @@ function paint() {
     try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); el.qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); } catch (e) { el.qr.textContent = '二维码生成失败，请使用下方链接'; }
   }
   el.mapstate.textContent = mapMsg;
-  let side = '';
-  if (wrong) side = live ? '对局已开始，但你被分在' + T[mt] + '，而不是所选的' + T[wanted] + '。请点击“确认以' + T[mt] + '参战”，或离开房间。' : cnt[wanted].length >= SIZE ? T[wanted] + '已满，你目前在' + T[mt] + '。不会自动换边，请自行选择队伍或离开。' : '正在加入' + T[wanted] + '…';
+  let side = ''; const begun = snap && snap.phase === 'warmup' ? '回合即将开始' : '对局已开始';
+  if (wrong) side = live ? begun + '，但你被分在' + T[mt] + '，而不是所选的' + T[wanted] + '。请点击“确认以' + T[mt] + '参战”，或离开房间。' : cnt[wanted].length >= SIZE ? T[wanted] + '已满，你目前在' + T[mt] + '。不会自动换边，请自行选择队伍或离开。' : '正在加入' + T[wanted] + '…';
   else if (!live) side = host ? '把二维码或链接发给好友；人到齐后点击开始，空位由 AI 补齐。' : me ? '已加入' + T[mt] + '，等待房主开始。' : '已进入房间，正在分配座位…';
-  else if (!child) side = '对局已开始，战场加载完成后自动进入。';
+  else if (!child) side = begun + '，正在加入：战场加载完成后自动进入。';
   say(endMsg || net || tip || side);
   if (session && !mapT && !el.hall.hidden) mapT = setTimeout(startMap, 400); // 邀请可见后才加载地图，且只排一次
 }
@@ -88,6 +108,7 @@ function paint() {
 function startMap() {
   if (!session || child) return;
   nonce = hex(16); mapSlow = false; mapMsg = '正在加载战场…';
+  stopBoot(); bootAt = performance.now(); bootT = setInterval(boot, 500); boot();
   el.arena.src = './?mode=squads&dormBridge=' + nonce + (QA ? '&cloudqa=1' : '');
   clearTimeout(slowT);
   slowT = setTimeout(() => { if (session && !child) { mapSlow = true; mapMsg = '战场加载较慢（设备性能或网络受限）。可继续在此等待，或点击这里重新加载。'; paint(); } }, 20000);
@@ -136,7 +157,7 @@ window.rfDormAttach = (w, n, cb) => {
   let ok = false;
   try { ok = !!session && !child && !!nonce && typeof n === 'string' && n === nonce && w === el.arena.contentWindow && w.location.origin === location.origin && new URLSearchParams(w.location.search).get('dormBridge') === nonce; } catch (e) { ok = false; }
   if (!ok) return null;
-  nonce = ''; clearTimeout(slowT); mapMsg = '战场已就绪'; mapSlow = false; sentLobby = false;
+  nonce = ''; clearTimeout(slowT); stopBoot(); mapMsg = '战场已就绪'; mapSlow = false; sentLobby = false;
   const c = child = { doc: w.document, onState: cb && cb.onState, onStatus: cb && cb.onStatus, onEnd: cb && cb.onEnd };
   setTimeout(() => { if (child !== c) return; if (net) safe(c.onStatus, net); feed(); paint(); }, 0); // 最新状态在 attach 之后的首个任务送达
   const s = session, mine = () => session === s;
@@ -177,7 +198,7 @@ function onStatus(m) {
 }
 function onEnd(m) {
   const was = live, c = child;
-  session = null; ended = true; starting = false; tip = '';
+  session = null; ended = true; starting = false; tip = ''; stopBoot();
   if (c) safe(c.onEnd, m);
   endMsg = (m || '连接已结束') + (!was && ident(room) ? '。刷新页面可尝试重新进入房间，' : '。') + '点击“完成”返回大厅入口';
   conceal(); el.hall.hidden = false; el.exit.textContent = '完成';
@@ -222,7 +243,7 @@ function leave(msg) { // 仅在用户明确离开时调用；刷新/关闭页面
   if (s) s.close();
   if (room) { try { sessionStorage.removeItem(KEY + room); } catch (e) {} }
   if (unlock) { unlock(); unlock = null; }
-  clearTimeout(mapT); clearTimeout(slowT); mapT = 0; slowT = 0;
+  clearTimeout(mapT); clearTimeout(slowT); mapT = 0; slowT = 0; stopBoot(); countKey = ''; el.count.hidden = true;
   if (el.arena.getAttribute('src')) el.arena.src = 'about:blank';
   room = ''; wanted = null; snap = null; slot = -1; lastLobby = null; live = false; tab = 0; net = ''; endMsg = ''; ended = false; dup = false;
   child = null; nonce = ''; sentLobby = false; mapMsg = ''; mapSlow = false; key = ''; qrKey = ''; tip = ''; starting = false; settled = false; roster = ''; alt = null; el.alt.hidden = true;
