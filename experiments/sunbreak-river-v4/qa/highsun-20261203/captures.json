@@ -1,0 +1,153 @@
+{
+  "scope": "Offscreen WebGL, fixed same camera and staged real soldier. Actual frame minus actor-hidden frame in center ROI. Common changed pixels threshold=8 RGB; weighted display-sRGB 0..255. A proxy, not a player study.",
+  "lighting": [
+    [
+      {
+        "tag": "desktop",
+        "light": {
+          "elevation": 48.95507812500001,
+          "exposure": 1,
+          "ambient": 1.75,
+          "sky": "上午 10:30 · 晴朗河谷"
+        },
+        "errors": []
+      },
+      {
+        "tag": "mobile",
+        "light": {
+          "elevation": 49.00000000000001,
+          "exposure": 1,
+          "ambient": 1.75,
+          "sky": "上午 10:30 · 晴朗河谷"
+        },
+        "errors": []
+      }
+    ],
+    [
+      {
+        "tag": "desktop",
+        "light": {
+          "elevation": 74.97070312500001,
+          "exposure": 1.18,
+          "ambient": 2.9,
+          "sky": "近正午 · 晴朗河谷"
+        },
+        "errors": []
+      },
+      {
+        "tag": "mobile",
+        "light": {
+          "elevation": 75.00000000000001,
+          "exposure": 1.18,
+          "ambient": 2.9,
+          "sky": "近正午 · 晴朗河谷"
+        },
+        "errors": []
+      }
+    ]
+  ],
+  "views": [
+    {
+      "profile": "mobile",
+      "camera": "village",
+      "commonVisibleActorPixels": 377,
+      "before": {
+        "actorMedian": 23.6,
+        "actorMinusEmptyAbsMedian": 83.2,
+        "sceneMidMedian": 121.2,
+        "nearWhiteNonSkyPct": 0.0
+      },
+      "after": {
+        "actorMedian": 90.5,
+        "actorMinusEmptyAbsMedian": 54.5,
+        "sceneMidMedian": 124.6,
+        "nearWhiteNonSkyPct": 0.0
+      }
+    },
+    {
+      "profile": "mobile",
+      "camera": "eaves",
+      "commonVisibleActorPixels": 765,
+      "before": {
+        "actorMedian": 45.7,
+        "actorMinusEmptyAbsMedian": 24.1,
+        "sceneMidMedian": 70.5,
+        "nearWhiteNonSkyPct": 0.0
+      },
+      "after": {
+        "actorMedian": 91.4,
+        "actorMinusEmptyAbsMedian": 28.7,
+        "sceneMidMedian": 94.4,
+        "nearWhiteNonSkyPct": 0.0
+      }
+    },
+    {
+      "profile": "mobile",
+      "camera": "meadow",
+      "commonVisibleActorPixels": 161,
+      "before": {
+        "actorMedian": 23.2,
+        "actorMinusEmptyAbsMedian": 106.1,
+        "sceneMidMedian": 51.1,
+        "nearWhiteNonSkyPct": 0.101
+      },
+      "after": {
+        "actorMedian": 97.6,
+        "actorMinusEmptyAbsMedian": 50.4,
+        "sceneMidMedian": 88.9,
+        "nearWhiteNonSkyPct": 0.028
+      }
+    },
+    {
+      "profile": "desktop",
+      "camera": "village",
+      "commonVisibleActorPixels": 1010,
+      "before": {
+        "actorMedian": 28.7,
+        "actorMinusEmptyAbsMedian": 82.6,
+        "sceneMidMedian": 100.0,
+        "nearWhiteNonSkyPct": 0.0
+      },
+      "after": {
+        "actorMedian": 91.8,
+        "actorMinusEmptyAbsMedian": 54.4,
+        "sceneMidMedian": 115.8,
+        "nearWhiteNonSkyPct": 0.0
+      }
+    },
+    {
+      "profile": "desktop",
+      "camera": "eaves",
+      "commonVisibleActorPixels": 1989,
+      "before": {
+        "actorMedian": 25.5,
+        "actorMinusEmptyAbsMedian": 25.8,
+        "sceneMidMedian": 70.7,
+        "nearWhiteNonSkyPct": 0.0
+      },
+      "after": {
+        "actorMedian": 72.3,
+        "actorMinusEmptyAbsMedian": 17.2,
+        "sceneMidMedian": 98.8,
+        "nearWhiteNonSkyPct": 0.0
+      }
+    },
+    {
+      "profile": "desktop",
+      "camera": "meadow",
+      "commonVisibleActorPixels": 459,
+      "before": {
+        "actorMedian": 25.0,
+        "actorMinusEmptyAbsMedian": 97.1,
+        "sceneMidMedian": 61.3,
+        "nearWhiteNonSkyPct": 0.03
+      },
+      "after": {
+        "actorMedian": 84.3,
+        "actorMinusEmptyAbsMedian": 52.7,
+        "sceneMidMedian": 93.7,
+        "nearWhiteNonSkyPct": 0.034
+      }
+    }
+  ]
+}

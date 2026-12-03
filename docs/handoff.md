@@ -937,3 +937,7 @@ Riverfall 10:30 lighting and session armor pass local game, render and relay tes
 ## Sync note - 2026-12-02T17:06:33.0086026+08:00
 
 Riverfall morning release 30 verified on Pages, public solo both profiles and paired friend room passed; SeaTalk delivered. Tencent field-gear capability still off.
+
+## Sync note - 2026-12-03T11:06:07.5684106+08:00
+
+Riverfall 75-degree phone readability: three paired fixed cameras, shaders and gameplay checked. See river-highsun-readability-20261203 for evidence and public-release gate.

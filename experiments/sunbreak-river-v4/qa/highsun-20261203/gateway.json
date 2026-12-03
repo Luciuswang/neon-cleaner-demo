@@ -1,0 +1,137 @@
+{
+  "attribution": "Gateway-reported, not independently verified upstream billing",
+  "receipts": [
+    {
+      "phase": "hi75",
+      "requested": "claude-fable-5-2",
+      "returned": [
+        "claude-fable-5-2"
+      ],
+      "success": true,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 42832,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 10526,
+        "output_tokens_details": {
+          "thinking_tokens": 7450
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 42832
+        },
+        "inference_geo": "global",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "providerReportedCost": 0.8493760000000001,
+      "utc": "2026-12-03T02:59:30.5678118Z",
+      "result": "success"
+    },
+    {
+      "phase": "hiEdge",
+      "requested": "claude-fable-5-2",
+      "returned": [
+        "claude-fable-5-2"
+      ],
+      "success": true,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 45697,
+        "cache_read_input_tokens": 3247,
+        "output_tokens": 3529,
+        "output_tokens_details": {
+          "thinking_tokens": 2791
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 45697
+        },
+        "inference_geo": "global",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "providerReportedCost": 0.5987954,
+      "utc": "2026-12-03T03:04:29.6030137Z",
+      "result": "success"
+    },
+    {
+      "phase": "hiLift",
+      "requested": "claude-fable-5-2",
+      "returned": [
+        "claude-fable-5-2"
+      ],
+      "success": true,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 14075,
+        "cache_read_input_tokens": 3247,
+        "output_tokens": 4257,
+        "output_tokens_details": {
+          "thinking_tokens": 3443
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 14075
+        },
+        "inference_geo": "global",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "providerReportedCost": 0.3116954,
+      "utc": "2026-12-03T03:02:23.9579888Z",
+      "result": "success"
+    },
+    {
+      "phase": "hiRim",
+      "requested": "claude-fable-5-2",
+      "returned": [
+        "claude-fable-5-2"
+      ],
+      "success": true,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 44011,
+        "cache_read_input_tokens": 3247,
+        "output_tokens": 3847,
+        "output_tokens_details": {
+          "thinking_tokens": 2787
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 44011
+        },
+        "inference_geo": "global",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "providerReportedCost": 0.5946554,
+      "utc": "2026-12-03T03:01:07.5133427Z",
+      "result": "success"
+    }
+  ]
+}

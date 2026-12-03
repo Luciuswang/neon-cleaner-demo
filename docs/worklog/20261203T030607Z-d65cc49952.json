@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261203T030607Z-d65cc49952",
+  "task_id": "river-highsun-readability-20261203",
+  "timestamp_utc": "2026-12-03T03:06:07.945761+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall 75-degree phone readability: three paired fixed cameras, shaders and gameplay checked. See river-highsun-readability-20261203 for evidence and public-release gate.",
+  "commit_shas": [
+    "fb775b68be40b821204ec7dcf3784e94f1f7c85e"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
