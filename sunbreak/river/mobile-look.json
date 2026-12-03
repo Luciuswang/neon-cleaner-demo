@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-02T08:47:01.114Z",
+  "generated": "2026-12-03T03:02:37.036Z",
   "skyPreset": {
     "source": "afterrain-light.js AFTERRAIN_LIGHT",
     "sunU": 0.385,
-    "elevation": 49,
+    "elevation": 75,
     "tint": [
       1,
       0.985,
@@ -17,7 +17,7 @@
     },
     {
       "file": "afterrain-light.js",
-      "sha256": "8e857532b63e1e11a82c5284ef358a1e3408c6132eb0e0c66de767c97b5aa1d5"
+      "sha256": "9e9c9e08e46ffb8da7231789836ef9ef7985ac605f6843f1e67969cbee8e063e"
     },
     {
       "file": "procedural-materials.js",
@@ -42,7 +42,7 @@
   ],
   "provenance": [
     "*-color/-normal/-roughness.jpg: createProceduralBaker 512 bake of PROCEDURAL_FAMILIES, RGB taken without alpha compositing, roughness = ORM green, resized to 256x256.",
-    "sky.jpg: assets/afterrain-light/kloofendal_43d_clear_puresky_2k.hdr via python/cv2 — brightest texel rotated to u=0.385, sun remapped to 49deg with atan(tan(elevation)/scale), tint 1/0.985/0.96 (R/G/B) from the shared AFTERRAIN_LIGHT preset, 1024x512, ACES filmic + sRGB.",
+    "sky.jpg: assets/afterrain-light/kloofendal_43d_clear_puresky_2k.hdr via python/cv2 — brightest texel rotated to u=0.385, sun remapped to 75deg with atan(tan(elevation)/scale), tint 1/0.985/0.96 (R/G/B) from the shared AFTERRAIN_LIGHT preset, 1024x512, ACES filmic + sRGB.",
     "tree-0.png, tree-1.png: produced by the separate tree tool; only hashed here."
   ],
   "files": [
@@ -138,8 +138,8 @@
     },
     {
       "file": "assets/mobile-look/sky.jpg",
-      "sha256": "35ee98cc2c42556f7f6af5adc1d0189e0b28dc8bdbfd457311a7715f79577da6",
-      "bytes": 29209
+      "sha256": "85daaf998e80f6827d717d81ab6ff5d5101f8291ebee2a7e1bb0e2b5d88d1748",
+      "bytes": 29530
     },
     {
       "file": "assets/mobile-look/stone-color.jpg",

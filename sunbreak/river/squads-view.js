@@ -147,12 +147,16 @@ export function mountSquads(o) {
       let c = own.get(o);
       if (!c) {
         c = o.clone(); // textures stay shared; only the clone is owned
-        c.onBeforeCompile = s => {
+        const srcCompile = o.onBeforeCompile, srcKey = o.customProgramCacheKey;
+        let baseKey = '';
+        try { baseKey = typeof srcKey === 'function' ? String(srcKey.call(o)) : ''; } catch (err) { baseKey = typeof srcCompile === 'function' ? srcCompile.toString() : ''; }
+        c.onBeforeCompile = function (s, r) {
+          if (typeof srcCompile === 'function') srcCompile.call(this, s, r); // source chain first: actor shade lift, height fog
           s.uniforms.uRim = u;
           const tag = s.fragmentShader.includes('#include <opaque_fragment>') ? '#include <opaque_fragment>' : '#include <output_fragment>';
           s.fragmentShader = 'uniform float uRim;\n' + s.fragmentShader.replace(tag, RIM_GLSL + tag);
         };
-        c.customProgramCacheKey = () => 'enemy-rim';
+        c.customProgramCacheKey = () => baseKey + '|enemy-rim';
         own.set(o, c);
       }
       return c;

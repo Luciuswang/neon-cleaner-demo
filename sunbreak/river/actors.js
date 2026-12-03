@@ -1,13 +1,14 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {ACTOR_SHADE_LIFT} from './afterrain-light.js';
 
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(n)?n:0));
 const ease=n=>n*n*(3-2*n);
 
 // Display only. The original anchor, hit proxies, weapon/muzzle transforms,
 // life, combat state and AI clocks belong to the caller.
-export async function buildActors({THREE:T,enemies}){
+export async function buildActors({THREE:T,enemies,sunEdge=typeof location!=='undefined'&&new URLSearchParams(location.search).get('mode')!=='squads'}){
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const asset=await loader.loadAsync('./assets/soldier/soldier_tac.glb');
  const entries=[];
@@ -27,6 +28,31 @@ export async function buildActors({THREE:T,enemies}){
    if(o.isSkinnedMesh&&!o.skeleton.boneTexture)o.skeleton.computeBoneTexture();
    for(const m of Array.isArray(o.material)?o.material:[o.material]){
     m.envMapIntensity=.20;
+    // Clones share materials: install the shaded-kit lift once. It only scales existing
+    // hemisphere/environment diffuse, chains earlier hooks and is a no-op at uniform 0.
+    if(!m.userData.actorShadeLift){
+     m.userData.actorShadeLift=true;
+     const priorCompile=m.onBeforeCompile,priorKey=m.customProgramCacheKey;
+     m.onBeforeCompile=function(s,r){
+      priorCompile.call(this,s,r);
+      if(!s.fragmentShader.includes('#include <lights_fragment_end>')||s.fragmentShader.includes('uActorShadeLift'))return;
+      s.uniforms.uActorShadeLift=ACTOR_SHADE_LIFT;
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uActorShadeLift;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=1.+uActorShadeLift;\n'+
+       // Broad camera-side bounce for shaded kit: view-facing wrap with a restrained grazing rolloff and slight up bias,
+       // textured albedo with an energy floor and soft compression, faded out where direct light already reads. No-op at 0.
+       '{vec3 aLum=vec3(.2126,.7152,.0722);vec3 aV=normalize(vViewPosition);float aF=saturate(dot(normal,aV));\n'+
+       'float aW=(.34+.66*aF)*(.72+.28*saturate(normal.y*.5+.5));\n'+
+       'vec3 aA=max(diffuseColor.rgb,vec3(.07));\n'+
+       'float aD=dot(reflectedLight.directDiffuse,aLum)/max(dot(diffuseColor.rgb,aLum),.02);\n'+
+       'reflectedLight.indirectDiffuse+=uActorShadeLift*1.9*vec3(.82,.89,1.)*aA/(1.+2.5*dot(aA,aLum))*aW*(1.-smoothstep(.05,.45,aD));'+
+       // Solo only: thin warm sun-catching edge at grazing incidence, limited to ~2px by the screen-space derivative,
+       // biased to up-facing shoulder/helmet, eased where direct sun already reads. Driven by the same uniform: no-op at 0.
+       (sunEdge?'\nfloat eP=aF/max(fwidth(aF),1e-4);\n'+
+       'float eE=(1.-smoothstep(.20,.46,aF))*(1.-smoothstep(1.5,3.2,eP))*(.35+.65*smoothstep(-.25,.55,normal.y));\n'+
+       'reflectedLight.directSpecular+=saturate(uActorShadeLift*2.2)*.62*vec3(1.,.80,.50)*eE*(1.-.45*smoothstep(.05,.45,aD));':'')+'}');
+     };
+     m.customProgramCacheKey=function(){return priorKey.call(this)+'|actor-shade-lift'+(sunEdge?'|sun-edge-v1':'')};
+    }
     m.roughness=Math.max(.56,m.roughness);
     for(const value of Object.values(m))if(value?.isTexture)value.anisotropy=4;
    }

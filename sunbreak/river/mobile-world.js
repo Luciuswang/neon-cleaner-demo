@@ -11,7 +11,7 @@ import {buildWeapon} from './weapon.js';
 import {buildActors} from './actors.js';
 import {buildCombatFeedback} from './combat-feedback.js';
 import {MAP,layout,bounds,bufferPlacements,terrainHeight,roofHeight,wallTopAt} from './map-layout.js';
-import {AFTERRAIN_LIGHT} from './afterrain-light.js';
+import {AFTERRAIN_LIGHT,ACTOR_SHADE_LIFT} from './afterrain-light.js';
 import {buildDistantLandscape} from './distant-landscape.js';
 
 const SKY_URL=new URL('./assets/mobile-look/sky.jpg',import.meta.url).href;
@@ -109,7 +109,8 @@ export async function buildWorld(ctx){
   scene.background=look.sky;scene.environment=gscene.environment=look.env.texture;
   scene.fog=new T.Fog(0x9db7ce,95,920);
   rnd.toneMappingExposure=AFTERRAIN_LIGHT.exposure;scene.backgroundIntensity=AFTERRAIN_LIGHT.sky;
-  const weatherName=document.getElementById('weatherName');if(weatherName)weatherName.textContent='上午 10:30 · 晴朗河谷';
+  ACTOR_SHADE_LIFT.value=AFTERRAIN_LIGHT.actorLift;
+  const weatherName=document.getElementById('weatherName');if(weatherName)weatherName.textContent='近正午 · 晴朗河谷';
  }
  applyDaylight();
 
@@ -190,7 +191,7 @@ export async function buildWorld(ctx){
   floorHeight,ceilingY,blocksMovement:(p,actor)=>buffers.blocksMovement(p,actor),
   resetHouse(){buffers.reset();refreshShadow()},
   // Mobile ships the PC default daylight only; the cached shadow is baked for it.
-  setStyle(i){style=i?1:0;applyDaylight();const styleName=document.getElementById('styleName');if(styleName)styleName.textContent='自然 · 上午 10:30 日照'},
+  setStyle(i){style=i?1:0;applyDaylight();const styleName=document.getElementById('styleName');if(styleName)styleName.textContent='自然 · 近正午日照'},
   cycleWeather(){applyDaylight();return 0},
   update(dt,{S,pres,live,player}){
    const active=!pres&&!['pause','dead','win'].includes(S.state);if(active&&!frozen)time+=dt;
