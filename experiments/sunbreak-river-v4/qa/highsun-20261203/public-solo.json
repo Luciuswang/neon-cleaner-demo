@@ -1,0 +1,24 @@
+[
+  {
+    "profile": "desktop-chromium",
+    "entry": "play",
+    "weather": "近正午 · 晴朗河谷",
+    "health": 100,
+    "loaded": [
+      "world.js",
+      "field-gear.js"
+    ],
+    "errors": []
+  },
+  {
+    "profile": "mobile-chromium",
+    "entry": "play",
+    "weather": "近正午 · 晴朗河谷",
+    "health": 100,
+    "loaded": [
+      "mobile-world.js",
+      "field-gear.js"
+    ],
+    "errors": []
+  }
+]

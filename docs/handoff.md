@@ -941,3 +941,7 @@ Riverfall morning release 30 verified on Pages, public solo both profiles and pa
 ## Sync note - 2026-12-03T11:06:07.5684106+08:00
 
 Riverfall 75-degree phone readability: three paired fixed cameras, shaders and gameplay checked. See river-highsun-readability-20261203 for evidence and public-release gate.
+
+## Sync note - 2026-12-03T11:11:52.8767749+08:00
+
+Riverfall 75-degree lighting live via PR31, mobile and desktop solo entered, public mobile-host 4v4 passed. Play links delivered to private SeaTalk.

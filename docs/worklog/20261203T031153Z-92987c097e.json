@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261203T031153Z-92987c097e",
+  "task_id": "river-highsun-readability-20261203",
+  "timestamp_utc": "2026-12-03T03:11:53.331453+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall 75-degree lighting live via PR31, mobile and desktop solo entered, public mobile-host 4v4 passed. Play links delivered to private SeaTalk.",
+  "commit_shas": [
+    "9ed68ee869a495110d1a5cf187584537728f07b3"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
