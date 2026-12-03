@@ -21,7 +21,10 @@ export function lowerSkySun(image,sunPixel,degrees=AFTERRAIN_LIGHT.elevation,tin
  return{data:output,sunPixel:newSun,scale};
 }
 
-// Shared default-river daylight preset: clear 49-degree 10:30 morning. PC runtime, mobile runtime and
-// tools/bake-mobile-maps.mjs all read elevation/sunU/tint/env from here; sun azimuth (sunU) is nudged slightly for the morning angle.
-// Clear morning grade: subtle warm-peach key (not sunset), moderate exposure, slightly cool blue-violet sky fill and ground bounce for shade.
-export const AFTERRAIN_LIGHT=Object.freeze({elevation:49,sunU:.385,tint:Object.freeze([1,.985,.96]),env:.8,sun:6.3,ambient:1.75,exposure:1,sky:1,key:0xffe8d0,skyFill:0xb6c6f6,groundFill:0x9090a4});
+// Shared default-river daylight preset: clear 75-degree near-noon high sun. PC runtime, mobile runtime and
+// tools/bake-mobile-maps.mjs all read elevation/sunU/tint/env from here; sun azimuth (sunU) is kept from the earlier morning grade.
+// actorLift scales the indirect diffuse on soldier materials and drives their soft camera-side shade bounce in this clear-day mode (see actors.js).
+// Clear near-noon grade: subtle warm-peach key (not sunset), moderate exposure, slightly cool blue-violet sky fill and ground bounce for shade.
+export const AFTERRAIN_LIGHT=Object.freeze({elevation:75,sunU:.385,tint:Object.freeze([1,.985,.96]),env:1.05,sun:5.4,ambient:2.9,exposure:1.18,sky:.95,actorLift:.45,key:0xffe8d0,skyFill:0xc4d2fc,groundFill:0xa6a8bc});
+// One shared uniform for every soldier material; 0 means unchanged lighting. Set by the world's weather code.
+export const ACTOR_SHADE_LIFT={value:0};

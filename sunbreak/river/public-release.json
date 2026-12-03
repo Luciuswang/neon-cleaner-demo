@@ -1,7 +1,7 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "df7ad90af5dd085b6dfb9f369bc11dd973cb0aa5",
-  "created": "2026-12-02T08:58:09.786Z",
+  "sourceCommit": "9ed68ee869a495110d1a5cf187584537728f07b3",
+  "created": "2026-12-03T03:06:26.116Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
@@ -11,8 +11,8 @@
     },
     {
       "path": "world.js",
-      "bytes": 33042,
-      "sha256": "5904694630ba70a3352dbed423ba844623f0f9b7fc18711e6cf55f46c80ba976"
+      "bytes": 33117,
+      "sha256": "6aee7f83dff242fa059fc6e5b46ca97b1aef8642a45772dd28e8a7ee147622ac"
     },
     {
       "path": "village.js",
@@ -71,8 +71,8 @@
     },
     {
       "path": "actors.js",
-      "bytes": 14612,
-      "sha256": "fa259194ad644ad713e238f828e9f44d6fb2e63400c86f4a64033de31e3dd05c"
+      "bytes": 16997,
+      "sha256": "74fb61dfd6b3b47533cadd6f4d9f13691b25e334479c69cb0fe05a4696e08104"
     },
     {
       "path": "audio.js",
@@ -221,8 +221,8 @@
     },
     {
       "path": "mobile-world.js",
-      "bytes": 14204,
-      "sha256": "020150d431cdbae1f9b54cf38be84f3e571879e76e11aff028282116df58442c"
+      "bytes": 14266,
+      "sha256": "64415622bdfbd7965efed9a233d18286493076d01118488b6779456a45b9f2b9"
     },
     {
       "path": "mobile-controls.js",
@@ -272,7 +272,7 @@
     {
       "path": "mobile-look.json",
       "bytes": 6472,
-      "sha256": "a74efc89233869d63a996b1e350cea0fd6b0cda8f3cebbd4ed52a198635e93cb"
+      "sha256": "6ffd867306abc42b40a19e0e66bf6937fb9f6569f49f2e98aa4a0be38eb408cd"
     },
     {
       "path": "squads-sim.js",
@@ -291,8 +291,8 @@
     },
     {
       "path": "squads-view.js",
-      "bytes": 52618,
-      "sha256": "76dc3da5ac985ffff1558d36081683382af59fa314adf1751ad65bf2891d92a6"
+      "bytes": 53050,
+      "sha256": "5680b489195ec25c39bb48ce5ff05f830a4b3b66312e268f74c7ba80640f792b"
     },
     {
       "path": "peer-runtime.js",
@@ -366,8 +366,8 @@
     },
     {
       "path": "afterrain-light.js",
-      "bytes": 1785,
-      "sha256": "8e857532b63e1e11a82c5284ef358a1e3408c6132eb0e0c66de767c97b5aa1d5"
+      "bytes": 2111,
+      "sha256": "9e9c9e08e46ffb8da7231789836ef9ef7985ac605f6843f1e67969cbee8e063e"
     },
     {
       "path": "forest-floor.js",
@@ -691,8 +691,8 @@
     },
     {
       "path": "assets/mobile-look/sky.jpg",
-      "bytes": 29209,
-      "sha256": "35ee98cc2c42556f7f6af5adc1d0189e0b28dc8bdbfd457311a7715f79577da6"
+      "bytes": 29530,
+      "sha256": "85daaf998e80f6827d717d81ab6ff5d5101f8291ebee2a7e1bb0e2b5d88d1748"
     },
     {
       "path": "assets/mobile-look/stone-color.jpg",
