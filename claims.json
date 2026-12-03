@@ -14,18 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-highsun-readability-20261203": {
-      "base_commit": "fb775b68be40b821204ec7dcf3784e94f1f7c85e",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-03T10:57:05.905145+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "experiments/sunbreak-river-v4",
-        "docs/tasks/river-highsun-readability-20261203.md"
-      ],
-      "task_id": "river-highsun-readability-20261203",
-      "updated_at": "2026-12-03T02:57:05.905145+00:00"
     }
   },
   "schema": 1
