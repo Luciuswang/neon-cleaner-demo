@@ -963,3 +963,7 @@ Riverfall web: verified desktop and mobile-profile daylight, roof-edge and socke
 ## Sync note - 2026-12-04T19:58:58.6828715+08:00
 
 4v4 web: guest motion prediction and first-input audio stall fix verified locally in both host directions. See river-4v4-motion-20261204; public rollout follows.
+
+## Sync note - 2026-12-04T20:24:57.6661875+08:00
+
+Riverfall fullscreen, separated mouse capture and mobile jump: both host directions passed with updated isolated relay. Public relay guest jump pending owner Tencent login. See docs/tasks/river-input-screen-20261204.md.

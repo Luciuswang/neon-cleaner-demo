@@ -36,7 +36,8 @@ function cleanInput(v) {
     dx: num(v.dx, -1, 1), dz: num(v.dz, -1, 1), yaw: wrap(v.yaw), pitch: num(v.pitch, -1.6, 1.6),
     ...(v.fire === undefined ? {} : { fire: bool(v.fire) }),
     ...(v.reload === undefined ? {} : { reload: bool(v.reload) }),
-    ...(v.sprint === undefined ? {} : { sprint: bool(v.sprint) })
+    ...(v.sprint === undefined ? {} : { sprint: bool(v.sprint) }),
+    ...(v.jumpSeq === undefined ? {} : { jumpSeq: int(v.jumpSeq, 0, Number.MAX_SAFE_INTEGER) })
   };
 }
 // Match-only gear drops: relayed as transient room state only, never persisted to any profile/inventory.
@@ -170,7 +171,7 @@ function view(s, me) {
     return me === 0 ? { id: +k, team: m.team, input: m.input, seq: m.seq, epoch: m.epoch } : { id: +k };
   });
   const slot = s.players[me];
-  return { member: me, slot: slot === undefined ? null : slot, snapshot: s.snapshot, roster, started: s.started, capabilities: { fieldGear: 1 } };
+  return { member: me, slot: slot === undefined ? null : slot, snapshot: s.snapshot, roster, started: s.started, capabilities: { fieldGear: 1, jumpSeq: 1 } };
 }
 
 const sync = (db, b, h) => tx(db, b.room, (s, now) => {

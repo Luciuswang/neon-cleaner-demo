@@ -112,7 +112,7 @@ test('riverfall room service', async (t) => {
     // Loopback only. Own room and tokens, so the suite room's per-member seq/throttle state is untouched.
     const { createMatch } = await import(new URL('../../squads-sim.js', import.meta.url).href);
     const gh = tok(); const gg = tok();
-    const caps = { fieldGear: 1 };
+    const caps = { fieldGear: 1, jumpSeq: 1 };
     const pause = () => new Promise((r) => setTimeout(r, 150)); // clear the 80ms per-member limit
     const c = await call(port, { op: 'create', token: gh });
     assert.equal(c.status, 200); assert.equal(c.json.member, 0);
