@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261204T073334Z-078c3b380a",
+  "task_id": "river-faststart-interiors-20261204",
+  "timestamp_utc": "2026-12-04T07:33:34.953996+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Record Riverfall interior QA handoff",
+  "commit_shas": [
+    "3a0e1e3aca087fd2079cee748ecc8e9225eaba87"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

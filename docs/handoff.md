@@ -947,3 +947,11 @@ Riverfall 75-degree phone readability: three paired fixed cameras, shaders and g
 Riverfall 75-degree lighting live via PR31, mobile and desktop solo entered, public mobile-host 4v4 passed. Play links delivered to private SeaTalk.
 
 Riverfall web (2026-12-04): docs/tasks/river-faststart-interiors-20261204.md - all roofed interiors, separate cold-start gate.
+
+## Sync note - 2026-12-04T15:32:59.1496429+08:00
+
+Web-only. All six covered interiors validated; exterior lighting retained. Cold play improves but sub-10s gate remains open. Public validation follows.
+
+## Sync note - 2026-12-04T15:33:13.6098487+08:00
+
+Web only. Covered interiors and traversal validated. Cold-play 10-second gate remains open. Public QA follows.
