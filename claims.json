@@ -14,6 +14,18 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
+    },
+    "river-input-screen-20261204": {
+      "base_commit": "f08316ea110fc9ca7ec421002f096e03ec472610",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-04T20:13:07.930194+00:00",
+      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
+      "scopes": [
+        "experiments/sunbreak-river-v4",
+        "docs/tasks/river-input-screen-20261204.md"
+      ],
+      "task_id": "river-input-screen-20261204",
+      "updated_at": "2026-12-04T12:13:07.930194+00:00"
     }
   },
   "schema": 1
