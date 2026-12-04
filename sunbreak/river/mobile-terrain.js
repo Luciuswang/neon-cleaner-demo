@@ -14,30 +14,34 @@ const SIZE=180,SEG=180,HALF=SIZE/2;
 export async function buildMobileTerrain({T,rnd,world,solids}){
  const loader=new T.TextureLoader(),aniso=Math.min(4,rnd.capabilities.getMaxAnisotropy());
  async function tex(path,color,flipY){
-  const t=await loader.loadAsync(path);
+  let t;try{t=await loader.loadAsync(path)}catch(error){throw new Error('mobile-terrain: texture did not load: '+path,{cause:error})}
   t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;
   if(flipY===false)t.flipY=false;
   return t;
  }
  const materials={};
  // Eight baked desktop procedural surfaces.
- await Promise.all(IDS.map(async id=>{
+ const surfaceLoads=Promise.all(IDS.map(async id=>{
   const base='./river/assets/mobile-look/'+id+'-';
   const [map,normalMap,roughnessMap]=await Promise.all([tex(base+'color.jpg',true,false),tex(base+'normal.jpg',false,false),tex(base+'roughness.jpg',false,false)]);
   const m=new T.MeshStandardMaterial({map,normalMap,roughnessMap,roughness:1,metalness:id==='metal'?.6:0});
   m.normalScale.set(.65,.65);m.envMapIntensity=.7;m.name=id;materials[id]=m;
  }));
- // Roof and bark come from the shared manifest (paths read from JSON).
- const shared=await fetch('./assets-manifest.json').then(r=>{if(!r.ok)throw Error('assets-manifest.json');return r.json()});
- const roles={roof_terracotta:'roof',tree_bark:'bark'};
- const keys={base_color:'map',color:'map',normal_opengl:'normalMap',normal:'normalMap',roughness:'roughnessMap'};
- await Promise.all(shared.assets.filter(a=>roles[a.semantic_role]).map(async a=>{
+ // Roof and bark: small faststart derivatives of the shared maps (fixed paths, no manifest round-trip).
+ // The pebble map starts downloading here too.
+ const FAST='./river/assets/faststart/',pebbleLoad=tex('./river/assets/afterrain-detail/ganges_river_pebbles/color.jpg',true);
+ const roles=['roof','bark'];
+ const keys={color:'map',normal:'normalMap',roughness:'roughnessMap'};
+ const sharedLoads=Promise.all(roles.map(async role=>{
   const m=new T.MeshStandardMaterial({roughness:.85,metalness:0});
-  await Promise.all(a.files.map(async f=>{const k=keys[f.role];if(k)m[k]=await tex(f.path,k==='map')}));
-  m.normalScale.set(.65,.65);m.envMapIntensity=.7;m.name=roles[a.semantic_role];materials[m.name]=m;
+  await Promise.all(Object.entries(keys).map(async([suffix,k])=>{m[k]=await tex(FAST+role+'-'+suffix+'.jpg',k==='map')}));
+  m.normalScale.set(.65,.65);m.envMapIntensity=.7;m.name=role;materials[role]=m;
  }));
 
- // ---- Terrain: 180 m grid, 180 segments ----
+ // Mark the in-flight loads as handled; real failures still throw at the awaits below.
+ for(const pending of [surfaceLoads,sharedLoads,pebbleLoad])pending.catch(()=>{});
+
+ // ---- Terrain: 180 m grid, 180 segments (CPU work overlaps the texture downloads) ----
  const n=SEG+1,count=n*n;
  const pos=new Float32Array(count*3),uv=new Float32Array(count*2),tan=new Float32Array(count*4),zone=new Float32Array(count*4);
  for(let j=0,v=0;j<n;j++)for(let i=0;i<n;i++,v++){
@@ -61,10 +65,12 @@ export async function buildMobileTerrain({T,rnd,world,solids}){
  geo.setIndex(new T.BufferAttribute(idx,1));
  geo.computeVertexNormals();geo.computeBoundingSphere();geo.computeBoundingBox();
 
+ // Every surface material must exist before the ground, pebbles and return value use them.
+ await Promise.all([surfaceLoads,sharedLoads]);
  // Terrain uses the real PC dirt map/normal plus two extra samplers (mud, forest floor).
  const ground=new T.MeshStandardMaterial({map:materials.dirt.map,normalMap:materials.dirt.normalMap,roughness:.92,metalness:0});
  ground.normalScale.set(.65,.65);ground.envMapIntensity=.7;ground.name='terrain';
- const pebbleMap=await tex('./river/assets/afterrain-detail/ganges_river_pebbles/color.jpg',true);
+ const pebbleMap=await pebbleLoad;
  const gu={uMud:{value:materials.mud.map},uForest:{value:materials.forest_ground_04.map},uPebble:{value:pebbleMap}};
  ground.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,gu);

@@ -52,6 +52,14 @@ export async function buildWorld(ctx){
  let seed=519214,time=0,weather=0,style=0,post=true,flashes=true,flash=0,lightningAt=9;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const weatherAudio=createStormAudio(),windTime={value:0},rainStrength={value:0};
+ // Deferred-stream status. Declared first so placeholders and diagnostics can read it at any time.
+ const stream={revision:'deferred-stream-v1',state:'idle',startedAt:null,settledAt:null,stages:{accents:'pending',vegetation:'pending',dressing:'pending'},timings:{},errors:[],notes:[],cover:'boot-time stone cover retained; no shot or movement collider is swapped after boot'};
+ // Sky and combat downloads start now, in parallel with materials. Each is awaited
+ // exactly once at its original position, so build order and shared state are unchanged.
+ const early=promise=>{promise.catch(()=>{});return promise};
+ const clearSky=new RGBELoader(),cloudSky=new RGBELoader();clearSky.setDataType(T.FloatType);
+ const hdrLoad=early(Promise.all([clearSky.loadAsync('./river/assets/afterrain-light/kloofendal_43d_clear_puresky_2k.hdr'),cloudSky.loadAsync('./assets/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr')]));
+ const combatLoad=early(Promise.all([buildWeapon({THREE:T,gun,gscene,cam,scene,sun,amb,solids}),buildActors({THREE:T,enemies})]));
  async function map(path,color){const t=await loader.loadAsync(path);t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,rnd.capabilities.getMaxAnisotropy());return t}
  window.riverBootStep?.(4,'材质与贴图');const [shared,local]=await Promise.all(['./assets-manifest.json','./river/asset-sources.json'].map(p=>fetch(p).then(r=>{if(!r.ok)throw Error(p);return r.json()})));
  async function surface(name,files,tint=0xffffff,roughness=.85){
@@ -59,9 +67,16 @@ export async function buildWorld(ctx){
   await Promise.all(files.map(async f=>{const role=f.role,key={base_color:'map',normal_opengl:'normalMap',roughness:'roughnessMap',color:'map',normal:'normalMap'}[role];if(key)m[key]=await map(f.path,key==='map')}));
   m.normalScale.set(.65,.65);m.envMapIntensity=.7;m.name=name;materials[name]=m;return m;
  }
+ // First look for the two scanned accents uses the small faststart set; full detail streams in later.
+ const fastAccents=new URLSearchParams(location.search).get('faststart')!=='off',accentUpgrades=[];
+ const accent=async(name,files)=>{
+  if(!fastAccents||!['bark','roof'].includes(name))return surface(name,files);
+  try{await surface(name,['color','normal','roughness'].map(role=>({role,path:'./river/assets/faststart/'+name+'-'+role+'.jpg'})));accentUpgrades.push({name,files})}
+  catch(error){textureErrors.push('Faststart '+name+' unavailable; loaded full detail at boot');await surface(name,files)}
+ };
  const roles={wall_worn_plaster:'plaster',wood_weathered:'wood',roof_terracotta:'roof',tree_bark:'bark'};
  const proceduralNames=new Set(['plaster','wood','mud','stone','brick','dirt','forest_ground_04','metal']);
- await Promise.all([...shared.assets.filter(a=>roles[a.semantic_role]&&(!procedural||!proceduralNames.has(roles[a.semantic_role]))).map(a=>surface(roles[a.semantic_role],a.files)),
+ await Promise.all([...shared.assets.filter(a=>roles[a.semantic_role]&&(!procedural||!proceduralNames.has(roles[a.semantic_role]))).map(a=>accent(roles[a.semantic_role],a.files)),
   ...local.assets.filter(a=>a.kind==='surface'&&!procedural).map(a=>surface(({brown_mud_02:'mud',rocky_gravel:'stone',brick_moss_001:'brick'})[a.id],a.files))]);
  if(procedural){proceduralPack=await buildProceduralMaterials(T,rnd);Object.assign(materials,proceduralPack.materials)}
  else materials.metal=new T.MeshStandardMaterial({color:0x4e5149,roughness:.65,metalness:.6});
@@ -69,9 +84,9 @@ export async function buildWorld(ctx){
  const groundAssets=await fetch('./river/ground-surface-assets.json').then(r=>r.json());
  if(!procedural)await Promise.all(groundAssets.assets.map(a=>surface(a.id,a.files.map(f=>({role:f.role,path:'./river/'+f.file})))));
  const legacyTextureURLs=[...shared.assets.filter(a=>['plaster','wood'].includes(roles[a.semantic_role])).flatMap(a=>a.files.map(f=>f.path)),...local.assets.filter(a=>a.kind==='surface').flatMap(a=>a.files.map(f=>f.path)),...groundAssets.assets.flatMap(a=>a.files.map(f=>'./river/'+f.file))].map(p=>new URL(p,document.baseURI).href);
- window.riverBootStep?.(4,'天空与光照');const [hdr,cloudHDR]=await Promise.all([
-  new RGBELoader().setDataType(T.FloatType).loadAsync('./river/assets/afterrain-light/kloofendal_43d_clear_puresky_2k.hdr'),
-  new RGBELoader().loadAsync('./assets/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr')]);
+ window.riverBootStep?.(4,'天空与光照');const [hdr,cloudHDR]=await hdrLoad;
+
+
  hdr.mapping=cloudHDR.mapping=T.EquirectangularReflectionMapping;
  // Equirectangular sky, physical environment and key share the measured sun.
  // RGBE rows are top-down; loader flips them for texture sampling.
@@ -133,12 +148,12 @@ export async function buildWorld(ctx){
  buildPerimeter(T,world,materials.stone,solids);
  const ruins=buildRuins({T,world,materials,layout,solids});
  const buffers=buildBufferHouses({T,world,materials,solids,cam,getInteractionState:ctx.getInteractionState,placements:bufferPlacements});
- window.riverBootStep?.(5,'村落与植被');const foliage=await buildVegetation(T,world,{renderer:rnd,stoneMaterial:materials.stone,sunDirection,environment:env.texture});
+ window.riverBootStep?.(5,'村落与植被');let foliage={update(){},setWeather(){},info:()=>({deferred:true,status:stream.stages.vegetation,polish:{deferred:true}})};
  const foundationWeeds=buildWallMeadow(T,world);
  const bankDetail=await buildRiverbankDetail({T,world,materials});bed.material=bankDetail.bedMaterial;bed.material.color.set(0xc8c5ba);bed.material.normalScale.set(.54,.54);gravel.dispose();
  const distant=buildDistantLandscape({T,world,materials,forested:afterRain});
  if(afterRain)buildCoconutGrove(T,world);
- window.riverBootStep?.(5,'装饰与掩体');const dressing=await buildDownloadedDressing(T,world);
+ window.riverBootStep?.(5,'装饰与掩体');let dressing={update(){},setVisible(){},coverSources:()=>[],info:()=>({revision:'deferred',enabled:false,status:'deferred',errors:[],assets:[],counts:{},batches:[],triangles:0,draws:0}),reviewAsset(id){if(!id)return null;throw Error('Dressing stream not ready')}};
  try{const scanned=buildScanCover({T,world,walls:layout.walls,solids,sources:dressing.coverSources()});if(scanned)village.setCoverReplacement(scanned)}
  catch(error){textureErrors.push('Reference cover fallback: '+error.message)}
  if(afterRain)world.add(buildCoverCreepers(T,world,layout));
@@ -177,7 +192,7 @@ export async function buildWorld(ctx){
   const light=new T.PointLight(0xffb36c,9,8,2);light.position.set(h.x+2,2.35,h.z+1.8);world.add(light);lamps.push(light);
   const shade=new T.Mesh(new T.SphereGeometry(.095,8,6),new T.MeshStandardMaterial({color:0xffbd76,emissive:0xffa347,emissiveIntensity:3}));shade.position.copy(light.position);world.add(shade);
  }
- window.riverBootStep?.(5,'武器与角色');const [weapon,actors]=await Promise.all([buildWeapon({THREE:T,gun,gscene,cam,scene,sun,amb,solids}),buildActors({THREE:T,enemies})]);
+ window.riverBootStep?.(5,'武器与角色');const [weapon,actors]=await combatLoad;
  const feedback=buildCombatFeedback({T,world});
  // Install last so terrain, masonry and wind hooks compose rather than replace
  // one another. Gun/HUD are deliberately outside these world/enemy roots.
@@ -223,6 +238,7 @@ export async function buildWorld(ctx){
  // normal override would replace their clipping shader with a solid rectangle,
  // creating phantom occlusion and burying stones below an invisible plane.
  const aoCutouts=[];world.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m?.alphaTest>0))aoCutouts.push(o)});
+ const collectCutouts=()=>{aoCutouts.length=0;world.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m?.alphaTest>0))aoCutouts.push(o)})};
  const hideAO=ao.overrideVisibility.bind(ao);
  // Leaf cards likewise cannot use an opaque normal override. Their authored AO
  // and alpha-correct directional shadows remain; no invented solid-card SSAO.
@@ -238,8 +254,8 @@ export async function buildWorld(ctx){
  };
  const grade=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.03);c*=mix(.95,1.,1.-smoothstep(.1,.8,distance(vUv,vec2(.5))));gl_FragColor=vec4(c,1.);}'});composer.addPass(grade);composer.addPass(new OutputPass());composer.addPass(new SMAAPass(innerWidth*rnd.getPixelRatio(),innerHeight*rnd.getPixelRatio()));
  addEventListener('resize',()=>composer.setSize(innerWidth,innerHeight));
- function applyWeather(){
-  const wet=weather===2,day=weather===0;
+ function applyWeather(lateRoot){
+  const wet=weather===2,day=weather===0;if(!lateRoot){
   sun.position.copy(sunDirection).multiplyScalar(75).add(target.position);sun.color.set(afterRain&&day?AFTERRAIN_LIGHT.key:style?0xffdfba:0xfff1df);sun.intensity=day?(afterRain?AFTERRAIN_LIGHT.sun:4.0):wet?2.1:1.8;
   amb.color.set(afterRain&&day?AFTERRAIN_LIGHT.skyFill:0xc6dbf1);amb.groundColor.set(afterRain&&day?AFTERRAIN_LIGHT.groundFill:0x928b75);amb.intensity=day?(afterRain?AFTERRAIN_LIGHT.ambient:1.6):.38;
   scene.environment=gscene.environment=(day?env:cloudEnv).texture;scene.background=day?hdr:cloudHDR;
@@ -250,13 +266,13 @@ export async function buildWorld(ctx){
   flash=0;flashLight.intensity=0;
   distant.setWeather(weather);
   foliage.setWeather(weather);
-  haze.setWeather(weather);
-  const visited=new Set();world.traverse(o=>{if(o.isPointLight){o.userData.weatherBase??=o.intensity;o.intensity=o.userData.weatherBase*(day?.20:1)}if(o.isMesh)for(const m of [].concat(o.material)){if(!m||visited.has(m))continue;visited.add(m);
+  haze.setWeather(weather);}
+  const visited=new Set();(lateRoot||world).traverse(o=>{if(o.isPointLight){o.userData.weatherBase??=o.intensity;o.intensity=o.userData.weatherBase*(day?.20:1)}if(o.isMesh)for(const m of [].concat(o.material)){if(!m||visited.has(m))continue;visited.add(m);
    if(m.name==='WindowTrim')m.color.set(0x999d92);
    if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*(day?(afterRain?AFTERRAIN_LIGHT.env:1.05):1)}
    if(m.emissiveIntensity>0){m.userData.weatherBase??=m.emissiveIntensity;m.emissiveIntensity=m.userData.weatherBase*(day?.15:1)}
   }});
-  document.getElementById('weatherName').textContent=[afterRain?'近正午 · 晴朗河谷':'雨后 · 湿润河谷','阴天 · 山林薄雾','降雨 · 双岸村落'][weather];
+  if(lateRoot)return;document.getElementById('weatherName').textContent=[afterRain?'近正午 · 晴朗河谷':'雨后 · 湿润河谷','阴天 · 山林薄雾','降雨 · 双岸村落'][weather];
   document.getElementById('styleName').textContent=style?'暖调 · 雨后天光':afterRain?'自然 · 近正午日照':'自然 · 山谷日照';
   // The viewmodel consumes actual world lights in weapon.update, never a
   // camera-fixed studio rig with an unrelated highlight direction.
@@ -285,9 +301,78 @@ export async function buildWorld(ctx){
   return{enabled:procedural,mode:procedural?'procedural':'legacy',frozen:migrationFrozen,time,materials:migrationMaterials,analyticMaterials:migrationAnalytic,legacyTextureURLs,bake:proceduralPack?.info||null,resources:{geometries:rnd.info.memory.geometries,textures:rnd.info.memory.textures,programs:rnd.info.programs?.length},ground:procedural?mud.userData.proceduralGround:null,river:'existing scanned substrate, modeled stones and planar flow preserved',sky:afterRain?'CC0 sky remapped in memory with measured matching '+AFTERRAIN_LIGHT.elevation+'-degree warm near-noon sun':'existing CC0 HDR and matching sun preserved',extraReflectionPasses:puddleReflection?1:0,extraGeometry:(forestFloor?.info().triangles||0)+(puddleReflection?.info().proxyTriangles||0)};
  }
  applyWeather();
+ // Deferred streaming. Starts only after the first composed frame (see render()).
+ // No global cache, no prefetch, no retries: a failed stage is recorded and the
+ // boot-time scene stays as it is. Nothing here touches solids, colliders or raycasts.
+ const streamInfo=()=>({...stream,stages:{...stream.stages},timings:{...stream.timings},errors:[...stream.errors],notes:[...stream.notes]});
+ const streamNotify=()=>{try{window.dispatchEvent(new CustomEvent('river-stream',{detail:streamInfo()}))}catch(error){}};
+ let streamStarted=false,streamDone;const streamSettled=new Promise(resolve=>{streamDone=resolve});
+ const nextFrame=()=>new Promise(resolve=>{let done=false;const go=()=>{if(!done){done=true;resolve()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,500)});
+ // Compile late programs off-scene against the composer target, so attaching does not stall a frame.
+ const precompile=async root=>{
+  if(typeof rnd.compileAsync!=='function')return;
+  const previous=rnd.getRenderTarget();let job;
+  try{rnd.setRenderTarget(composer.readBuffer);job=Promise.resolve(rnd.compileAsync(root,cam,scene)).catch(()=>{})}finally{rnd.setRenderTarget(previous)}
+  await Promise.race([job,new Promise(resolve=>setTimeout(resolve,4000))]);
+ };
+ const accentKeys={base_color:'map',normal_opengl:'normalMap',roughness:'roughnessMap',color:'map',normal:'normalMap'};
+ const upgradeAccent=async({name,files})=>{
+  const material=materials[name],jobs=files.filter(f=>accentKeys[f.role]&&material[accentKeys[f.role]]).map(f=>({key:accentKeys[f.role],low:material[accentKeys[f.role]],path:f.path}));
+  const settled=await Promise.allSettled(jobs.map(j=>map(j.path,j.key==='map')));
+  if(settled.some(r=>r.status==='rejected')){settled.forEach(r=>r.value?.dispose());throw Error('high-detail '+name+' unavailable; faststart kept')}
+  jobs.forEach((j,i)=>{j.high=settled[i].value;for(const k of ['repeat','offset','center'])j.high[k].copy(j.low[k]);j.high.rotation=j.low.rotation});
+  // One GPU upload per frame instead of all maps in the frame that first draws them.
+  for(const j of jobs){rnd.initTexture(j.high);await nextFrame()}
+  const variants=new Map(),swap=m=>{for(const key of ['map','normalMap','roughnessMap']){
+   const t=m?.[key];if(!t)continue;const j=jobs.find(j=>j.low===t||j.low.source===t.source);if(!j)continue;
+   if(t===j.low){m[key]=j.high;continue}
+   let v=variants.get(t);if(!v){v=j.high.clone();for(const k of ['repeat','offset','center'])v[k].copy(t[k]);v.rotation=t.rotation;v.wrapS=t.wrapS;v.wrapT=t.wrapT;v.needsUpdate=true;variants.set(t,v)}
+   m[key]=v}};
+  swap(material);world.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))swap(m)});
+  await nextFrame();for(const j of jobs)j.low.dispose();for(const t of variants.keys())t.dispose();
+ };
+ const streamStep=async(name,job)=>{
+  stream.stages[name]='loading';streamNotify();const began=performance.now();
+  try{stream.stages[name]=await job()||'ready'}catch(error){stream.stages[name]='failed';stream.errors.push(name+': '+(error?.message||error))}
+  stream.timings[name]=Math.round(performance.now()-began);streamNotify();await nextFrame();
+ };
+ const runStream=async()=>{
+  stream.state='streaming';stream.startedAt=Math.round(performance.now());
+  await streamStep('accents',async()=>{
+   if(!accentUpgrades.length)return'skipped';const bad=[];
+   for(const a of accentUpgrades){try{await upgradeAccent(a)}catch(error){bad.push(error.message)}}
+   if(bad.length)throw Error(bad.join('; '));return'high-detail';
+  });
+  await streamStep('vegetation',async()=>{
+   // Built into a detached group: nothing half-loaded is ever drawn, and haze,
+   // weather and AO cutouts are all in place before the first frame that shows it.
+   const stage=new T.Group();stage.name='deferred-vegetation';let built;
+   try{built=await buildVegetation(T,stage,{renderer:rnd,stoneMaterial:materials.stone,sunDirection,environment:env.texture})}
+   catch(error){stage.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material||[]))m.dispose?.()});throw error}
+   await nextFrame();
+   haze.install(stage);built.setWeather(weather);applyWeather(stage);
+   try{await precompile(stage)}catch(error){stream.notes.push('vegetation precompile skipped: '+(error?.message||error))}
+   // Weather may have changed while compiling; reapply in the same tick as the attach.
+   built.setWeather(weather);built.update(time);applyWeather(stage);
+   world.add(stage);foliage=built;collectCutouts();
+   // Explicit one-time binding of the streamed atlas; boot-time receiver shader and uniforms are untouched.
+   if(puddleReflection){try{puddleReflection.adopt(stage);if(!puddleReflection.bindCanopy(world.getObjectByName('distant-layered-forest--1')))stream.notes.push('puddle canopy atlas not found after vegetation; reflection continues without tree proxies')}catch(error){stream.notes.push('puddle canopy bind skipped: '+(error?.message||error))}}
+  });
+  await streamStep('dressing',async()=>{
+   const built=await buildDownloadedDressing(T,world),late=world.getObjectByName('local-downloaded-dressing');
+   if(late){haze.install(late);applyWeather(late);collectCutouts();puddleReflection?.adopt(late)}
+   built.update(time);dressing=built;return built.info().status;
+  });
+  stream.state=stream.errors.length?'degraded':'complete';stream.settledAt=Math.round(performance.now());streamNotify();streamDone(streamInfo());
+ };
+ const startStream=()=>{
+  if(!streamStarted){streamStarted=true;stream.state='scheduled';nextFrame().then(runStream).catch(error=>{stream.state='failed';stream.errors.push(String(error?.message||error));streamDone(streamInfo())})}
+  return streamSettled;
+ };
  return{
   migrationQA:{freeze(seconds){if(!Number.isFinite(seconds)||seconds<0)throw Error('Invalid migration time');migrationFrozen=true;time=seconds;windTime.value=seconds;foliage.update(seconds);dressing.update(seconds);forestFloor?.update(seconds);flash=0;flashLight.intensity=0;lightningAt=seconds+9;return migrationInfo()}},
   waterTime(){return time},
+  stream:{info:streamInfo,start:startStream,whenSettled:()=>streamSettled},
   shot(event){const projected=event.hit&&event.object?.userData.wall?village.projectStoneCoverHit?.({point:event.point,normal:event.normal,wallId:event.object.userData.wall}):null;
    if(projected)event={...event,point:projected.point,normal:projected.normal};weapon.shot(event);feedback.shot(puddleHitEvent(event))},resetFeedback(){weapon.reset();feedback.reset()},
   polishInfo(){return{environment:foliage.info().polish,cover:village.info().stoneCover,combat:feedback.info(),weapon:weapon.info()}},
@@ -307,10 +392,10 @@ export async function buildWorld(ctx){
    weatherAudio.update(live&&weather===2,muted,volume);weapon.update(dt,{...S,presentation:pres,live});actors.update(dt,{live,pres});
    if(active)feedback.update(dt);else feedback.reset();
   },
-  render(){refreshAO();water.beginFrame();puddleReflection?.render(rnd);composer.render()},unlockAudio(){weatherAudio.unlock()},
+  render(){refreshAO();water.beginFrame();puddleReflection?.render(rnd);composer.render();startStream()},unlockAudio(){weatherAudio.unlock()},
   surfaceQA:{setAO(value){ao.enabled=!!value},setFog(value){haze.setEnabled(value)},info(){return{aoEnabled:ao.enabled,aoSettings,aoMin:ao.minDistance,aoMax:ao.maxDistance,projection:ao.ssaoMaterial.uniforms.cameraProjectionMatrix.value.elements.slice(),cameraProjection:cam.projectionMatrix.elements.slice(),fog:haze.info(),gunFogged:(()=>{let n=0;gscene.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.customProgramCacheKey?.().includes('analytic-height-haze'))n++});return n})(),weeds:foundationWeeds.info(),zones:[[-10,12],[-17,17],[-22,12],[-4,10]].map(([x,z])=>({x,z,...surfaceZones(x,z)}))}}},
   setStyle(i){style=i;applyWeather()},setWeather(i){weather=(i+3)%3;applyWeather()},cycleWeather(){weather=(weather+1)%3;applyWeather()},
-  info(){return{version:'river-v4-wildbank',afterrain:{enabled:afterRain,look:afterRain?'afterrain':'previous',forest:forestFloor?.info()||null,puddles:puddleReflection?.info()||null,light:afterRain?AFTERRAIN_LIGHT:null},migration:migrationInfo(),textureErrors,weapon:weapon.info(),actors:actors.info(),village:village.info(),buffers:buffers.info(),ruins:ruins.info(),foliage:foliage.info(),bankDetail:bankDetail.info(),distant:distant.info(),water:water.info(),map:{houses:layout.houses.length,buffers:bufferPlacements.length,walls:bounds.length,crossings:layout.crossings,water:'continuous channel; two shallow submerged fords and one dry bridge',soil:[2,5,8,12].map(x=>({x,z:10,moisture:soilMoisture(x,10,rainStrength.value)}))},weather,lighting:{sunDirection:sunDirection.toArray(),latitudeDegrees:latitude*180/Math.PI,sky:weather===0?'kloofendal_43d_clear_puresky':'kloofendal_overcast_puresky',sunIntensity:sun.intensity,ambientIntensity:amb.intensity,exposure:rnd.toneMappingExposure,rainVisible:rain.visible,splashVisible:splashes.visible,rainRippleStrength:rainStrength.value,flashIntensity:flashLight.intensity},time,triangles:rnd.info.render.triangles,drawCalls:rnd.info.render.calls,source:'browser WebGL',audio:weatherAudio.info()}},
-  actorQA:()=>actors.poseStats?.(),stormQA:{},houseQA:buffers.qa,dressingQA:{...dressing,reviewAsset(id){const v=dressing.reviewAsset(id);aoCutouts.length=0;world.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m?.alphaTest>0))aoCutouts.push(o)});return v}}
+  info(){return{version:'river-v4-wildbank',stream:streamInfo(),afterrain:{enabled:afterRain,look:afterRain?'afterrain':'previous',forest:forestFloor?.info()||null,puddles:puddleReflection?.info()||null,light:afterRain?AFTERRAIN_LIGHT:null},migration:migrationInfo(),textureErrors,weapon:weapon.info(),actors:actors.info(),village:village.info(),buffers:buffers.info(),ruins:ruins.info(),foliage:foliage.info(),bankDetail:bankDetail.info(),distant:distant.info(),water:water.info(),map:{houses:layout.houses.length,buffers:bufferPlacements.length,walls:bounds.length,crossings:layout.crossings,water:'continuous channel; two shallow submerged fords and one dry bridge',soil:[2,5,8,12].map(x=>({x,z:10,moisture:soilMoisture(x,10,rainStrength.value)}))},weather,lighting:{sunDirection:sunDirection.toArray(),latitudeDegrees:latitude*180/Math.PI,sky:weather===0?'kloofendal_43d_clear_puresky':'kloofendal_overcast_puresky',sunIntensity:sun.intensity,ambientIntensity:amb.intensity,exposure:rnd.toneMappingExposure,rainVisible:rain.visible,splashVisible:splashes.visible,rainRippleStrength:rainStrength.value,flashIntensity:flashLight.intensity},time,triangles:rnd.info.render.triangles,drawCalls:rnd.info.render.calls,source:'browser WebGL',audio:weatherAudio.info()}},
+  actorQA:()=>actors.poseStats?.(),stormQA:{},houseQA:buffers.qa,dressingQA:{update:t=>dressing.update(t),info:()=>dressing.info(),setVisible:v=>dressing.setVisible(v),coverSources:()=>dressing.coverSources(),reviewAsset(id){const v=dressing.reviewAsset(id);aoCutouts.length=0;world.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m?.alphaTest>0))aoCutouts.push(o)});return v}}
  };
 }

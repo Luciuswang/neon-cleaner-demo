@@ -1,23 +1,23 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "9ed68ee869a495110d1a5cf187584537728f07b3",
-  "created": "2026-12-03T03:06:26.116Z",
+  "sourceCommit": "2a121453d49dc8c75c4516daa8e4ba7d8637b883",
+  "created": "2026-12-04T07:33:54.796Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
       "path": "index.html",
-      "bytes": 58088,
-      "sha256": "25c26529395472557c0d9d75e5d25cc83c484d5d54c480f8870436db69d22548"
+      "bytes": 60168,
+      "sha256": "769472649a77f32e97b162abf9e44e7ebc5b0627ab9198dcc470abc4bb292233"
     },
     {
       "path": "world.js",
-      "bytes": 33117,
-      "sha256": "6aee7f83dff242fa059fc6e5b46ca97b1aef8642a45772dd28e8a7ee147622ac"
+      "bytes": 40755,
+      "sha256": "9dccbd562e346a89249323f07a2cb639d00d61626f8c0516a3e2e88095a084bc"
     },
     {
       "path": "village.js",
-      "bytes": 17154,
-      "sha256": "098123af8eaf5bd3c061b0c37b7cff0dec7a61935128c1cd2541de94ecf2194e"
+      "bytes": 22343,
+      "sha256": "9a031966021cd7b617cee0289cffb53e862e497d7bacd6294423225a7d632b2f"
     },
     {
       "path": "ruins.js",
@@ -31,8 +31,8 @@
     },
     {
       "path": "buffer-house.js",
-      "bytes": 11278,
-      "sha256": "cc8bde58367f12ba3093d23743570cd87f2cedf53e279dad3ecca40776b9f86e"
+      "bytes": 12901,
+      "sha256": "a9e1efc1508a4f88d4b67f442d3a1ce92a97be82847460f9017394c1431f6277"
     },
     {
       "path": "buffer-house-logic.js",
@@ -41,8 +41,8 @@
     },
     {
       "path": "timber-house.js",
-      "bytes": 23947,
-      "sha256": "226e6b59bef8fab734c99f9c2a556bb9c3c2a473a40f8077a8001b1d93b0d10d"
+      "bytes": 24101,
+      "sha256": "5ff13a66d8b0d685550874a91d6e9a5fcb4bc927bc029d4dac8b7c938cff352c"
     },
     {
       "path": "house-logic.js",
@@ -86,13 +86,13 @@
     },
     {
       "path": "tactical-ai.js",
-      "bytes": 13657,
-      "sha256": "51e762de48c0e84e6f5cbe851a57a1dc3eff1b338e8c740ac46ccf480a5948de"
+      "bytes": 15579,
+      "sha256": "41e8ab6e0e89e355347c6b7a814d4d22a833f522cb148bf30110645ec62a38db"
     },
     {
       "path": "boot-ui.js",
-      "bytes": 4835,
-      "sha256": "5cbd545c439ddeeda05a65fbf789649dd723cfac1277c505224c8371dcde43c0"
+      "bytes": 5261,
+      "sha256": "d5f55736d4a4fd8f96eba641c7e1e75a0744469150ca58f136252bbc792c7e5d"
     },
     {
       "path": "combat-controls.js",
@@ -221,8 +221,8 @@
     },
     {
       "path": "mobile-world.js",
-      "bytes": 14266,
-      "sha256": "64415622bdfbd7965efed9a233d18286493076d01118488b6779456a45b9f2b9"
+      "bytes": 18197,
+      "sha256": "b25d6c8ff15b279862800b008589e1fd23d9b70d1a4a99f2a7b3a0cb0e280b45"
     },
     {
       "path": "mobile-controls.js",
@@ -261,8 +261,8 @@
     },
     {
       "path": "mobile-terrain.js",
-      "bytes": 12715,
-      "sha256": "624ed2747c2be16d7acaf83646ac9650686b18179e6a7961b984bdc0eda9e0fb"
+      "bytes": 13097,
+      "sha256": "094c7ff86b8b22b5707184cdee08d8fa0627fa8b043a2432ce7d539d5092f5ad"
     },
     {
       "path": "mobile-ecology.js",
@@ -376,8 +376,8 @@
     },
     {
       "path": "puddle-reflection.js",
-      "bytes": 4702,
-      "sha256": "019834203712e51fe24165e6f12cc0737309290f942b0885e306e61d3387357c"
+      "bytes": 5121,
+      "sha256": "9d51133a44a575af130395340013edab9f7cebebe49f5565764a4593ccb8854c"
     },
     {
       "path": "fieldstone-surface.js",
@@ -458,6 +458,36 @@
       "path": "assets/brown_mud_02/roughness.jpg",
       "bytes": 1662813,
       "sha256": "00ef047ecda114930311efd31cbdb371c7a236f211a00f1dfeb6b1b73ac2f674"
+    },
+    {
+      "path": "assets/faststart/bark-color.jpg",
+      "bytes": 63321,
+      "sha256": "bb3088f52d3b69348da2ad4e30c254dfd6211cd37216ad37bc992ac9237479f1"
+    },
+    {
+      "path": "assets/faststart/bark-normal.jpg",
+      "bytes": 109284,
+      "sha256": "2256e17b65a38d8f561f0a9b6de27512359feab3c88393e5385ab44c228bd5b4"
+    },
+    {
+      "path": "assets/faststart/bark-roughness.jpg",
+      "bytes": 20724,
+      "sha256": "e9aad546962716ff19d945fb5e8522eecfbf1b9158f516704838bdbc9de21575"
+    },
+    {
+      "path": "assets/faststart/roof-color.jpg",
+      "bytes": 76109,
+      "sha256": "671b0973e4cb44e92f1d03a6a7ec99e33003a14f18177807bd3aef7e374a3c54"
+    },
+    {
+      "path": "assets/faststart/roof-normal.jpg",
+      "bytes": 73712,
+      "sha256": "8385cb662a92f65171ed70411d0fa8ae305363dbaa08d78ee1e677e85f6cb48a"
+    },
+    {
+      "path": "assets/faststart/roof-roughness.jpg",
+      "bytes": 55416,
+      "sha256": "5f5630c52dee9812acbbba6367d733435975127fb425b1a163d75668421ae4ab"
     },
     {
       "path": "assets/fern_02/alpha.png",

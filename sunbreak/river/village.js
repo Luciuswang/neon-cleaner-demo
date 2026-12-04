@@ -21,6 +21,55 @@ export function buildVillage({ T, world, materials, layout, solids }) {
     shutter: tint('wood', 0x3f5f52), roof: tint('roof', 0x4b3b36), tile: tint('roof', 0x3a2c29)
   };
   if(hutLook){installRoofPatina(M.tile);installRoofPatina(M.roof);}
+  // Intact-hut interior daylight shade: analytic per-surface mask shared by the hut timber/roof-underside materials and one
+  // multiply ground decal, so the footprint is identical on mobile and PC (no shadow-map dependence). Mask edges sit on the
+  // wall centre lines and the roof slab centre plane: exterior faces, veranda, roof tops and the view through the doors stay
+  // unshaded. Reference: ?hutshade=off or setHutShade(false) gives the unshaded image; info().hutShade lists the footprints.
+  const huts=(layout.houses||[]).filter(h=>!(h.ruin|0)),hutShadeOn={value:new URLSearchParams(globalThis.location?.search||'').get('hutshade')==='off'?0:1};
+  // Half-collapsed (ruin===1) buildings keep a roof over z<h.z only: same analytic shade, faded out towards the missing roof.
+  // Roofless ruin===2 is never listed. Mask edges sit on wall centre lines / roof slab centre plane, back door stays lifted.
+  const ruinHalf=(layout.houses||[]).filter(h=>(h.ruin|0)===1),HL='#include <lights_physical_fragment>';
+  const hutU={uHutOn:hutShadeOn,uHut:{value:huts.map(h=>new T.Vector3(h.x,h.z,h.side))},uRuin:{value:ruinHalf.length?ruinHalf.map(h=>new T.Vector2(h.x,h.z)):[new T.Vector2(0,-9999)]}};
+  const HUT_GLSL=`uniform float uHutOn;uniform vec3 uHut[${Math.max(1,huts.length)}];uniform vec2 uRuin[${Math.max(1,ruinHalf.length)}];
+vec3 hutMul(vec3 w){vec3 k=vec3(1.);
+for(int i=0;i<${huts.length};i++){vec3 h=uHut[i];float dx=w.x-h.x,u=dx*h.z-.375,ax=abs(u),az=abs(w.z-h.y);
+float m=(1.-smoothstep(3.045,3.205,ax))*(1.-smoothstep(3.42,3.58,az))*(1.-smoothstep(-.03,.03,w.y-(2.65+1.7*(1.-abs(dx)/4.7))));
+float door=(1.-smoothstep(.55,1.3,abs(dx)))*(1.-smoothstep(0.,2.4,3.5-az));
+float bay=smoothstep(1.15,1.5,az)*(1.-smoothstep(2.7,3.05,az))*(1.-smoothstep(0.,2.,u+3.125));
+float e=max(door,bay*.8)*(1.-.65*smoothstep(.1,2.3,w.y))*.7;
+vec3 q=w-vec3(h.x+h.z*.375,1.9,h.y);float p=1./(1.+dot(q,q)/2.56);
+k*=mix(vec3(1.),vec3(.38+.62*e)+vec3(1.,.74,.46)*(.55*p*p),m*uHutOn);}
+for(int i=0;i<${ruinHalf.length};i++){vec2 h=uRuin[i];float dx=w.x-h.x,dz=w.z-h.y,ax=abs(dx);
+float m=(1.-smoothstep(3.42,3.58,ax))*smoothstep(-3.58,-3.42,dz)*(1.-smoothstep(-1.7,.35,dz))*(1.-smoothstep(-.03,.03,w.y-(3.3+1.7*(1.-ax/3.8))));
+float e=(1.-smoothstep(.55,1.3,ax))*(1.-smoothstep(0.,2.4,dz+3.5))*(1.-.65*smoothstep(.1,2.3,w.y))*.7;
+k*=mix(vec3(1.),vec3(.38+.62*e),m*uHutOn);}
+return k;}
+`;
+  const hutShadeInfo={get enabled(){return !!hutShadeOn.value},shade:.38,groundY:.015,groundDraws:huts.length||ruinHalf.length?1:0,ruinHalf:ruinHalf.map(h=>({id:h.id,minX:h.x-3.5,maxX:h.x+3.5,minZ:h.z-3.5,maxZ:h.z,fadeEndZ:h.z+.35})),toggle:'?hutshade=off | setHutShade(false)',
+    footprints:huts.map(h=>({id:h.id,minX:Math.min(h.x-h.side*2.75,h.x+h.side*3.5),maxX:Math.max(h.x-h.side*2.75,h.x+h.side*3.5),minZ:h.z-3.5,maxZ:h.z+3.5,lampPool:[h.x+h.side*.375,1.9,h.z]}))};
+  if(huts.length||ruinHalf.length){
+    for(const mk of ['wood','woodA','woodB','roof',...(ruinHalf.length?['ochre','ivory','plaster','brick']:[])]){const m=M[mk],prev=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
+      m.onBeforeCompile=function(s,r){prev?.call(this,s,r);Object.assign(s.uniforms,hutU);
+        s.vertexShader=`varying vec3 vHutW;
+`+s.vertexShader.replace('void main() {',`void main() {
+vHutW=(modelMatrix*vec4(position,1.)).xyz;`);
+        s.fragmentShader=`varying vec3 vHutW;
+`+HUT_GLSL+s.fragmentShader.replace(s.fragmentShader.includes(HL)?HL:'#include <color_fragment>',a=>a===HL?`diffuseColor.rgb*=hutMul(vHutW);\n`+HL:`#include <color_fragment>
+diffuseColor.rgb*=hutMul(vHutW);`);};
+      m.customProgramCacheKey=()=>key+'|hutShade'+huts.length+'r'+ruinHalf.length;m.needsUpdate=true;}
+    // Ground under the huts is terrain owned elsewhere: one depth-tested, non-writing multiply quad per hut, lifted 15mm with
+    // polygon offset (no z-fight); it is not added to solids and uses the same mask function as the timber.
+    const gp=[],gi=[];
+    huts.forEach((h,n)=>{const cx=h.x+h.side*.375,x0=cx-3.3,x1=cx+3.3,z0=h.z-3.7,z1=h.z+3.7,o=n*4;gp.push(x0,.015,z0,x0,.015,z1,x1,.015,z1,x1,.015,z0);gi.push(o,o+1,o+2,o,o+2,o+3);});
+    ruinHalf.forEach((h,n)=>{const x0=h.x-3.7,x1=h.x+3.7,z0=h.z-3.7,z1=h.z+.5,o=(huts.length+n)*4;gp.push(x0,.015,z0,x0,.015,z1,x1,.015,z1,x1,.015,z0);gi.push(o,o+1,o+2,o,o+2,o+3);});
+    const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(gp,3));gg.setIndex(gi);gg.computeBoundingSphere();gg.computeBoundingBox();
+    const gm=new T.ShaderMaterial({uniforms:hutU,
+      vertexShader:`varying vec3 vHutW;void main(){vec4 w=modelMatrix*vec4(position,1.);vHutW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`varying vec3 vHutW;
+`+HUT_GLSL+`void main(){gl_FragColor=vec4(hutMul(vHutW),1.);}`,
+      transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    const hutGround=new T.Mesh(gg,gm);hutGround.name='village_hut_ground_shade';hutGround.renderOrder=1;G.add(hutGround);
+  }
   const B = {};
   const lift=new T.Color(0xb5a58e);lift.r/=M.woodA.color.r;lift.g/=M.woodA.color.g;lift.b/=M.woodA.color.b;
   const board=(a,b)=>{const m=.9+.2*ph(a,b);return [lift.r*m,lift.g*m,lift.b*m];};
@@ -260,9 +309,9 @@ export function buildVillage({ T, world, materials, layout, solids }) {
     m.name = 'village_' + k; m.castShadow = m.receiveShadow = true;
     G.add(m); draws++; tris += b.i.length / 3;
   }
-  const counts = { houses: houses.length, walls: walls.length, boxes, solids: solidCount, tiles:tiles.length, drawCalls: draws+2+stoneCover.info().drawCalls, triangles: tris+tiles.length*16+96+stoneCover.info().triangles, stoneCover:stoneCover.info(), contribution:'Fable 5.2 structure, reviewed and refined by Codex' };
+  const counts = { houses: houses.length, walls: walls.length, boxes, solids: solidCount, tiles:tiles.length, drawCalls: draws+2+stoneCover.info().drawCalls, triangles: tris+tiles.length*16+96+stoneCover.info().triangles, stoneCover:stoneCover.info(), hutShade:hutShadeInfo, contribution:'Fable 5.2 structure, reviewed and refined by Codex' };
   let coverReplacement=null;
-  return { update() {}, info() { if(!coverReplacement)return counts;const c=coverReplacement.info();return {...counts,drawCalls:counts.drawCalls-counts.stoneCover.drawCalls+c.drawCalls,triangles:counts.triangles-counts.stoneCover.triangles+c.triangles,stoneCover:{...c,fallback:counts.stoneCover.revision}}; },
+  return { update() {}, setHutShade(on){hutShadeOn.value=on?1:0;return hutShadeOn.value}, info() { if(!coverReplacement)return counts;const c=coverReplacement.info();return {...counts,drawCalls:counts.drawCalls-counts.stoneCover.drawCalls+c.drawCalls,triangles:counts.triangles-counts.stoneCover.triangles+c.triangles,stoneCover:{...c,fallback:counts.stoneCover.revision}}; },
    setCoverReplacement(replacement){coverReplacement?.setEnabled(false);coverReplacement=replacement;stoneCover.group.visible=!replacement;replacement?.setEnabled(true)},
    projectStoneCoverHit(event){return coverReplacement?null:stoneCover.projectHit(event)} };
 }

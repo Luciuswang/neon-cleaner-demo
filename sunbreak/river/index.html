@@ -15,6 +15,13 @@
 <meta property="og:image" content="./assets/social-cover.png"/>
 <meta property="og:image:alt" content="SUNBREAK BLACK SQUALL AI宣传封面，非游戏截图"/>
 <meta name="twitter:card" content="summary_large_image"/>
+<script type="importmap">{"imports":{"three":"./vendor/presentation/build/three.module.js","three/addons/":"./vendor/presentation/examples/jsm/"}}</script>
+<link rel="modulepreload" href="./vendor/three/build/three.module.js"/>
+<link rel="modulepreload" href="./river/tactical-ai.js"/>
+<link rel="modulepreload" href="./river/combat-controls.js"/>
+<link rel="modulepreload" href="./river/shot-feedback-event.js"/>
+<link rel="modulepreload" href="./river/aim-assist.js"/>
+<script>(function(){try{var ua=navigator.userAgent,tp=navigator.maxTouchPoints||0,m=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&tp>1)||(tp>0&&matchMedia('(pointer:coarse)').matches),sq=new URLSearchParams(location.search).get('mode')==='squads',L=[m?'./river/mobile-world.js':'./river/world.js','./river/audio.js',sq?'./river/squads-view.js':'./river/field-gear.js'];if(m)L.push('./river/mobile-controls.js');L.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.href=h;document.head.appendChild(l)})}catch(e){}})();</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:#0b1016;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#fff}
@@ -170,22 +177,35 @@ html.touch{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-
 <div id="err"></div>
 <div id="fsTip" role="dialog" aria-label="全屏提示" hidden><span id="fsTipText">此浏览器无法直接进入全屏。iPhone / iPad：在 Safari 打开 → 分享 → 添加到主屏幕 → 打开为网页 App → 添加 → 从图标启动并横屏；其他浏览器：在菜单中选择「添加到主屏幕」或「全屏」。</span><button class="btn" id="bFsTipOk" type="button">知道了</button></div>
 
-<script type="importmap">{"imports":{"three":"./vendor/presentation/build/three.module.js","three/addons/":"./vendor/presentation/examples/jsm/"}}</script>
 <script src="./river/boot-ui.js" onerror="var s=document.getElementById('bootStatus');if(s)s.innerHTML='启动脚本加载失败。<button class=btn style=pointer-events:auto onclick=location.reload()>重新加载</button>'"></script>
 <script type="module">
 import {TACTICAL_SPAWNS,createTacticalAI,enemyHitBounds} from './river/tactical-ai.js';
 import {SHOT_INTERVAL_MS,RELOAD_SECONDS,RELOAD_CUES,reloadProgress,controlTarget,createTrigger} from './river/combat-controls.js';
 import {createShotFeedbackAdapter} from './river/shot-feedback-event.js';
 import {createAimAssist,actorCenter} from './river/aim-assist.js';
+const riverPre=new Map();
+const perfMark=k=>{try{window.riverPerf&&window.riverPerf(k)}catch{}};
+let perfMoved=false;
+function riverEarly(spec,label){if(!riverPre.has(spec))riverPre.set(spec,riverImportRaw(spec,label).then(m=>({m}),e=>({e})))}
 async function riverImport(spec, label) {
+  const pre=riverPre.get(spec);
+  if(pre){const r=await pre;if(r.e)throw r.e;return r.m}
+  return riverImportRaw(spec,label);
+}
+async function riverImportRaw(spec, label) {
   let p = '';
   try { const u = new URL(spec, document.baseURI); p = u.pathname; return await import(u.href); }
   catch (e) { throw new Error(`模块加载失败 [阶段: ${label}] 入口: ${p || '(无效路径)'}`); }
 }
 let THREE;
 let visual=null;
+{const eu=navigator.userAgent,et=navigator.maxTouchPoints||0,em=/iPhone|iPad|iPod/i.test(eu)||(/Macintosh/.test(eu)&&et>1)||(et>0&&matchMedia('(pointer:coarse)').matches);
+ riverEarly(em?'./river/mobile-world.js':'./river/world.js',em?'移动河谷':'河谷场景模块');
+ riverEarly('./river/audio.js','声音');
+ if(new URLSearchParams(location.search).get('mode')!=='squads')riverEarly('./river/field-gear.js','野外装备');
+ if(em)riverEarly('./river/mobile-controls.js','触控模块');}
 window.riverBootStage='渲染引擎 / vendor/three/build/three.module.js';
-THREE=await riverImport('./vendor/three/build/three.module.js','渲染引擎');
+THREE=await riverImport('./vendor/three/build/three.module.js','渲染引擎');perfMark('three-loaded');
 window.riverBootStage='建立 WebGL 渲染器';
 
 const PRESETS=[
@@ -507,7 +527,7 @@ addEventListener('pagehide',()=>gearReset());
 function fire(){
  if(squadsMode||S.state!=='play'||pres||document.hidden||S.mag<=0||S.reload>0||performance.now()<(S.next||0))return;
  const now=performance.now();S.next=now+SHOT_INTERVAL_MS;S.mag--;recoil=1;muz.intensity=5;snd('shot');updHUD();
- fireStats.count++;fireStats.times.push(now);if(fireStats.times.length>120)fireStats.times.shift();
+ fireStats.count++;if(fireStats.count===1)perfMark('first-fire');fireStats.times.push(now);if(fireStats.times.length>120)fireStats.times.shift();
  tactical?.playerShot(pos);
  cam.getWorldDirection(tmp);
  const dir=tmp.clone().add(new THREE.Vector3((Math.random()-.5)*.016*(1-S.aim*.7),(Math.random()-.5)*.016,0)).normalize();
@@ -632,7 +652,7 @@ function tick(){
   const nx=pos.clone();nx.x+=vel.x*dt;if(!collide(nx))pos.x=nx.x;
   const nz=pos.clone();nz.z+=vel.z*dt;if(!collide(nz))pos.z=nz.z;
   pos.x=Math.max(-32,Math.min(32,pos.x));pos.z=Math.max(-34,Math.min(26,pos.z));
-  stepVertical(dt,keys.Space);
+  stepVertical(dt,keys.Space);if(!perfMoved&&(vel.x||vel.z)){perfMoved=true;perfMark('first-move')}
   bob+=dt*(Math.hypot(vel.x,vel.z)>.4?(keys.ShiftLeft?13:9):0);
   S.aim+=((S.aimHold&&S.reload===0?1:0)-S.aim)*Math.min(1,dt*12);
   if(S.reload>0){S.reload=Math.max(0,S.reload-dt);
@@ -673,7 +693,7 @@ visual=await buildWorld({THREE,scene,cam,rnd,gun,gscene,gcam,sun,amb,sky,ground,
 if(!squadsMode)tactical=createTacticalAI({enemies,bounds:colliders,
  isBlocked:p=>collide(new THREE.Vector3(p.x,p.y,p.z),'enemy'),canSee:clearSight,onShoot:enemyShoot,floorHeight:visual.floorHeight});
 visual.setStyle(si);
-document.getElementById('bWeather').onclick=()=>visual.cycleWeather();
+perfMark('world-built');document.getElementById('bWeather').onclick=()=>visual.cycleWeather();
 if(!squadsMode){
  try{
   window.riverBootStage='野外装备 / river/field-gear.js';
@@ -725,7 +745,7 @@ window.demoQA={snapshot(){return{
  setStyle(i){si=i%2;applyStyle()},pause(){togglePause()}};
 const gl=rnd.getContext(),debugRenderer=gl.getExtension('WEBGL_debug_renderer_info');
 const rendererName=debugRenderer?gl.getParameter(debugRenderer.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-setInterval(()=>{document.body.dataset.qa=JSON.stringify({...window.demoQA.snapshot(),presentation:pres,reloading:S.reload,renderer:rendererName,viewport:[innerWidth,innerHeight]})},200);
+const qaWrite=()=>{document.body.dataset.qa=JSON.stringify({...window.demoQA.snapshot(),presentation:pres,reloading:S.reload,renderer:rendererName,viewport:[innerWidth,innerHeight]})};qaWrite();setInterval(qaWrite,200);perfMark('game-ready');if(typeof window.riverBootReady==='function')window.riverBootReady();
 </script>
 </body>
 </html>
