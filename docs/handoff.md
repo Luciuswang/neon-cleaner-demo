@@ -959,3 +959,7 @@ Web only. Covered interiors and traversal validated. Cold-play 10-second gate re
 ## Sync note - 2026-12-04T18:23:02.4747004+08:00
 
 Riverfall web: verified desktop and mobile-profile daylight, roof-edge and socket-driven reload samples. See docs/tasks/river-depth-20261204.md. Public rollout and device acceptance tracked separately.
+
+## Sync note - 2026-12-04T19:58:58.6828715+08:00
+
+4v4 web: guest motion prediction and first-input audio stall fix verified locally in both host directions. See river-4v4-motion-20261204; public rollout follows.

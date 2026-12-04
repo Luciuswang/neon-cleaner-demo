@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261204T115859Z-88e5f1b9c0",
+  "task_id": "river-4v4-motion-20261204",
+  "timestamp_utc": "2026-12-04T11:58:59.102643+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "4v4 web: guest motion prediction and first-input audio stall fix verified locally in both host directions. See river-4v4-motion-20261204; public rollout follows.",
+  "commit_shas": [
+    "477dd65b4672e986e490555642bd0ab9a00fd6f9"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

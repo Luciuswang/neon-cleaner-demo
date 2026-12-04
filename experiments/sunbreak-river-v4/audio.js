@@ -82,16 +82,30 @@ export function createGameAudio({onStatus=()=>{},fetcher=globalThis.fetch?.bind(
  let context=null,player=null,unlocked=false,decoding=null,failed=false;
  let live=false,position=[0,0,0],heading=0,muted=false,volume=.65,loaded=0,droppedBeforeReady=0;
  const status=()=>{try{onStatus(api.snapshot())}catch{}};
- // Fetch bytes before gesture; no AudioContext and no autoplay until unlock().
+ // Prefetch bytes, but no resume, decoding or playback until unlock().
  const bytes=Promise.all(['player','enemy','magout','magin','confirm'].map(async id=>{
   const response=await fetcher(new URL(`./assets/audio/${id}.wav`,document.baseURI));
   if(!response.ok)throw Error('Audio unavailable');return [id,await response.arrayBuffer()];
  })).catch(()=>{failed=true;status();return null});
+ const ensureContext=()=>{
+  if(context)return context;
+  const created=contextFactory?contextFactory():new (globalThis.AudioContext||globalThis.webkitAudioContext)();
+  try{created.addEventListener('statechange',()=>{if(created.state!=='running')player?.silence();status()})}
+  catch(error){try{created.close?.()?.catch?.(()=>{})}catch{}throw error}
+  context=created;return context;
+ };
+ let prepared=false;
  const api={
+  // Prepare a silent context once. If the platform refuses it, unlock retries on the gesture.
+  prepare(){
+   if(prepared||context)return !!context;
+   prepared=true;
+   try{ensureContext()}catch{context=null}
+   return !!context;
+  },
   unlock(){
    try{
-    if(!context){context=contextFactory?contextFactory():new (globalThis.AudioContext||globalThis.webkitAudioContext)();
-     context.addEventListener('statechange',()=>{if(context.state!=='running')player?.silence();status()})}
+    ensureContext();
     unlocked=true;
     // resume is invoked synchronously in the trusted gesture, never in combat.
     const resume=context.resume();resume?.catch(()=>{failed=true;status()});

@@ -1,0 +1,160 @@
+{
+  "phoneHost": false,
+  "online": false,
+  "host": {
+    "profile": "desktop",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "hidden": false,
+    "phase": {
+      "live": 84
+    },
+    "presentedLoopFPS": 55.6,
+    "span": 18017,
+    "frame": {
+      "n": 1000,
+      "p50": 16.7,
+      "p95": 16.9,
+      "p99": 33.4,
+      "max": 366.7,
+      "mean": 18.02
+    },
+    "over33": 6,
+    "draws": {
+      "n": 84,
+      "p50": 4,
+      "p95": 4,
+      "p99": 4,
+      "max": 4,
+      "mean": 4
+    },
+    "triangles": {
+      "n": 84,
+      "p50": 29172,
+      "p95": 29172,
+      "p99": 29172,
+      "max": 29172,
+      "mean": 29172
+    },
+    "syncInterval": {
+      "n": 52,
+      "p50": 317.1,
+      "p95": 412.3,
+      "p99": 547.8,
+      "max": 547.8,
+      "mean": 330.41
+    },
+    "changedSnapshotInterval": {
+      "n": 52,
+      "p50": 317.1,
+      "p95": 412.3,
+      "p99": 547.8,
+      "max": 547.8,
+      "mean": 330.41
+    },
+    "http": {
+      "n": 53,
+      "p50": 2.1,
+      "p95": 2.9,
+      "p99": 3.1,
+      "max": 3.1,
+      "mean": 2.2
+    },
+    "httpErrors": 0,
+    "probe": {
+      "long": [],
+      "active": true,
+      "latency": 79
+    },
+    "trace": null
+  },
+  "guest": {
+    "profile": "mobile",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "hidden": false,
+    "phase": {
+      "live": 89
+    },
+    "presentedLoopFPS": 58.8,
+    "span": 18017,
+    "frame": {
+      "n": 1059,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.9,
+      "max": 366.7,
+      "mean": 17.01
+    },
+    "over33": 1,
+    "draws": {
+      "n": 89,
+      "p50": 196,
+      "p95": 288,
+      "p99": 291,
+      "max": 291,
+      "mean": 188.44
+    },
+    "triangles": {
+      "n": 89,
+      "p50": 843137,
+      "p95": 902665,
+      "p99": 902701,
+      "max": 902701,
+      "mean": 800205.31
+    },
+    "syncInterval": {
+      "n": 56,
+      "p50": 313.6,
+      "p95": 320.4,
+      "p99": 321.5,
+      "max": 321.5,
+      "mean": 312.77
+    },
+    "changedSnapshotInterval": {
+      "n": 52,
+      "p50": 314,
+      "p95": 631,
+      "p99": 636.5,
+      "max": 636.5,
+      "mean": 336.83
+    },
+    "http": {
+      "n": 57,
+      "p50": 2,
+      "p95": 3.1,
+      "p99": 4.5,
+      "max": 4.5,
+      "mean": 2.18
+    },
+    "httpErrors": 0,
+    "probe": {
+      "long": [],
+      "active": true,
+      "latency": 1348
+    },
+    "trace": null
+  },
+  "teams": [
+    2,
+    6
+  ],
+  "moves": {
+    "0": {
+      "x": -27,
+      "z": 20,
+      "range": 12.96133673661787
+    },
+    "1": {
+      "x": 24,
+      "z": -29,
+      "range": 21.481231179799728
+    }
+  },
+  "shots": {
+    "0": 55,
+    "1": 52
+  },
+  "phases": {
+    "live": 53
+  },
+  "errs": []
+}

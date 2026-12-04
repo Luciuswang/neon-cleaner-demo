@@ -1,6 +1,6 @@
 const connectRoom = async (...a) => (await import('./squads-net.js')).connectRoom(...a);
 import {connectCloud} from './squads-cloud.js';
-import {createMatch} from './squads-sim.js';
+import {createMatch, predictMove, SIM_WALK, SIM_SPRINT} from './squads-sim.js';
 
 // Riverfall online squads view (4v4, one life per round, friendly prototype).
 // Assumptions about the host page, each read defensively:
@@ -122,6 +122,34 @@ export function mountSquads(o) {
   let engaged = false, holdFire = false, reloadLatch = false, lastSend = 0, neutralTimer = 0;
   let last = null, finalShown = false, noticeOk = false, camSnap = true;
   let lobbyOn = false, partyKey = '';
+  // Cloud-guest only: cosmetic local prediction (pred) and snapshot interpolation; no gameplay authority.
+  let pred = null, snapAt = 0;
+  const cloudGuest = () => !!session && !session.localPractice && session.role !== 'host' && H2_RE.test(String(session.room || ''));
+  const retarget = (r, now, dur) => { r.fx = r.x; r.fy = r.y; r.fz = r.z; r.fyaw = r.yaw; r.fpitch = r.pitch; r.t0 = now; r.dur = dur; };
+  // Compare the authoritative position with the bounded predicted track; false => discrete reset.
+  function reconcile(ax, az) {
+    let bx = pred.x + pred.cx, bz = pred.z + pred.cz, bd = (bx - ax) * (bx - ax) + (bz - az) * (bz - az);
+    for (const q of pred.h) { const d = (q.x - ax) * (q.x - ax) + (q.z - az) * (q.z - az); if (d < bd) { bd = d; bx = q.x; bz = q.z; } }
+    const ex = ax - bx, ez = az - bz, err = Math.hypot(ex, ez);
+    pred.bad = err > 1.2 ? pred.bad + 1 : 0;
+    if (err > 3 || pred.bad >= 5) return false;
+    if (err < 0.05) return true;
+    pred.cx += ex; pred.cz += ez;
+    for (const q of pred.h) { q.x += ex; q.z += ez; }
+    return true;
+  }
+  function dropPred(r, now) {
+    const far = Math.hypot(r.tx - pred.x, r.tz - pred.z) > 1.5;
+    if (far) { r.x = r.tx; r.y = r.ty; r.z = r.tz; camSnap = true; } else { r.x = pred.x; r.y = pred.y; r.z = pred.z; }
+    pred = null; retarget(r, now, far ? 1 : 150);
+  }
+  function moveKeys() { // reads held movement only; never consumes one-shot inputs
+    const yaw = getYaw();
+    const f = K('KeyW', 'w', 'W') - K('KeyS', 's', 'S'), r = K('KeyD', 'd', 'D') - K('KeyA', 'a', 'A');
+    let dx = -Math.sin(yaw) * f + Math.cos(yaw) * r, dz = -Math.cos(yaw) * f - Math.sin(yaw) * r;
+    const l = Math.hypot(dx, dz); if (l > 1e-6) { dx /= l; dz /= l; } else { dx = 0; dz = 0; }
+    return {dx, dz, sprint: !!K('ShiftLeft', 'ShiftRight', 'Shift', 'shift')};
+  }
   const R = new Array(SLOTS).fill(null);
   const markers = new Array(SLOTS).fill(null);
   let markerTex = null;
@@ -452,11 +480,11 @@ export function mountSquads(o) {
     if (!cloud && action !== 'practice' && !noticeOk) return showNotice(() => connect(action, room)); // explicit consent before any P2P
     const g = ++gen; last = {action, room};
     showConnecting();
-    const receive = (s, slot) => { if (g === gen) onState(s, slot); };
+    const receive = (s, slot) => { if (g !== gen) return; const f = window.riverFramePerf; if (typeof f !== 'function') return onState(s, slot); const t = performance.now(); onState(s, slot); try { f('net', performance.now() - t); } catch (e) {} };
     Promise.resolve().then(() => action === 'practice' ? localPractice(receive) : (cloud ? connectCloud : connectRoom)({
       ...(cloud ? {url: curl} : {}),
       action, room,
-      onState: (s, slot) => { if (g === gen) onState(s, slot); },
+      onState: receive,
       onStatus: t => { if (g === gen) setStatus(t); },
       onEnd: t => { if (g === gen) ended(t); }
     })).then(s => {
@@ -490,7 +518,7 @@ export function mountSquads(o) {
     gen++;
     clearTimeout(neutralTimer);
     if (session) { try { session.close(); } catch (e) {} }
-    session = null; mySlot = -1; watchSlot = -1; engaged = false; camSnap = true;
+    session = null; pred = null; mySlot = -1; watchSlot = -1; engaged = false; camSnap = true;
     lobbyOn = false; partyKey = ''; root.dataset.phase = ''; root.dataset.slot = ''; root.dataset.round = '';
     if (!keepFinal) { snap = null; finalShown = false; }
     clearInterval(keepTimer); keepTimer = 0; hostRoom = ''; netMsg.textContent = '';
@@ -597,6 +625,9 @@ export function mountSquads(o) {
       }
     }
     const reset = !snap || snap.round !== s.round || (snap.phase !== 'warmup' && s.phase === 'warmup');
+    const cg = cloudGuest(), now = performance.now(), dup = !!snap && !reset && Number.isFinite(s.seq) && s.seq === snap.seq;
+    const ivl = Math.max(80, Math.min(650, now - snapAt));
+    if (!dup) snapAt = now;
     mySlot = slot;
     for (const p of s.players) {
       const i = p.slot;
@@ -610,12 +641,15 @@ export function mountSquads(o) {
         try { onShot && onShot({local: i === mySlot, actor: e, player: p}); } catch (err) {}
       }
       r.shots = p.shots | 0;
+      const ox = cg && r.dur ? r.tx : r.x, oz = cg && r.dur ? r.tz : r.z;
       r.tx = +p.x || 0; r.ty = +p.y || 0; r.tz = +p.z || 0; r.tyaw = +p.yaw || 0; r.tpitch = +p.pitch || 0;
-      const dx = r.tx - r.x, dz = r.tz - r.z;
-      if (fresh || dx * dx + dz * dz > 36) {
+      const dx = r.tx - ox, dz = r.tz - oz, tele = fresh || dx * dx + dz * dz > 36;
+      if (tele) {
         r.x = r.tx; r.y = r.ty; r.z = r.tz; r.yaw = r.tyaw; r.pitch = r.tpitch;
-        if (i === mySlot) camSnap = true;
+        if (i === mySlot) { camSnap = true; pred = null; }
       }
+      if (cg && i === mySlot && pred && !dup && !reconcile(r.tx, r.tz)) { pred = null; r.x = r.tx; r.y = r.ty; r.z = r.tz; camSnap = true; }
+      if (!cg) r.dur = 0; else if (tele || !dup) retarget(r, now, tele ? 1 : ivl);
       if (fresh && i === mySlot && p.hp > 0) setLook(r.tyaw, r.tpitch);
       r.hp = +p.hp || 0; r.team = p.team === 1 ? 1 : 0; r.bot = !!p.bot;
       marker(i, r.team);
@@ -758,6 +792,7 @@ export function mountSquads(o) {
     const u = new URL(location.href);
     u.searchParams.set('mode', 'squads');
     u.searchParams.delete('dormBridge');
+    u.searchParams.delete('perf');
     u.hash = 'room=' + encodeURIComponent(String(session.room));
     return u.href;
   };
@@ -813,8 +848,12 @@ export function mountSquads(o) {
     for (let i = 0; i < SLOTS; i++) {
       const r = R[i], e = enemies[i];
       if (!r) { if (e && e.g) e.g.visible = false; continue; }
-      r.x += (r.tx - r.x) * k; r.y += (r.ty - r.y) * k; r.z += (r.tz - r.z) * k;
-      r.yaw += wrapA(r.tyaw - r.yaw) * k; r.pitch += (r.tpitch - r.pitch) * k;
+      const u = r.dur > 0 ? Math.max(0, Math.min(1, (performance.now() - r.t0) / r.dur)) : -1; // linear between snapshots, holds at target (no extrapolation)
+      if (u >= 0) {
+        r.x = r.fx + (r.tx - r.fx) * u; r.y = r.fy + (r.ty - r.fy) * u; r.z = r.fz + (r.tz - r.fz) * u;
+        r.yaw = r.fyaw + wrapA(r.tyaw - r.fyaw) * u; r.pitch = r.fpitch + (r.tpitch - r.fpitch) * u;
+      } else { r.x += (r.tx - r.x) * k; r.y += (r.ty - r.y) * k; r.z += (r.tz - r.z) * k; }
+      if (u < 0) { r.yaw += wrapA(r.tyaw - r.yaw) * k; r.pitch += (r.tpitch - r.pitch) * k; }
       if (!e || !e.g) continue;
       const live = r.hp > 0;
       e.alive = live; e.hp = r.hp;
@@ -835,6 +874,25 @@ export function mountSquads(o) {
       }
       const rim = rims[i] || (on ? buildRim(i, e) : null); // friendlies are never cloned
       if (rim) rim.u.value = on ? 1 : 0;
+    }
+
+    // cloud-guest cosmetic prediction of the local actor (display only)
+    const pnow = performance.now();
+    if (pred && !me) pred = null;
+    let mv = null;
+    if (me && cloudGuest() && engaged && alive && snap.phase === 'live' && !document.hidden && pnow - snapAt < 1500) mv = moveKeys();
+    if (mv && (mv.dx || mv.dz)) { if (!pred) pred = {x: me.x, y: me.y, z: me.z, cx: 0, cz: 0, bad: 0, idle: 0, h: []}; pred.idle = 0; }
+    else if (pred && (!mv || (pred.idle += dt) > 1.5)) dropPred(me, pnow);
+    if (pred) {
+      const sp = mv.sprint ? SIM_SPRINT : SIM_WALK;
+      for (let left = dt; left > 1e-6; left -= 1 / 60) predictMove(pred, mv.dx, mv.dz, sp, Math.min(left, 1 / 60));
+      const kc = 1 - Math.exp(-dt * 10);
+      let qx = pred.cx * kc, qz = pred.cz * kc; const ql = Math.hypot(qx, qz);
+      if (ql > 0.25) { qx *= 0.25 / ql; qz *= 0.25 / ql; }
+      predictMove(pred, qx, qz, 1, 1); pred.cx -= qx; pred.cz -= qz; // collision-checked correction, never through walls
+      pred.h.push({x: pred.x + pred.cx, z: pred.z + pred.cz, t: pnow});
+      while (pred.h.length > 120 || pred.h[0].t < pnow - 1500) pred.h.shift();
+      me.x = pred.x; me.y = pred.y; me.z = pred.z;
     }
 
     // camera

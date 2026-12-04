@@ -1,0 +1,33 @@
+{
+  "phase": "motion04prediction",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44625,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13354,
+    "output_tokens_details": {
+      "thinking_tokens": 10053
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44625
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 0.980426,
+  "utc": "2026-12-04T11:51:24.8820447Z",
+  "result": "success"
+}

@@ -184,6 +184,15 @@ function sanitize(p) {
   };
 }
 
+// Cosmetic client prediction: same collision/ground routine as move(); touches no match state.
+export const SIM_WALK = WALK, SIM_SPRINT = SPRINT;
+export function predictMove(p, dx, dz, speed, dt) {
+  const sx = dx * speed * dt, sz = dz * speed * dt;
+  if (sx !== 0 && !solid(p.x + sx, p.z, RADIUS)) p.x += sx;
+  if (sz !== 0 && !solid(p.x, p.z + sz, RADIUS)) p.z += sz;
+  p.y = ground(p.x, p.z);
+}
+
 // ---------- match ----------
 export function createMatch({ waiting = false, fieldGear = true } = {}) {
   const rand = rng32(0x52495646);
