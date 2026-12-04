@@ -1,0 +1,67 @@
+{
+  "url": "https://luciuswang.github.io/neon-cleaner-demo/sunbreak/river/",
+  "profile": "desktop",
+  "cold": true,
+  "network": "unthrottled Chromium, fresh context; not iPhone hardware",
+  "errors": [],
+  "readyMs": 30572,
+  "playMs": 31140,
+  "resources": {
+    "mb": 20.1,
+    "slow": [
+      [
+        "bark-normal.jpg",
+        985,
+        4700
+      ],
+      [
+        "bark-roughness.jpg",
+        985,
+        4647
+      ],
+      [
+        "bark-color.jpg",
+        985,
+        4627
+      ],
+      [
+        "roof-roughness.jpg",
+        985,
+        4591
+      ],
+      [
+        "soldier_tac.glb",
+        918,
+        4584
+      ],
+      [
+        "roof-normal.jpg",
+        985,
+        4491
+      ],
+      [
+        "normal.jpg",
+        8044,
+        4447
+      ],
+      [
+        "roof-color.jpg",
+        985,
+        4012
+      ]
+    ]
+  },
+  "timeline": {
+    "stage-2": 544,
+    "three-loaded": 550,
+    "stage-3": 598,
+    "stage-4": 919,
+    "stage-5": 7991,
+    "world-built": 20397,
+    "stage-6": 20407,
+    "game-ready": 30549,
+    "boot-ready": 30549,
+    "first-move": 30919,
+    "first-fire": 30963
+  }
+}

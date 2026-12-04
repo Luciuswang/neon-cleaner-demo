@@ -1,0 +1,100 @@
+{
+  "url": "https://luciuswang.github.io/neon-cleaner-demo/sunbreak/river/",
+  "profile": "mobile",
+  "cold": true,
+  "network": "unthrottled Chromium, fresh context; not iPhone hardware",
+  "errors": [],
+  "readyMs": 18550,
+  "playMs": 19360,
+  "resources": {
+    "mb": 7.9,
+    "slow": [
+      [
+        "sky.jpg",
+        3671,
+        2716
+      ],
+      [
+        "bark-roughness.jpg",
+        3671,
+        2605
+      ],
+      [
+        "bark-color.jpg",
+        3671,
+        2599
+      ],
+      [
+        "bark-normal.jpg",
+        3671,
+        2581
+      ],
+      [
+        "roof-roughness.jpg",
+        3671,
+        2550
+      ],
+      [
+        "roof-normal.jpg",
+        3671,
+        2535
+      ],
+      [
+        "roof-color.jpg",
+        3671,
+        2514
+      ],
+      [
+        "color.jpg",
+        3671,
+        2493
+      ]
+    ],
+    "stages": [
+      {
+        "label": "角色",
+        "ms": 1780
+      },
+      {
+        "label": "地形",
+        "ms": 2788
+      },
+      {
+        "label": "天空",
+        "ms": 2784
+      },
+      {
+        "label": "村落",
+        "ms": 138
+      },
+      {
+        "label": "武器",
+        "ms": 3242
+      },
+      {
+        "label": "废墟",
+        "ms": 41
+      },
+      {
+        "label": "缓冲房屋",
+        "ms": 145
+      },
+      {
+        "label": "战斗反馈",
+        "ms": 1
+      }
+    ]
+  },
+  "timeline": {
+    "stage-2": 2259,
+    "three-loaded": 2263,
+    "stage-3": 2329,
+    "stage-5": 3471,
+    "world-built": 11356,
+    "stage-6": 11364,
+    "game-ready": 18386,
+    "boot-ready": 18386,
+    "first-fire": 19135,
+    "first-move": 19147
+  }
+}
