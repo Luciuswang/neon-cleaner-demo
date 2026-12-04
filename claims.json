@@ -14,18 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-faststart-interiors-20261204": {
-      "base_commit": "4e5e96da7725483a8774b2df0660f92d02fbdd1f",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-04T15:10:56.215972+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "experiments/sunbreak-river-v4",
-        "docs/tasks/river-faststart-interiors-20261204.md"
-      ],
-      "task_id": "river-faststart-interiors-20261204",
-      "updated_at": "2026-12-04T07:10:56.215972+00:00"
     }
   },
   "schema": 1
