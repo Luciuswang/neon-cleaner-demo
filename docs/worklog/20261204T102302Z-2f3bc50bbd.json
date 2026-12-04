@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261204T102302Z-2f3bc50bbd",
+  "task_id": "river-depth-20261204",
+  "timestamp_utc": "2026-12-04T10:23:02.906886+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall web: verified desktop and mobile-profile daylight, roof-edge and socket-driven reload samples. See docs/tasks/river-depth-20261204.md. Public rollout and device acceptance tracked separately.",
+  "commit_shas": [
+    "4061e7703e3537b4de1f0efc9def48a938eed598"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

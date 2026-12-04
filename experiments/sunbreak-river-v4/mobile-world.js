@@ -11,7 +11,7 @@ import {buildWeapon} from './weapon.js';
 import {buildActors} from './actors.js';
 import {buildCombatFeedback} from './combat-feedback.js';
 import {MAP,layout,bounds,bufferPlacements,terrainHeight,roofHeight,wallTopAt} from './map-layout.js';
-import {AFTERRAIN_LIGHT,ACTOR_SHADE_LIFT} from './afterrain-light.js';
+import {AFTERRAIN_LIGHT,ACTOR_SHADE_LIFT,SIDE_SHADE,SIDE_SHADE_DEPTH,installSideShade,buildBackgroundClouds} from './afterrain-light.js';
 import {buildDistantLandscape} from './distant-landscape.js';
 
 const SKY_URL=new URL('./assets/mobile-look/sky.jpg',import.meta.url).href;
@@ -76,6 +76,7 @@ export async function buildWorld(ctx){
  scene.background=look.sky;scene.environment=gscene.environment=look.env.texture;
  // Rotation is baked into sky.jpg; keep runtime rotation at identity so the
  // backdrop, the reflections and the PC sun direction stay aligned.
+ const skyClouds=buildBackgroundClouds(T,{sunDirection,camera:cam,hdr:false});scene.add(skyClouds.mesh);
  scene.backgroundRotation?.set(0,0,0);scene.environmentRotation?.set(0,0,0);gscene.environmentRotation?.set(0,0,0);
 
  // Builders, sequenced.
@@ -118,7 +119,7 @@ export async function buildWorld(ctx){
   scene.background=look.sky;scene.environment=gscene.environment=look.env.texture;
   scene.fog=new T.Fog(0x9db7ce,95,920);
   rnd.toneMappingExposure=AFTERRAIN_LIGHT.exposure;scene.backgroundIntensity=AFTERRAIN_LIGHT.sky;
-  ACTOR_SHADE_LIFT.value=AFTERRAIN_LIGHT.actorLift;
+  ACTOR_SHADE_LIFT.value=AFTERRAIN_LIGHT.actorLift;SIDE_SHADE.value=SIDE_SHADE_DEPTH;
   const weatherName=document.getElementById('weatherName');if(weatherName)weatherName.textContent='近正午 · 晴朗河谷';
  }
  applyDaylight();
@@ -131,6 +132,7 @@ export async function buildWorld(ctx){
   if(o.isMesh)for(const m of [].concat(o.material)){
    if(!m||visited.has(m))continue;visited.add(m);
    if(m.name==='WindowTrim')m.color.set(0x999d92);
+   installSideShade(m);
    if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*AFTERRAIN_LIGHT.env}
    if(m.emissiveIntensity>0){m.userData.weatherBase??=m.emissiveIntensity;m.emissiveIntensity=m.userData.weatherBase*.15}
   }

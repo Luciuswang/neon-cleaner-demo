@@ -1,0 +1,94 @@
+{
+  "desktop": {
+    "frames": {
+      "pan": 25,
+      "reload": 41
+    },
+    "errors": [],
+    "maxBoneError": 5.551115123125783e-16,
+    "stageReturn": "held",
+    "max_reachError": 6.206335383118183e-17,
+    "npc": {
+      "pixels": 3763,
+      "old": 113.1,
+      "new": 109.5,
+      "background": 116.1
+    },
+    "shade": {
+      "pixels": 1697,
+      "old": 99.0,
+      "new": 93.9,
+      "background": 74.7
+    },
+    "river": {
+      "oldMean": 99.8,
+      "newMean": 86.4,
+      "oldStd": 35.9,
+      "newStd": 33.3
+    },
+    "sky": {
+      "oldMean": 185.4,
+      "newMean": 165.2,
+      "oldStd": 35.8,
+      "newStd": 32.8
+    },
+    "trees": {
+      "oldMean": 146.0,
+      "newMean": 141.1,
+      "oldStd": 54.4,
+      "newStd": 51.9
+    },
+    "hut": {
+      "oldMean": 76.6,
+      "newMean": 73.8,
+      "oldStd": 40.4,
+      "newStd": 41.5
+    }
+  },
+  "mobile": {
+    "frames": {
+      "pan": 25,
+      "reload": 41
+    },
+    "errors": [],
+    "maxBoneError": 5.551115123125783e-16,
+    "stageReturn": "held",
+    "max_reachError": 6.206335383118183e-17,
+    "npc": {
+      "pixels": 3456,
+      "old": 103.8,
+      "new": 99.1,
+      "background": 104.0
+    },
+    "shade": {
+      "pixels": 2088,
+      "old": 98.0,
+      "new": 91.6,
+      "background": 62.0
+    },
+    "river": {
+      "oldMean": 117.5,
+      "newMean": 111.5,
+      "oldStd": 43.4,
+      "newStd": 41.5
+    },
+    "sky": {
+      "oldMean": 185.2,
+      "newMean": 161.2,
+      "oldStd": 34.0,
+      "newStd": 18.1
+    },
+    "trees": {
+      "oldMean": 138.5,
+      "newMean": 133.8,
+      "oldStd": 67.0,
+      "newStd": 66.4
+    },
+    "hut": {
+      "oldMean": 68.6,
+      "newMean": 65.0,
+      "oldStd": 38.9,
+      "newStd": 40.4
+    }
+  }
+}

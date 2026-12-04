@@ -150,14 +150,14 @@ export async function buildMobileTerrain({T,rnd,world,solids}){
     normal=normalize(normal+(viewMatrix*vec4(rip.x,0.,rip.y,0.)).xyz);
     float fres=pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
     diffuseColor.rgb*=mix(.9,1.06,wk);
-    float rw=abs(3.4+.8*cos(wp.y*.17)+.35*sin(wp.y*.47));float sd=rw+.35-abs(wp.x);float wEdge=smoothstep(0.,.6,sd);float wDeep=smoothstep(.2,rw*.55,sd+(wk-.5)*.6);diffuseColor.a=mix(mix(.2,.5,fres),mix(.78,.86,fres),wDeep);
+    float rw=abs(3.4+.8*cos(wp.y*.17)+.35*sin(wp.y*.47));float sd=rw+.35-abs(wp.x);float wEdge=smoothstep(0.,.6,sd);float wDeep=smoothstep(.2,rw*.55,sd+(wk-.5)*.6)*mix(.35,1.,smoothstep(1.2,3.,min(abs(wp.y+23.),abs(wp.y-15.))));float wS=wN(vec2(wp.x*2.6+wk,wp.y*.45+wt*.9));float wGl=(1.-smoothstep(0.,.03,abs(wS-.5)))*smoothstep(.5,.75,wk)*wEdge*.12;diffuseColor.a=mix(mix(.2,.5,fres),mix(.88,.95,fres),wDeep);
     float wc=wN(vec2(wp.x*2.3+wp.y*.55+wk*1.3,wp.y*.34+wt*.55));float wc2=wN(vec2(wp.x*1.3-wp.y*.42+wk*.9+5.3,wp.y*.21+wt*.38));float wb=wN(vec2(wp.x*.7+3.7,wp.y*.5+wt*.9));
     float cw=.09+fwidth(wc)*1.5;float cw2=.07+fwidth(wc2)*1.5;
     float wCrest=((1.-smoothstep(0.,cw,abs(wc-.5)))*(.09/cw)*smoothstep(.4,.62,wb)+(1.-smoothstep(0.,cw2,abs(wc2-.5)))*(.07/cw2)*.6*smoothstep(.45,.7,wk))*(.45+.55*fres)*wEdge*mix(.3,1.,wDeep);
     float wSheen=(.08+sqrt(fres))*(1.-smoothstep(.3,.65,wk));`)
    .replace(/#include <(?:opaque|output)_fragment>/,m=>`
-    vec3 wBody=mix(vec3(.085,.15,.145),vec3(.03,.085,.105),wDeep)*mix(.86,1.12,wk)+vec3(.2,.3,.38)*fres*.6;outgoingLight=mix(min(outgoingLight,vec3(.55)),wBody,mix(.45,.88,wDeep));outgoingLight+=vec3(.5,.64,.72)*(wCrest*.55+wSheen*.07*wDeep);
-    diffuseColor.a=min(.9,diffuseColor.a+wCrest*.3)*wEdge;
+    vec3 wBody=mix(vec3(.085,.15,.145),vec3(.012,.042,.058),wDeep)*mix(.86,1.12,wk)*mix(1.,mix(.72,1.22,wS),wDeep)+vec3(.2,.3,.38)*fres*.6;outgoingLight=mix(min(outgoingLight,vec3(.55)),wBody,mix(.45,.95,wDeep));outgoingLight+=vec3(.5,.64,.72)*(wCrest*.55+wSheen*.07*wDeep+wGl);
+    diffuseColor.a=min(.96,diffuseColor.a+wCrest*.3)*wEdge;
     `+m);   // Fresnel: clear when looking down, reflective at grazing angles
  };
  water.customProgramCacheKey=()=>'mobile-terrain-river-v4';
