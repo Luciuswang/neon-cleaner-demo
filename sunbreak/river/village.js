@@ -155,7 +155,7 @@ diffuseColor.rgb*=hutMul(vHutW);`);};
         for(let i=0;i<15;i++)for(let j=0;j<40;j++){const t=(i+.5)/15;
           tiles.push({x:X+s*4.7*(1-t)+s*Math.sin(A2)*.09,y:2.65+1.7*t+Math.cos(A2)*.09+(i%2)*.012,z:Z-4.2+(j+.5)*.21,rz:-s*A2,sx:4/3,tint:tc[(R()*6)|0]});}
       }
-      for(let j=0;j<30;j++)tiles.push({x:X,y:4.45,z:Z-4.2+(j+.5)*.28,rz:0,ry:Math.PI/2,sc:1.35,tint:tc[(R()*6)|0]});
+      for(let j=0;j<30;j++)tiles.push({x:X,y:4.45+(j%2)*.014,z:Z-4.2+(j+.5)*.28,rz:0,ry:Math.PI/2,sc:1.35,tint:tc[(R()*6)|0]});
       add('wood',.16,.16,8.2,X-h.side*4.1,2.7,Z);
       for(const w of walls)if(w.houseId===h.id&&w.material==='wood'){
         if(/bench/.test(w.id)){
@@ -189,9 +189,17 @@ diffuseColor.rgb*=hutMul(vHutW);`);};
     if (ruin < 2) {
       for (const s of [-1, 1]) {
         both('roof', SL, .12, len, X + s * 1.9, 4.15, cz, -s * A, ud);
+        // Visual-only timber wall plate under the surviving half roof: closes the wedge of daylight between the side-wall top
+        // and the slab underside. Top face is buried 30mm inside the slab (no coplanar face); stops 20mm short of the broken edge.
+        if(ruin===1){add('wood',.36,.2,3.7,X+s*(3.5-nx*.13),3.3+1.7*.3/3.8-ny*.13,Z-1.87,-s*A);
+          // Visual-only sloping timber verge at the exposed gable cut z=Z: seals the 20-32mm daylight slit between slab top (+.06)
+          // and the tile lips (+.08/+.092). Spans slab-normal -.03..+.105 (buried in slab/rafter below, inside the tile arch above),
+          // z from Z-.03 to Z+.02: 20mm proud of the slab end face and ridge cap end, 40mm behind the rafter face, and the two
+          // slopes' fronts differ by 4mm where they cross at the ridge (no coplanar faces). No solid, no new batch, no R() call.
+          add('wood',SL,.135,.05+s*.004,X+s*1.9+s*nx*.0375,4.15+ny*.0375,Z-.005+s*.002,-s*A);}
         for (let i = 0; i < 13; i++) for(let j=0;j<Math.ceil(len/.24);j++){
           const t = (i + .5) / 13;
-          tiles.push({x:X+s*3.8*(1-t)+s*nx*.08,y:3.3+1.7*t+ny*.08,z:cz-len/2+(j+.5)*len/Math.ceil(len/.24),rz:-s*A});
+          tiles.push({x:X+s*3.8*(1-t)+s*nx*(.08+(i%2)*.012),y:3.3+1.7*t+ny*(.08+(i%2)*.012),z:cz-len/2+(j+.5)*len/Math.ceil(len/.24),rz:-s*A,sz:1.07});
         }
       }
       add('tile', .42, .14, len, X, 5.14, cz);
@@ -226,19 +234,19 @@ diffuseColor.rgb*=hutMul(vHutW);`);};
       }
     }
     const rl = ruin === 1 ? 4.35 : 7.6;
-    if(ruin<2)both('wood', .16, .18, rl, X, 4.86, Z - 3.8 + rl / 2, 0, ud);
+    if(ruin<2){add('wood', .16, .18, rl-.02, X, 4.86, Z - 3.79 + rl / 2);solid(.16, .18, rl, X, 4.86, Z - 3.8 + rl / 2, 0, ud);}
     for (const s of [-1, 1]) for (const t of [.2, .5, .8]) {
       const pl = ruin === 1 ? 4.1+((s*h.side+1)*.2+t)*.5 : 7.6;
-      if(ruin<2)both('wood', .1, .1, pl, X + s * 3.8 * (1 - t), 3.24 + 1.7 * t, Z - 3.8 + pl / 2, 0, ud);
+      if(ruin<2){add('wood', .1, .1, pl-.02, X + s * 3.8 * (1 - t), 3.24 + 1.7 * t, Z - 3.79 + pl / 2);solid(.1, .1, pl, X + s * 3.8 * (1 - t), 3.24 + 1.7 * t, Z - 3.8 + pl / 2, 0, ud);}
     }
     // window frames + slatted shutters (opening z[-.9,.9], y 1..2.46 stays clear)
     for (const sx of [-1, 1]) {
       if(ruin===2)continue;
       const wx = X + sx * 3.5;
-      add('wood', .46, .08, 2.04, wx, .96, Z);
-      add('wood', .46, .08, 2.04, wx, 2.5, Z);
+      add('wood', .46, .08, 2.04, wx, .955, Z);
+      add('wood', .46, .08, 2.04, wx, 2.505, Z);
       for (const sz of [-1, 1]) {
-        add('wood', .46, 1.46, .07, wx, 1.73, Z + sz * .94);
+        add('wood', .46, 1.48, .07, wx, 1.73, Z + sz * .94);
         if (ruin && R() < .3 * ruin) continue;
         const px = X + sx * 3.74, pz = Z + sz * 1.42;
         add('shutter', .05, 1.46, .07, px, 1.73, pz - .4);
@@ -254,7 +262,7 @@ diffuseColor.rgb*=hutMul(vHutW);`);};
         continue;
       }
       for (const s of [-1, 1]) add('wood', .1, dh, .5, X + s * 1.16, dh / 2, dz);
-      if(!(ruin===1&&sz===1))add('wood', 2.6, .14, .52, X, dh + .07, dz);
+      if(!(ruin===1&&sz===1))add('wood', 2.6, .14, .52, X, dh + .064, dz);
     }
     // rubble clusters, away from passage
     const nc = 2 + ruin * 3;
@@ -290,7 +298,7 @@ diffuseColor.rgb*=hutMul(vHutW);`);};
 
   const tileGeometry=new T.CylinderGeometry(.115,.115,.34,8,1,true,0,Math.PI);tileGeometry.rotateZ(Math.PI/2);
   const tileMesh=new T.InstancedMesh(tileGeometry,M.tile,tiles.length),dummy=new T.Object3D(),color=new T.Color();
-  tiles.forEach((t,i)=>{dummy.position.set(t.x,t.y,t.z);dummy.rotation.set(0,t.ry||0,t.rz);dummy.scale.setScalar(t.sc||1);if(t.sx)dummy.scale.x*=t.sx;dummy.updateMatrix();tileMesh.setMatrixAt(i,dummy.matrix);if(t.tint){color.set(t.tint);color.r/=M.tile.color.r;color.g/=M.tile.color.g;color.b/=M.tile.color.b}else color.setScalar(.8+(i%7)*.035);tileMesh.setColorAt(i,color)});
+  tiles.forEach((t,i)=>{dummy.position.set(t.x,t.y,t.z);dummy.rotation.set(0,t.ry||0,t.rz);dummy.scale.setScalar(t.sc||1);if(t.sx)dummy.scale.x*=t.sx;if(t.sz)dummy.scale.z*=t.sz;dummy.updateMatrix();tileMesh.setMatrixAt(i,dummy.matrix);if(t.tint){color.set(t.tint);color.r/=M.tile.color.r;color.g/=M.tile.color.g;color.b/=M.tile.color.b}else color.setScalar(.8+(i%7)*.035);tileMesh.setColorAt(i,color)});
   tileMesh.castShadow=tileMesh.receiveShadow=true;tileMesh.computeBoundingSphere();G.add(tileMesh);
 
   // flush batches: one mesh per material

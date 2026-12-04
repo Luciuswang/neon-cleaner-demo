@@ -2,6 +2,9 @@ import {vegetationAllowed,landscapeHeight,riverWidth,MAP,crossings} from './map-
 import {buildEnvironmentPolish} from './environment-polish.js';
 
 const outside=(x,z,pad=0)=>x<MAP.minX-pad||x>MAP.maxX+pad||z<MAP.minZ-pad||z>MAP.maxZ+pad;
+// Shared world-space crown key direction (unit length): one fixed lit shoulder for every tree, independent of instance yaw and camera.
+import {CROWN_SUN_GLSL} from './afterrain-light.js';
+export {CROWN_SUN_GLSL};
 const pathDistance=(x,z)=>Math.abs(Math.abs(x)-(10+.32*Math.sin(z*.19)));
 // The existing combat exclusions remain authoritative for every grass root.
 export function grassAllowed(x,z,margin=.4){
@@ -150,7 +153,7 @@ export async function buildVegetation(T,world,polishOptions){
  const names=['island_tree_01','island_tree_01-far','tree_small_02','tree_small_02-far','grass_bermuda_01','wild_leafy_a','wild_leafy_b','wild_upright_a','wild_upright_b'];
  const assets=await Promise.all(names.map(n=>loader.loadAsync('./river/assets/'+(n.startsWith('wild_')?'wild-grass/':'foliage-revision/')+n+'.glb')));
  const dummy=new T.Object3D(),color=new T.Color();
- function windMaterial(material,height,amplitude,label,rootShade=false,crown=!!material.userData?.crownLight){
+ function windMaterial(material,height,amplitude,label,rootShade=false,crown=material.userData?.crownLight||false){
   material.onBeforeCompile=s=>{
    s.uniforms.uFoliageTime=time;
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uFoliageTime;');
@@ -163,10 +166,17 @@ export async function buildVegetation(T,world,polishOptions){
     // Height-graded crown light: warm sunlit upper leaves, cool shaded undersides. Multiplies the existing map; no flat pigment.
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 varying float vCrownLight;`).replace('#include <begin_vertex>',`#include <begin_vertex>
-vCrownLight=clamp(position.y/${height.toFixed(4)},0.,1.);`);
+vec3 crownO=(position-vec3(${crown.c}))/vec3(${crown.r});
+vec3 crownW=crownO;
+#ifdef USE_INSTANCING
+crownW=mat3(instanceMatrix)*crownW;
+#endif
+crownW=mat3(modelMatrix)*crownW;
+float crownF=dot(crownW/max(length(crownW),1e-4),${CROWN_SUN_GLSL});
+vCrownLight=smoothstep(-.35,.8,crownF)*(.28+.72*smoothstep(.3,.92,min(length(crownO),1.)));`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vCrownLight;`).replace('#include <color_fragment>',`#include <color_fragment>
-diffuseColor.rgb*=mix(vec3(.62,.68,.74),vec3(1.12,1.08,.93),smoothstep(.36,.95,vCrownLight));`);
+diffuseColor.rgb*=mix(vec3(.54,.61,.72),vec3(1.14,1.09,.9),vCrownLight);`);
    }
    if(rootShade){
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vGrassRootHeight;');
@@ -175,7 +185,7 @@ diffuseColor.rgb*=mix(vec3(.62,.68,.74),vec3(1.12,1.08,.93),smoothstep(.36,.95,v
     s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.55,1.,smoothstep(.012,.13,vGrassRootHeight));');
    }
   };
-  material.customProgramCacheKey=()=>`foliage-revision-wind-${label}-${height}-${amplitude}-root${rootShade}-crown${crown}`;
+  material.customProgramCacheKey=()=>`foliage-revision-wind-${label}-${height}-${amplitude}-root${rootShade}-crown${crown?crown.c+'/'+crown.r:false}-${CROWN_SUN_GLSL}`;
  }
  function instances(source,placements,height,label,{shadow=false,wind=.015,tree=false}={}){
   if(!placements.length)return;
@@ -197,7 +207,7 @@ diffuseColor.rgb*=mix(vec3(.62,.68,.74),vec3(1.12,1.08,.93),smoothstep(.36,.95,v
    if(leaf){mat.alphaTest=.35;mat.color.multiply(new T.Color().setRGB(.96,1,.94));if(mat.normalScale)mat.normalScale.multiplyScalar(.4)}
    else mat.color.multiply(new T.Color(0x9e9b88));
    if(mat.map)mat.map.anisotropy=8;
-   mat.userData.crownLight=tree&&leaf;windMaterial(mat,height,wind,label,!tree);
+   if(tree&&leaf){geometry.computeBoundingBox();const cb=geometry.boundingBox,cc=cb.getCenter(new T.Vector3()),ch=cb.getSize(new T.Vector3()).multiplyScalar(.5);mat.userData.crownLight={c:[cc.x,cc.y,cc.z].map(v=>v.toFixed(4)).join(','),r:[ch.x,ch.y,ch.z].map(v=>Math.max(.01,v).toFixed(4)).join(',')}}else mat.userData.crownLight=false;windMaterial(mat,height,wind,label,!tree);
    for(let sector=0;sector<4;sector++){
     const ps=sectors[sector];if(!ps.length)continue;
     const inst=new T.InstancedMesh(geometry,mat,ps.length);inst.name=`foliage-${label}-${sector}`;

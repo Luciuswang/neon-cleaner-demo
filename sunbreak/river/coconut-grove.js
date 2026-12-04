@@ -1,4 +1,5 @@
 import {MAP,landscapeHeight} from './map-layout.js';
+import {SUN_DIRECTION} from './afterrain-light.js';
 export function buildCoconutGrove(T,world,mobile=false){
 let s=20261123;
 const R=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -7,12 +8,14 @@ const tp=[],tn=[],tu=[],tc=[],ti=[],fp=[],fu=[],fc=[];
 const add=(p,d,k)=>[p[0]+d[0]*k,p[1]+d[1]*k,p[2]+d[2]*k];
 // lathe: rings ascend in y, angle increases => (p,p+ring,p+1) faces outward
 const lathe=(n,f)=>{const b=tp.length/3;for(let i=0;i<n;i++){const[x,y,z,r,v,c,ny=0]=f(i/(n-1)),k=Math.sqrt(1-ny*ny);for(let j=0;j<=SG;j++){const a=j/SG*6.2832;tp.push(x+Math.cos(a)*r,y,z+Math.sin(a)*r);tn.push(Math.cos(a)*k,ny,Math.sin(a)*k);tu.push(j/SG*2,v);tc.push(c[0],c[1],c[2]);if(i<n-1&&j<SG){const p=b+i*(SG+1)+j;ti.push(p,p+SG+1,p+1,p+1,p+SG+1,p+SG+2);}}}};
+const palmTops=[];
 const F3=(...a)=>{for(let i=0;i<a.length;i+=4){fp.push(...a[i]);fu.push(a[i+1],a[i+2]);fc.push(...a[i+3]);}};
 const spots=[[12.4+R()*.6,MAP.maxZ+8.6+R(),10.6,3.9],[14.9+R()*.6,MAP.maxZ+11.2+R(),7.9,3],[13.3+R()*.6,MAP.maxZ+14+R(),6.3,2.3],[-12,MAP.minZ-8.8-R(),9.3,3.5],[-12,MAP.minZ-12.6-R(),6.8,2.6]];
 for(const[px,pz,H,W]of spots){
 const y0=landscapeHeight(px,pz)-.25,la=R()*6.283,L=H*(.12+.14*R()),dx=Math.cos(la),dz=Math.sin(la),R0=.17+H*.011;
 lathe(RN,t=>{const k=L*(1-(1-t)*(1-t)),g=.82+.2*t;return[px+dx*k,y0+H*t,pz+dz*k,R0*(1-.5*t)*(1+.45*Math.exp(-t*9)),t*H*.9,[g,g,g]];});
 const top=[px+dx*L,y0+H,pz+dz*L],fl=W*.62;
+palmTops.push([fp.length,top,fl]);
 for(let i=0;i<(mobile?2:4);i++){const a=R()*6.283,cx=top[0]+Math.cos(a)*.21,cz=top[2]+Math.sin(a)*.21,cy=top[1]-.3-R()*.12,r=.12+R()*.03;
 lathe(4,t=>{const ph=.15+t*2.84;return[cx,cy-Math.cos(ph)*r,cz,Math.sin(ph)*r,t*.3,[.75,.85,.5],-Math.cos(ph)];});}
 for(let k=0;k<NF;k++){
@@ -31,6 +34,10 @@ F3(n,.5,0,cb,A,0,.45,ct,m,.5,.45,cm,n,.5,0,cb,m,.5,.45,cm,B,1,.45,ct,A,0,.45,ct,
 p=n;
 }}}
 // procedural textures (power-of-two, sRGB albedo)
+// Per-palm crown volume baked into frond vertex colours: same world key direction as the trees, zero shader cost.
+const cs=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
+palmTops.forEach(([f0,top,fl],pi)=>{const f1=pi+1<palmTops.length?palmTops[pi+1][0]:fp.length;
+for(let i=f0;i<f1;i+=3){const ex=fp[i]-top[0],ey=fp[i+1]-top[1]+fl*.2,ez=fp[i+2]-top[2],el=Math.hypot(ex,ey,ez)||1,cl=cs(-.35,.8,(ex*SUN_DIRECTION[0]+ey*SUN_DIRECTION[1]+ez*SUN_DIRECTION[2])/el)*(.3+.7*cs(.15,.8,el/fl));fc[i]*=.64+.46*cl;fc[i+1]*=.71+.35*cl;fc[i+2]*=.8+.13*cl;}});
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')];};
 const bark=bump=>{
 s=977;const[c,x]=cv(128,256);

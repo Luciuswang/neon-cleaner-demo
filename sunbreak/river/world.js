@@ -30,7 +30,7 @@ import {buildDownloadedDressing} from './downloaded-dressing.js';
 import {buildScanCover} from './scan-cover.js';
 import {buildProceduralMaterials} from './procedural-materials.js';
 import {installProceduralGround} from './procedural-ground.js';
-import {lowerSkySun,AFTERRAIN_LIGHT,ACTOR_SHADE_LIFT} from './afterrain-light.js';
+import {lowerSkySun,AFTERRAIN_LIGHT,ACTOR_SHADE_LIFT,SIDE_SHADE,SIDE_SHADE_DEPTH,installSideShade,buildBackgroundClouds} from './afterrain-light.js';
 import {installLegacyForestTint,afterRainPuddleInterior} from './afterrain-ground.js';
 import {buildPuddleReflection} from './puddle-reflection.js';
 import {applyForestAttributes,buildForestFloor} from './forest-floor.js';
@@ -112,6 +112,8 @@ export async function buildWorld(ctx){
  const lightingHDR=new T.DataTexture(lightingPixels,hd.width,hd.height,T.RGBAFormat,T.FloatType);lightingHDR.mapping=T.EquirectangularReflectionMapping;lightingHDR.colorSpace=T.LinearSRGBColorSpace;lightingHDR.flipY=true;lightingHDR.needsUpdate=true;
  const pmrem=new T.PMREMGenerator(rnd),env=pmrem.fromEquirectangular(lightingHDR),cloudEnv=pmrem.fromEquirectangular(cloudHDR);pmrem.dispose();lightingHDR.dispose();
  scene.background=hdr;scene.backgroundBlurriness=0;
+ // Background-only cumulus: main camera only, added after PMREM so environment and reflections keep the clear sky.
+ const skyClouds=buildBackgroundClouds(T,{sunDirection,camera:cam,hdr:true});skyClouds.mesh.visible=false;scene.add(skyClouds.mesh);
  sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=sun.shadow.camera.bottom=-46;sun.shadow.camera.right=sun.shadow.camera.top=46;
  sun.shadow.camera.near=1;sun.shadow.camera.far=180;sun.shadow.bias=-.00012;sun.shadow.normalBias=.035;sun.shadow.radius=3;
  const target=new T.Object3D();target.position.set(0,0,-4);scene.add(target);sun.target=target;
@@ -243,7 +245,7 @@ export async function buildWorld(ctx){
  // Leaf cards likewise cannot use an opaque normal override. Their authored AO
  // and alpha-correct directional shadows remain; no invented solid-card SSAO.
  const feedbackMeshes=[];world.getObjectByName('authoritative-combat-feedback')?.traverse(o=>{if(o.isMesh)feedbackMeshes.push(o)});
- ao.overrideVisibility=function(){hideAO();water.mesh.visible=false;bed.visible=false;puddles.forEach(p=>p.visible=false);aoCutouts.forEach(p=>p.visible=false);feedbackMeshes.forEach(p=>p.visible=false)};
+ ao.overrideVisibility=function(){hideAO();water.mesh.visible=false;bed.visible=false;puddles.forEach(p=>p.visible=false);aoCutouts.forEach(p=>p.visible=false);feedbackMeshes.forEach(p=>p.visible=false);skyClouds.mesh.visible=false};
  const renderAOOverride=ao.renderOverride.bind(ao);
  ao.renderOverride=function(renderer,...args){
   const auto=renderer.shadowMap.autoUpdate,needs=renderer.shadowMap.needsUpdate;
@@ -263,12 +265,14 @@ export async function buildWorld(ctx){
   rnd.toneMappingExposure=day?1.18:style?.95:.90;rain.visible=splashes.visible=wet;rainStrength.value=wet?1:0;water.setDay(day);mud.roughness=procedural?1:wet?.76:.91;
   if(afterRain&&day){rnd.toneMappingExposure=AFTERRAIN_LIGHT.exposure;scene.backgroundIntensity=AFTERRAIN_LIGHT.sky}
   ACTOR_SHADE_LIFT.value=afterRain&&day?AFTERRAIN_LIGHT.actorLift:0;
+  SIDE_SHADE.value=afterRain&&day?SIDE_SHADE_DEPTH:0;skyClouds.mesh.visible=afterRain&&day;
   flash=0;flashLight.intensity=0;
   distant.setWeather(weather);
   foliage.setWeather(weather);
   haze.setWeather(weather);}
   const visited=new Set();(lateRoot||world).traverse(o=>{if(o.isPointLight){o.userData.weatherBase??=o.intensity;o.intensity=o.userData.weatherBase*(day?.20:1)}if(o.isMesh)for(const m of [].concat(o.material)){if(!m||visited.has(m))continue;visited.add(m);
    if(m.name==='WindowTrim')m.color.set(0x999d92);
+   if(afterRain&&m!==mud)installSideShade(m);
    if(m.envMapIntensity!==undefined&&!m.name.startsWith('landscape-')){m.userData.baseEnvironment??=m.envMapIntensity;m.envMapIntensity=m.userData.baseEnvironment*(day?(afterRain?AFTERRAIN_LIGHT.env:1.05):1)}
    if(m.emissiveIntensity>0){m.userData.weatherBase??=m.emissiveIntensity;m.emissiveIntensity=m.userData.weatherBase*(day?.15:1)}
   }});

@@ -18,7 +18,7 @@ export function buildBlackTileRoof(T,parent){
   const length=Math.hypot(dx*.32,dy*.32,1);
   normal.set([Math.round(127.5-dx*.32/length*127.5),Math.round(127.5-dy*.32/length*127.5),Math.round(127.5+127.5/length),255],k);
  }
- const texture=data=>{const t=new T.DataTexture(data,size,size);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t};
+ const texture=data=>{const t=new T.DataTexture(data,size,size);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t};
  const tileMat=new T.MeshStandardMaterial({color:0x343c42,metalness:.035,roughness:.62,roughnessMap:texture(rough),normalMap:texture(normal),normalScale:new T.Vector2(.3,.3),envMapIntensity:.42});
  if(new URLSearchParams(globalThis.location?.search||'').get('look')!=='previous')installRoofPatina(tileMat,{eaveY:HOUSE.eave});
  const edgeMat=new T.MeshStandardMaterial({color:0x293238,metalness:.06,roughness:.52,envMapIntensity:.36});
@@ -52,7 +52,7 @@ export function buildBlackTileRoof(T,parent){
  panel(5.98,1.95,-1.05,3.94,3.30,.22);
  // Short overlapping saddle caps, with real joints along the ridge.
  const capCount=27;
- for(let i=0;i<capCount;i++)caps.push({x:-4.35+(i+.5)*8.7/capCount,y:HOUSE.ridge+.09,z:-.8});
+ for(let i=0;i<capCount;i++)caps.push({x:-4.35+(i+.5)*8.7/capCount,y:HOUSE.ridge+.09+(i%2)*.012,z:-.8});
  edge(5.98,.06,.12,-1.05,4.17,2.35,.22);
  const tileGeo=new T.BoxGeometry(.32,.038,.46,4,1,1),p=tileGeo.attributes.position;
  for(let i=0;i<p.count;i++){

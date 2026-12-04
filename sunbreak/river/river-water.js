@@ -92,9 +92,9 @@ export function buildRiverWater({T,Reflector,world,time,rain,sunDirection}){
    reflected+=texture2D(tDiffuse,reflectedUV-vec2(blur,0)).rgb*.16;
    reflected+=texture2D(tDiffuse,reflectedUV+vec2(0,blur)).rgb*.16;
    reflected+=texture2D(tDiffuse,reflectedUV-vec2(0,blur)).rgb*.16;
-   float absorption=1.-exp(-max(0.,depth)*1.45);
+   float deep=smoothstep(.17,.36,depth);float absorption=1.-exp(-max(0.,depth)*(1.45+5.5*deep));
    float opacity=fresnel+absorption*(1.-fresnel);
-   vec3 scatter=mix(vec3(.025,.055,.06),vec3(.035,.075,.087),uDay);
+   vec3 scatter=mix(vec3(.025,.055,.06),vec3(.035,.075,.087),uDay);vec2 chan=vec2(p.x,p.y-uTime*.9);float streak=flowNoise(chan*vec2(2.6,.45)+vec2(flowNoise(chan*.5)*1.2,0.));scatter=mix(scatter,mix(vec3(.006,.017,.022),vec3(.012,.032,.042),uDay)*mix(.7,1.3,streak),deep);
    vec3 water=(reflected*fresnel+scatter*absorption*(1.-fresnel))/max(.001,opacity);
    // Sparse advected aeration at the shallow ford approaches, never a solid
    // white bank contour. Both the long ripples and foam move downstream.
@@ -103,8 +103,8 @@ export function buildRiverWater({T,Reflector,world,time,rain,sunDirection}){
    float riffle=(1.-smoothstep(.06,.22,depth))*smoothstep(.025,.06,depth);
    float foam=smoothstep(.79,.93,lace)*riffle*.30;
    float glint=pow(max(0.,dot(normal,normalize(viewDir+uSun))),480.)*uDay*.65;
-   water=mix(water,vec3(.66,.72,.71),foam)+glint;
-   gl_FragColor=vec4(water,edge*clamp(opacity+foam,0.,.86));
+   water=mix(water,vec3(.66,.72,.71),foam)+glint;float fine=flowNoise(vec2(p.x*7.5+streak*1.5,(p.y-uTime*1.05)*1.3));float line=(1.-smoothstep(0.,.05,abs(fine-.5)))*smoothstep(.45,.75,flowNoise(chan*vec2(.9,.3)+7.))*smoothstep(.03,.1,depth);float spark=line*line*line*step(.82,flowHash(floor(vec2(p.x*38.,(p.y-uTime*1.05)*14.))))*uDay*.22;water+=mix(vec3(.02,.03,.035),vec3(.1,.13,.14),uDay)*line*(.35+.65*sqrt(fresnel))+spark;
+   gl_FragColor=vec4(water,edge*clamp(opacity+foam,0.,mix(.86,.95,deep)));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }
