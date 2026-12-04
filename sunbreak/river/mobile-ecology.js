@@ -6,6 +6,7 @@ import {landscapeHeight as layoutHeight,riverWidth as layoutWidth} from './map-l
 import * as desktop from './vegetation.js';
 
 const FOLIAGE='./river/assets/foliage-revision/',WILD='./river/assets/wild-grass/',LOOK='./river/assets/mobile-look/';
+import {CROWN_SUN_GLSL as CROWN_SUN} from './afterrain-light.js';
 const NEAR_H=[11.6,10.4],FAR_H=[14,12.8],SHRUB_H=3.2;      // identical to desktop species heights
 const TREE_TRI_BUDGET=300000,MAX_3D_PER_SPECIES=10,MAX_3D_SHRUBS=8,GRASS_TRI_BUDGET=240000;
 // Desktop variant index -> whether it is an upright type; mobile loads and draws only the upright GLB (true heights retained).
@@ -32,7 +33,7 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
  const sectorOf=p=>(p.x>=0?1:0)+(p.z>=-4?2:0);
 
  // ---------- real GLB sources baked to unit height (base at y=0, centred in xz)
- function bake(source,leafTest){
+ function bake(source,leafTest,crown=false){
   source.updateWorldMatrix(true,true);
   const box=new T.Box3().setFromObject(source),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3()),k=1/size.y,parts=[];
   source.traverse(node=>{
@@ -44,6 +45,25 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
    const material=new T.MeshLambertMaterial({map:src.map||null,color:src.color?src.color.clone():new T.Color(1,1,1),
     alphaTest:leaf?.35:0,side:leaf?T.DoubleSide:T.FrontSide});
    material.name=src.name;
+   if(crown&&leaf){
+    // World-oriented crown volume: lit shoulder toward the shared key direction, cool dark core/underside. Vertex-only maths.
+    geometry.computeBoundingBox();
+    const cc=geometry.boundingBox.getCenter(new T.Vector3()),ch=geometry.boundingBox.getSize(new T.Vector3()).multiplyScalar(.5);
+    const cC=[cc.x,cc.y,cc.z].map(v=>v.toFixed(4)).join(','),cR=[ch.x,ch.y,ch.z].map(v=>Math.max(.01,v).toFixed(4)).join(',');
+    material.onBeforeCompile=s=>{
+     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vCrownLight;').replace('#include <begin_vertex>',`#include <begin_vertex>
+vec3 crownO=(position-vec3(${cC}))/vec3(${cR});
+vec3 crownW=crownO;
+#ifdef USE_INSTANCING
+crownW=mat3(instanceMatrix)*crownW;
+#endif
+crownW=mat3(modelMatrix)*crownW;
+float crownF=dot(crownW/max(length(crownW),1e-4),${CROWN_SUN});
+vCrownLight=smoothstep(-.35,.8,crownF)*(.28+.72*smoothstep(.3,.92,min(length(crownO),1.)));`);
+     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vCrownLight;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.54,.61,.72),vec3(1.14,1.09,.9),vCrownLight);');
+    };
+    material.customProgramCacheKey=()=>'mobile-crown-'+cC+'/'+cR+'/'+CROWN_SUN;
+   }
    if(leaf)material.color.multiply(new T.Color().setRGB(.96,1,.94));else material.color.multiply(new T.Color(0x9e9b88));
    if(material.map){material.map.anisotropy=4;textures.add(material.map)}
    parts.push({geometry,material,leaf,triangles:(geometry.index?geometry.index.count:geometry.attributes.position.count)/3});
@@ -67,7 +87,7 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
   });
  }
  const isLeaf=m=>/leaves|leaf/i.test(m.name||'')||!!m.alphaTest||m.alphaMode==='MASK'||m.transparent;
- const treeBaked=[bake(tree0.scene,isLeaf),bake(tree1.scene,isLeaf)];
+ const treeBaked=[bake(tree0.scene,isLeaf,true),bake(tree1.scene,isLeaf,true)];
 
  // ---------- trees: nearest groves get real 3D canopies, the rest go to baked billboards
  const dist=p=>p.x*p.x+p.z*p.z;                              // play area centre = opening view focus
@@ -128,7 +148,7 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
   material.onBeforeCompile=shader=>{
    shader.uniforms.uHaze={value:hazeColor};
    shader.vertexShader=shader.vertexShader
-    .replace('#include <common>','#include <common>\nattribute vec3 aVar;\nvarying float vHaze;')
+    .replace('#include <common>','#include <common>\nattribute vec3 aVar;\nvarying float vHaze;\nvarying vec2 vCrownP;\nvarying vec3 vCrownS;')
     .replace('#include <project_vertex>',`
      vHaze=aVar.y;
      vec3 bbO=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
@@ -137,12 +157,14 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
      float bbC=cos(aVar.z),bbN=sin(aVar.z);
      bbD=vec3(bbD.x*bbC-bbD.z*bbN,0.,bbD.x*bbN+bbD.z*bbC);
      vec3 bbR=vec3(bbD.z,0.,-bbD.x);
+     vCrownP=vec2(transformed.x*aVar.x/.42,(transformed.y-.64)/.36);
+     vCrownS=vec3(dot(bbR,${CROWN_SUN}),dot(bbD,${CROWN_SUN}),${CROWN_SUN}.y);
      vec3 bbW=bbO+bbR*(transformed.x*bbS.x*aVar.x)+vec3(0.,transformed.y*bbS.y,0.);
      vec4 mvPosition=viewMatrix*vec4(bbW,1.);
      gl_Position=projectionMatrix*mvPosition;`);
    shader.fragmentShader=shader.fragmentShader
-    .replace('#include <common>','#include <common>\nuniform vec3 uHaze;\nvarying float vHaze;')
-    .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vec3(1.04,.98,.86);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),uHaze,.4),vHaze*.32);');
+    .replace('#include <common>','#include <common>\nuniform vec3 uHaze;\nvarying float vHaze;\nvarying vec2 vCrownP;\nvarying vec3 vCrownS;')
+    .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vec3(1.04,.98,.86);float crL=dot(vCrownP,vCrownP);float crF=(vCrownP.x*vCrownS.x+vCrownP.y*vCrownS.z+sqrt(max(0.,1.-crL))*vCrownS.y)/max(1.,sqrt(crL));diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.6,.67,.77),vec3(1.12,1.07,.92),smoothstep(-.35,.8,crF)),smoothstep(-1.5,-.85,vCrownP.y)*(1.-vHaze*.6));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),uHaze,.4),vHaze*.32);');
   };
   const sectors=[[],[],[],[]];billboards[t].forEach(b=>sectors[sectorOf(b)].push(b));
   sectors.forEach((group,sector)=>{

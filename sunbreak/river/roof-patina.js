@@ -39,7 +39,8 @@ vRpPos=(modelMatrix*rpW).xyz;vRpNrm=mat3(modelMatrix)*rpNn;`);
  float up=normalize(vRpNrm).y*(gl_FrontFacing?1.:-1.); // world up-ness, view independent
  float big=rpN(q*1.3+7.),mid=rpN(q*3.7-3.);          // ~0.35-1 m patches
  float streak=rpN(vec2(q.x*.7,q.y*8.));               // down-slope runs
- float fine=rpN(q*17.)*.6+rpN(q*46.)*.4;              // lichen mottling
+ float rpFw=max(fwidth(q.x),fwidth(q.y));             // band-limit: fade mottling to its mean before it aliases
+ float fine=mix(.5,rpN(q*17.),1.-smoothstep(.03,.09,rpFw))*.6+mix(.5,rpN(q*46.),1.-smoothstep(.011,.033,rpFw))*.4;              // lichen mottling
  float eave=1.-smoothstep(${e0},${e1},vRpPos.y);      // damp eave clusters
  float join=1.-smoothstep(.25,.75,up);                // valleys between half-round tiles
  float isle=smoothstep(.5,.78,rpN(q*.6+19.));

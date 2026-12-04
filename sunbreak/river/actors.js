@@ -31,27 +31,32 @@ export async function buildActors({THREE:T,enemies,sunEdge=typeof location!=='un
     // Clones share materials: install the shaded-kit lift once. It only scales existing
     // hemisphere/environment diffuse, chains earlier hooks and is a no-op at uniform 0.
     if(!m.userData.actorShadeLift){
-     m.userData.actorShadeLift=true;
+     m.userData.actorShadeLift=true;m.userData.sideShade=true;
      const priorCompile=m.onBeforeCompile,priorKey=m.customProgramCacheKey;
      m.onBeforeCompile=function(s,r){
       priorCompile.call(this,s,r);
       if(!s.fragmentShader.includes('#include <lights_fragment_end>')||s.fragmentShader.includes('uActorShadeLift'))return;
       s.uniforms.uActorShadeLift=ACTOR_SHADE_LIFT;
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uActorShadeLift;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=1.+uActorShadeLift;\n'+
+      // Darker kit: scale non-skin albedo only. Warm saturated skin tones keep their value; the shade bounce below
+      // keeps its own energy floor, so shaded soldiers stay readable and the sun edge is unchanged.
+      s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','{float kMx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));float kMn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));\n'+
+       'float kSkin=smoothstep(.06,.14,diffuseColor.r-diffuseColor.g)*smoothstep(0.,.05,diffuseColor.g-diffuseColor.b)*smoothstep(.22,.40,(kMx-kMn)/max(kMx,.001))*smoothstep(.10,.25,kMx);\n'+
+       'diffuseColor.rgb*=mix(.66,1.,kSkin);kKit=1.-kSkin;}\n#include <roughnessmap_fragment>');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uActorShadeLift;float kKit=0.;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=1.+uActorShadeLift;\n'+
        // Broad camera-side bounce for shaded kit: view-facing wrap with a restrained grazing rolloff and slight up bias,
        // textured albedo with an energy floor and soft compression, faded out where direct light already reads. No-op at 0.
        '{vec3 aLum=vec3(.2126,.7152,.0722);vec3 aV=normalize(vViewPosition);float aF=saturate(dot(normal,aV));\n'+
        'float aW=(.34+.66*aF)*(.72+.28*saturate(normal.y*.5+.5));\n'+
        'vec3 aA=max(diffuseColor.rgb,vec3(.07));\n'+
        'float aD=dot(reflectedLight.directDiffuse,aLum)/max(dot(diffuseColor.rgb,aLum),.02);\n'+
-       'reflectedLight.indirectDiffuse+=uActorShadeLift*1.9*vec3(.82,.89,1.)*aA/(1.+2.5*dot(aA,aLum))*aW*(1.-smoothstep(.05,.45,aD));'+
+       'reflectedLight.indirectDiffuse+=uActorShadeLift*1.9*vec3(.82,.89,1.)*aA/(1.+2.5*dot(aA,aLum))*aW*(1.-smoothstep(.05,.45,aD));float kDay=saturate(uActorShadeLift*2.2)*kKit;reflectedLight.directDiffuse*=1.-.3*kDay;reflectedLight.indirectDiffuse*=1.-.24*kDay*smoothstep(.05,.45,aD);'+
        // Solo only: thin warm sun-catching edge at grazing incidence, limited to ~2px by the screen-space derivative,
        // biased to up-facing shoulder/helmet, eased where direct sun already reads. Driven by the same uniform: no-op at 0.
        (sunEdge?'\nfloat eP=aF/max(fwidth(aF),1e-4);\n'+
        'float eE=(1.-smoothstep(.20,.46,aF))*(1.-smoothstep(1.5,3.2,eP))*(.35+.65*smoothstep(-.25,.55,normal.y));\n'+
        'reflectedLight.directSpecular+=saturate(uActorShadeLift*2.2)*.62*vec3(1.,.80,.50)*eE*(1.-.45*smoothstep(.05,.45,aD));':'')+'}');
      };
-     m.customProgramCacheKey=function(){return priorKey.call(this)+'|actor-shade-lift'+(sunEdge?'|sun-edge-v1':'')};
+     m.customProgramCacheKey=function(){return priorKey.call(this)+'|actor-shade-lift|body-dark-v2'+(sunEdge?'|sun-edge-v1':'')};
     }
     m.roughness=Math.max(.56,m.roughness);
     for(const value of Object.values(m))if(value?.isTexture)value.anisotropy=4;

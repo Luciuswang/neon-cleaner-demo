@@ -1,7 +1,7 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "2a121453d49dc8c75c4516daa8e4ba7d8637b883",
-  "created": "2026-12-04T07:33:54.796Z",
+  "sourceCommit": "fc7a63d1732f4672b2423f017f76409f52df0f63",
+  "created": "2026-12-04T10:23:39.292Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
@@ -11,13 +11,13 @@
     },
     {
       "path": "world.js",
-      "bytes": 40755,
-      "sha256": "9dccbd562e346a89249323f07a2cb639d00d61626f8c0516a3e2e88095a084bc"
+      "bytes": 41238,
+      "sha256": "54055d1f2f061c4bd07db5ad91431153440367e554d7176b830ea1e758817485"
     },
     {
       "path": "village.js",
-      "bytes": 22343,
-      "sha256": "9a031966021cd7b617cee0289cffb53e862e497d7bacd6294423225a7d632b2f"
+      "bytes": 23528,
+      "sha256": "60bb64ae04c05610ddf3d2937ad811f6bc80fce3c0a95ce409304f57628818a2"
     },
     {
       "path": "ruins.js",
@@ -41,8 +41,8 @@
     },
     {
       "path": "timber-house.js",
-      "bytes": 24101,
-      "sha256": "5ff13a66d8b0d685550874a91d6e9a5fcb4bc927bc029d4dac8b7c938cff352c"
+      "bytes": 24177,
+      "sha256": "4a034089bc34bfafb2570f66260f3c13172a6d6ca048ff7c601be7aa8179bfe9"
     },
     {
       "path": "house-logic.js",
@@ -51,8 +51,8 @@
     },
     {
       "path": "vegetation.js",
-      "bytes": 26816,
-      "sha256": "bab5e53b2be48a010a4fdb9e58e344ffb1ca2179befd3d4dcc0f6db5adb09e15"
+      "bytes": 27635,
+      "sha256": "163a37162567c59614f6a2f76204a9564ec16c551977e8840bb01c546d5610aa"
     },
     {
       "path": "map-layout.js",
@@ -71,8 +71,8 @@
     },
     {
       "path": "actors.js",
-      "bytes": 16997,
-      "sha256": "74fb61dfd6b3b47533cadd6f4d9f13691b25e334479c69cb0fe05a4696e08104"
+      "bytes": 17930,
+      "sha256": "42177e7436b3646cdac1622326fed40f715c3ec850dbfa70d4100549d360ca26"
     },
     {
       "path": "audio.js",
@@ -101,8 +101,8 @@
     },
     {
       "path": "reload-pose.js",
-      "bytes": 9344,
-      "sha256": "4be64fda884d8f610974ccf2e74545900d605d1805df2c0635af7192caa3b208"
+      "bytes": 15040,
+      "sha256": "01b501af6cf6d6f981b4723f3ae4fa45f21da8daf1c797530db1a7f3d30b8e00"
     },
     {
       "path": "credits.html",
@@ -156,8 +156,8 @@
     },
     {
       "path": "river-water.js",
-      "bytes": 6990,
-      "sha256": "561289f5007ff0a472d83fce0f82fe83368fcafb58160eb542f14e35e9524c96"
+      "bytes": 7635,
+      "sha256": "fd5f25af55c1c5c6aa2ed5c3a005d564587b8363a9baf27996be04ed2ef47624"
     },
     {
       "path": "ground-moisture.js",
@@ -221,8 +221,8 @@
     },
     {
       "path": "mobile-world.js",
-      "bytes": 18197,
-      "sha256": "b25d6c8ff15b279862800b008589e1fd23d9b70d1a4a99f2a7b3a0cb0e280b45"
+      "bytes": 18427,
+      "sha256": "29e85af428c654f0b815c6cac3390a13e4d3e6488fb2232290c7100115c42e7d"
     },
     {
       "path": "mobile-controls.js",
@@ -246,8 +246,8 @@
     },
     {
       "path": "coconut-grove.js",
-      "bytes": 5802,
-      "sha256": "6ce4011d00f29b174414276241b3ad1b8fb5ea0293b647b44e267a9394822039"
+      "bytes": 6479,
+      "sha256": "d03251dfefe0c3f08c5e6d06aff909ffc68286b48420838a321ab72f1107353a"
     },
     {
       "path": "cover-creepers.js",
@@ -256,18 +256,18 @@
     },
     {
       "path": "roof-patina.js",
-      "bytes": 3689,
-      "sha256": "70af56f2002e089cd2e604d0bbe93d4dc8a560e33f77167b4f0bee176b73829b"
+      "bytes": 3876,
+      "sha256": "d6afa50189709147a5ee4edfa8d483d6d0935ed6b55483628876f8387dc5c36f"
     },
     {
       "path": "mobile-terrain.js",
-      "bytes": 13097,
-      "sha256": "094c7ff86b8b22b5707184cdee08d8fa0627fa8b043a2432ce7d539d5092f5ad"
+      "bytes": 13321,
+      "sha256": "20e892341167431b66256dafa004c2f079e725523381d2d4bcd28502734ecd02"
     },
     {
       "path": "mobile-ecology.js",
-      "bytes": 13701,
-      "sha256": "591c03a9c5a9426dfb5c5262d181a5201a059e43c81976a14a4ad9f9b8aa8745"
+      "bytes": 15622,
+      "sha256": "141ed855d07905c6e2628d2079a33b6119c99f4e7e95390260e29b13bc3c6d26"
     },
     {
       "path": "mobile-look.json",
@@ -366,8 +366,8 @@
     },
     {
       "path": "afterrain-light.js",
-      "bytes": 2111,
-      "sha256": "9e9c9e08e46ffb8da7231789836ef9ef7985ac605f6843f1e67969cbee8e063e"
+      "bytes": 8127,
+      "sha256": "793f53719537bc15960c904ad4106639c49d6009e7ef4a3b09d916baa2bf96ea"
     },
     {
       "path": "forest-floor.js",
