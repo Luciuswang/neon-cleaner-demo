@@ -21,17 +21,20 @@ const CSS = `
   background:rgba(12,28,34,.28);border:2px solid rgba(190,235,240,.42)}
 #rf-move>i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;
   background:rgba(200,240,245,.5);border:2px solid rgba(255,255,255,.6);pointer-events:none;will-change:transform}
-#rf-fire,#rf-reload{border-radius:50%;padding:0;font:700 15px/1 system-ui,-apple-system,"PingFang SC",sans-serif;
+#rf-jump{right:calc(env(safe-area-inset-right,0px) + 26px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(120px,21vmin + 44px,144px));
+  width:clamp(58px,15vmin,72px);aspect-ratio:1;background:rgba(60,140,90,.5);border:2px solid rgba(200,245,215,.7)}
+#rf-fire,#rf-reload,#rf-jump{border-radius:50%;padding:0;font:700 15px/1 system-ui,-apple-system,"PingFang SC",sans-serif;
   color:#fff;appearance:none;-webkit-appearance:none;outline:none}
 #rf-fire{right:calc(env(safe-area-inset-right,0px) + 26px);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);
   width:clamp(76px,21vmin,100px);aspect-ratio:1;background:rgba(215,70,50,.5);border:2px solid rgba(255,205,190,.75)}
 #rf-reload{right:calc(env(safe-area-inset-right,0px) + clamp(112px,30vmin,140px));
   bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
   width:clamp(58px,15vmin,72px);aspect-ratio:1;background:rgba(40,110,150,.5);border:2px solid rgba(190,230,250,.7)}
-#rf-fire.rf-on,#rf-reload.rf-on{filter:brightness(1.5)}
+#rf-fire.rf-on,#rf-reload.rf-on,#rf-jump.rf-on{filter:brightness(1.5)}
 `;
 
-export function mountTouch({ keys, look, trigger, fire, reload, engage, isActive }) {
+export function mountTouch({ keys, look, trigger, fire, reload, jump, canJump, engage, isActive }) {
   if (!document.getElementById('rf-touch-style')) {
     const style = document.createElement('style');
     style.id = 'rf-touch-style';
@@ -47,6 +50,7 @@ export function mountTouch({ keys, look, trigger, fire, reload, engage, isActive
   root.innerHTML =
     '<div id="rf-look" role="application" aria-label="视角控制区：右侧滑动转动视角"></div>' +
     '<div id="rf-move" role="application" aria-label="移动摇杆"><i aria-hidden="true"></i></div>' +
+    '<button id="rf-jump" type="button" aria-label="跳跃">跳跃</button>' +
     '<button id="rf-reload" type="button" aria-label="换弹">换弹</button>' +
     '<button id="rf-fire" type="button" aria-label="开火">开火</button>';
   document.body.appendChild(root);
@@ -55,13 +59,14 @@ export function mountTouch({ keys, look, trigger, fire, reload, engage, isActive
     look: root.querySelector('#rf-look'),
     move: root.querySelector('#rf-move'),
     reload: root.querySelector('#rf-reload'),
+    jump: root.querySelector('#rf-jump'),
     fire: root.querySelector('#rf-fire'),
   };
   const thumb = els.move.firstElementChild;
 
   // ---- owned state -------------------------------------------------------
   const pointers = new Map();                 // pointerId -> {kind, x, y, cx, cy, r}
-  const slot = { move: null, look: null, fire: null, reload: null }; // one pointer per control
+  const slot = { move: null, look: null, fire: null, reload: null, jump: null }; // one pointer per control
   const owned = { KeyW: false, KeyA: false, KeyS: false, KeyD: false };
   let firing = false;
   let active = false;
@@ -123,6 +128,9 @@ export function mountTouch({ keys, look, trigger, fire, reload, engage, isActive
     } else if (kind === 'fire') {
       setFiring(true);
       fire();                                 // solo: immediate shot
+    } else if (kind === 'jump') {
+      el.classList.add('rf-on');
+      if (typeof jump === 'function') jump(); // exactly one tap per press; the consumer latches it
     } else if (kind === 'reload') {
       el.classList.add('rf-on');
       reload();
@@ -149,12 +157,14 @@ export function mountTouch({ keys, look, trigger, fire, reload, engage, isActive
     if (p.kind === 'move') clearKeys();
     else if (p.kind === 'fire') setFiring(false);
     else if (p.kind === 'reload') els.reload.classList.remove('rf-on');
+    else if (p.kind === 'jump') els.jump.classList.remove('rf-on');
     try { els[p.kind].releasePointerCapture(id); } catch { /* not captured */ }
   }
 
   function reset() {
     for (const id of [...pointers.keys()]) end(id);
-    slot.move = slot.look = slot.fire = slot.reload = null;
+    slot.move = slot.look = slot.fire = slot.reload = slot.jump = null;
+    els.jump.classList.remove('rf-on');
     clearKeys();
     setFiring(false);
     els.reload.classList.remove('rf-on');
@@ -182,7 +192,19 @@ export function mountTouch({ keys, look, trigger, fire, reload, engage, isActive
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
 
   // ---- per-frame ---------------------------------------------------------
+  let jumpOk = true, jumpHtml = null;
   function update() {
+    const jOk = !canJump || !!canJump();
+    if (jOk !== jumpOk) {
+      jumpOk = jOk;
+      const jb = root.querySelector('#rf-jump');
+      if (jumpHtml === null) jumpHtml = jb.innerHTML;
+      jb.disabled = !jOk;
+      jb.setAttribute('aria-disabled', String(!jOk));
+      jb.style.opacity = jOk ? '' : '.35';
+      jb.style.fontSize = jOk ? '' : '11px';
+      if (jOk) jb.innerHTML = jumpHtml; else jb.textContent = '旧房不可跳';
+    }
     const now = !!isActive();
     if (now === active) return;
     active = now;

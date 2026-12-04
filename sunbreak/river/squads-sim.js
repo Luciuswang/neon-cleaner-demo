@@ -21,6 +21,7 @@ const FIRST_WARMUP = 6, WARMUP = 3, ROUND_TIME = 75, RESULT_TIME = 4;
 const INPUT_TTL = 0.35;
 const RADIUS = 0.4, HEIGHT = 1.8, EYE = 1.6;
 const WALK = 4.6, SPRINT = 7.2, BOT_SPEED = 4.2;
+const JUMP_V = 5.1, GRAVITY = 15; // human hop only; horizontal collision is unchanged, so cover is never stepped over
 const HP = 100, DAMAGE = 25, MAG = 30;
 const FIRE_INTERVAL = 0.105, RELOAD_TIME = 2.25;
 const RANGE = 90, RAY_STEP = 0.15, HIT_RADIUS = 0.45;
@@ -181,11 +182,12 @@ function sanitize(p) {
     dx: mx, dz: mz,
     yaw: wrap(yaw), pitch: clamp(pitch, -PITCH_LIMIT, PITCH_LIMIT),
     fire: p.fire === true, reload: p.reload === true, sprint: p.sprint === true,
+    jumpSeq: Number.isSafeInteger(p.jumpSeq) && p.jumpSeq >= 0 ? p.jumpSeq : -1, // optional press counter; absent on old clients
   };
 }
 
 // Cosmetic client prediction: same collision/ground routine as move(); touches no match state.
-export const SIM_WALK = WALK, SIM_SPRINT = SPRINT;
+export const SIM_WALK = WALK, SIM_SPRINT = SPRINT, SIM_JUMP = JUMP_V, SIM_GRAVITY = GRAVITY;
 export function predictMove(p, dx, dz, speed, dt) {
   const sx = dx * speed * dt, sz = dz * speed * dt;
   if (sx !== 0 && !solid(p.x + sx, p.z, RADIUS)) p.x += sx;
@@ -207,7 +209,7 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
       slot, team: slot % 2, bot: true,
       x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
       hp: HP, mag: MAG, reload: 0, cooldown: 0, kills: 0, shots: 0, shield: 0,
-      in: neutralInput(), age: 0,
+      in: neutralInput(), age: 0, vy: 0, air: 0, jump: false, jseq: -1,
       ai: { field: null, target: -1, repath: 0, seen: 0, strafe: 1, strafeT: 0, stuck: 0, dodge: 0, dodgeA: 0 },
     });
   }
@@ -220,6 +222,7 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
       p.x = x; p.z = z; p.y = ground(x, z);
       p.pitch = 0;
       p.hp = HP; p.mag = MAG; p.reload = 0; p.cooldown = 0; p.shield = 0;
+      p.vy = 0; p.air = 0; p.jump = false;
       p.in = neutralInput(); p.age = 0;
       const a = p.ai;
       {
@@ -245,7 +248,7 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
     for (const team of [prefer, 1 - prefer]) {
       for (const p of players) {
         if (p.bot && p.team === team) { // human inherits the bot's life and state
-          p.bot = false; p.in = neutralInput(); p.age = 0;
+          p.bot = false; p.in = neutralInput(); p.age = 0; p.jseq = -1; p.jump = false;
           return p.slot;
         }
       }
@@ -258,6 +261,7 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
     const p = players[slot];
     if (p.bot) return;
     p.bot = true; // bot continues from the same state
+    p.vy = 0; p.air = 0; p.jump = false; p.jseq = -1;
     if (phase === 'live') { p.ai.leg = 2; p.ai.wait = 0; }
     p.in = neutralInput(); p.age = 0;
     p.ai.field = null; p.ai.repath = 0; p.ai.seen = 0;
@@ -273,6 +277,11 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
     p.in = { dx: c.dx, dz: c.dz, fire: c.fire, reload: c.reload, sprint: c.sprint };
     p.age = 0;
     if (p.hp > 0) { p.yaw = c.yaw; p.pitch = c.pitch; }
+    if (c.jumpSeq > p.jseq) { // strictly newer press counter; stale or repeated values never re-trigger
+      const known = p.jseq >= 0; // the first value seen only sets the baseline
+      p.jseq = c.jumpSeq; // always consumed, so warmup/result/death presses cannot fire later
+      if (known && phase === 'live' && p.hp > 0 && p.air === 0) p.jump = true;
+    }
   }
 
   // ----- movement: one routine for humans and bots -----
@@ -282,6 +291,7 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
     if (sx !== 0 && !solid(p.x + sx, p.z, RADIUS)) p.x += sx;
     if (sz !== 0 && !solid(p.x, p.z + sz, RADIUS)) p.z += sz;
     p.y = ground(p.x, p.z);
+    p.y += p.air || 0; // height above ground (humans mid-jump only)
     return Math.hypot(p.x - ox, p.z - oz);
   }
 
@@ -311,7 +321,7 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
   // ----- field gear: host-authoritative drop and walk-over pickup -----
   function dropGear(e) {
     e.shield = 0;
-    if (fieldGear) drops.push({ id: ++dropId, x: e.x, y: e.y, z: e.z, team: e.team });
+    if (fieldGear) drops.push({ id: ++dropId, x: e.x, y: e.y - (e.air || 0), z: e.z, team: e.team });
     if (drops.length > MAX_DROPS) drops.shift();
   }
   function collectGear() {
@@ -467,6 +477,11 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
     p.age += dt;
     if (p.age > INPUT_TTL) p.in = neutralInput(); // stale input expires; view is kept
     const c = p.in;
+    if (p.jump) { p.jump = false; if (p.air === 0) p.vy = JUMP_V; }
+    if (p.vy > 0 || p.air > 0) {
+      p.vy -= GRAVITY * dt; p.air = Math.max(0, p.air + p.vy * dt);
+      if (p.air === 0) p.vy = 0;
+    }
     move(p, c.dx, c.dz, c.sprint ? SPRINT : WALK, dt);
     weapon(p, c.fire, c.reload, p.yaw, p.pitch, dt);
   }
@@ -560,7 +575,7 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
     if (p.team === team) return slot;
     for (const q of players) {
       if (q.bot && q.team === team) {
-        q.bot = false; q.in = neutralInput(); q.age = 0;
+        q.bot = false; q.in = neutralInput(); q.age = 0; q.jseq = -1; q.jump = false;
         p.bot = true; p.in = neutralInput(); p.age = 0;
         return q.slot;
       }

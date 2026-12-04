@@ -1,6 +1,6 @@
 const connectRoom = async (...a) => (await import('./squads-net.js')).connectRoom(...a);
 import {connectCloud} from './squads-cloud.js';
-import {createMatch, predictMove, SIM_WALK, SIM_SPRINT} from './squads-sim.js';
+import {createMatch, predictMove, SIM_WALK, SIM_SPRINT, SIM_JUMP, SIM_GRAVITY} from './squads-sim.js';
 
 // Riverfall online squads view (4v4, one life per round, friendly prototype).
 // Assumptions about the host page, each read defensively:
@@ -72,6 +72,10 @@ body.squads-on [data-solo-only],body.squads-on .solo-only,body.squads-on #bPause
 .sq-count b{font-size:clamp(44px,14vmin,96px);line-height:1;font-weight:800;color:#fff;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
 .sq-count span{font-size:13px;font-weight:700;letter-spacing:.12em;color:#ffb62e}.sq-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-height:420px){.sq-count{top:90px;padding:3px 16px 5px}.sq-count b{font-size:40px}}
+.sq-engage{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;text-align:center}
+.sq-engage .sq-go{font-size:17px;padding:14px 30px;border:2px solid rgba(255,255,255,.35);box-shadow:0 8px 28px rgba(0,0,0,.55)}
+.sq-engage .sq-msg{background:rgba(11,23,48,.9);border-radius:4px;padding:4px 10px;color:#ffd98a;max-width:min(86vw,440px)}
+.sq-overlay:not([hidden]):not(.sq-bare)~.sq-engage{display:none}
 .sq-prompt{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(11,23,48,.9);border:1px solid #ffb62e;color:#ffd98a;border-radius:999px;padding:6px 16px}
 `;
 
@@ -122,9 +126,15 @@ export function mountSquads(o) {
   let engaged = false, holdFire = false, reloadLatch = false, lastSend = 0, neutralTimer = 0;
   let last = null, finalShown = false, noticeOk = false, camSnap = true;
   let lobbyOn = false, partyKey = '';
+  // PC capture state: engaged is only set after a real pointer lock (or the explicit hover fallback).
+  let pending = false, pendT = 0, hover = false, denied = false, deniedMsg = '', tipUntil = 0;
+  const PC = (() => { try { const ua = navigator.userAgent, tp = navigator.maxTouchPoints || 0; return !(/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && tp > 1) || (tp > 0 && matchMedia('(pointer:coarse)').matches)); } catch (e) { return true; } })();
   // Cloud-guest only: cosmetic local prediction (pred) and snapshot interpolation; no gameplay authority.
   let pred = null, snapAt = 0;
+  // Jump: jumpSeq is a monotonic press counter sent with every input (held or neutral); hop* is the cloud-guest cosmetic arc.
+  let jumpSeq = 0, hopV = 0, hopAir = 0;
   const cloudGuest = () => !!session && !session.localPractice && session.role !== 'host' && H2_RE.test(String(session.room || ''));
+  const canJump = () => !cloudGuest() || session.jumpSupported === true;
   const retarget = (r, now, dur) => { r.fx = r.x; r.fy = r.y; r.fz = r.z; r.fyaw = r.yaw; r.fpitch = r.pitch; r.t0 = now; r.dur = dur; };
   // Compare the authoritative position with the bounded predicted track; false => discrete reset.
   function reconcile(ax, az) {
@@ -267,6 +277,14 @@ export function mountSquads(o) {
     overlay.hidden = false;
   };
   const btnRow = (...b) => { const r = el('div', 'sq-btns'); r.append(...b); return r; };
+  const engageBox = el('div', 'sq-engage'); engageBox.hidden = true;
+  const goBtn = el('button', 'sq-btn sq-go', '点击进入战斗 · 锁定鼠标'); goBtn.type = 'button';
+  const engMsg = el('div', 'sq-msg', ''); engMsg.setAttribute('role', 'status'); engMsg.setAttribute('aria-live', 'polite');
+  const hoverBtn = el('button', 'sq-btn sq-alt', '改用悬停转向（不锁定鼠标，到屏幕边缘会停）'); hoverBtn.type = 'button'; hoverBtn.hidden = true;
+  engageBox.append(goBtn, engMsg, hoverBtn);
+  root.appendChild(engageBox);
+  goBtn.addEventListener('click', () => { goBtn.blur(); requestCapture(); });
+  hoverBtn.addEventListener('click', () => { hoverBtn.blur(); if (!PC || engaged || !mayTouch()) return; try { initAudio && initAudio(); } catch (e) {} hover = true; setEngaged(); });
 
   const hashRoom = () => {
     const m = /(?:^|[#&])room=([^&]*)/.exec(location.hash || '');
@@ -526,6 +544,7 @@ export function mountSquads(o) {
     for (let i = 0; i < SLOTS; i++) { const e = enemies[i]; if (e && e.g) e.g.visible = false; }
     if (gun) gun.visible = true;
     board.hidden = true; invPanel.hidden = true; banner.hidden = true; prompt.hidden = true; hideCount(); countHold = false;
+    pending = false; hover = false; denied = false; clearTimeout(pendT); engageBox.hidden = true;
     resetGear();
     root.dataset.connected = '0';
     S[stateKey] = 'menu';
@@ -597,7 +616,7 @@ export function mountSquads(o) {
     if (s.phase === 'lobby') {
       const wasEngaged = engaged;
       snap = s; mySlot = slot; lobbyOn = true; S[stateKey] = 'menu';
-      engaged = false; holdFire = false;
+      engaged = false; holdFire = false; pending = false; hover = false; clearTimeout(pendT); engageBox.hidden = true;
       if (wasEngaged) {
         try { clearKeys && clearKeys(); } catch (e) {}
         try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {}
@@ -732,12 +751,13 @@ export function mountSquads(o) {
   }
 
   function updatePrompt() {
+    if (PC) return pcPrompt();
     prompt.hidden = !(session && snap && !engaged && !finalShown);
     prompt.textContent = snap && snap.phase !== 'finished' ? (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches ? '触摸摇杆开始操作' : '点击画面开始操作 · Esc 释放鼠标') : '';
   }
 
   // ---------- input ----------
-  const neutral = () => ({dx: 0, dz: 0, yaw: wrapA(getYaw()), pitch: getPitch(), fire: false, reload: false, sprint: false});
+  const neutral = () => ({dx: 0, dz: 0, yaw: wrapA(getYaw()), pitch: getPitch(), fire: false, reload: false, sprint: false, jumpSeq});
   function sendNow(inp) { lastSend = performance.now(); try { session.send(inp); } catch (e) {} }
   function sendNeutral() {
     if (!session) return;
@@ -754,10 +774,11 @@ export function mountSquads(o) {
     const l = Math.hypot(dx, dz); if (l > 1e-6) { dx /= l; dz /= l; } else { dx = 0; dz = 0; }
     const t = trig(); if (!t) holdFire = false;
     const reload = reloadLatch; reloadLatch = false;
-    return {dx, dz, yaw: wrapA(yaw), pitch: getPitch(), fire: t && !holdFire, reload, sprint: !!K('ShiftLeft', 'ShiftRight', 'Shift', 'shift')};
+    return {dx, dz, yaw: wrapA(yaw), pitch: getPitch(), jumpSeq, fire: t && !holdFire, reload, sprint: !!K('ShiftLeft', 'ShiftRight', 'Shift', 'shift')};
   }
   function disengage() {
-    const was = engaged; engaged = false; reloadLatch = false;
+    const was = engaged; engaged = false; reloadLatch = false; holdFire = false; pending = false; hover = false; clearTimeout(pendT);
+    try { if (canvas && document.pointerLockElement === canvas) document.exitPointerLock(); } catch (e) {}
     try { clearKeys && clearKeys(); } catch (e) {}
     ;
     if (was || session) sendNeutral();
@@ -768,6 +789,7 @@ export function mountSquads(o) {
   const canvas = (cam && cam.userData && cam.userData.canvas) || document.querySelector('canvas');
   const onCanvasDown = (ev) => {
     if (ev && ev.button !== 0) return;
+    if (PC) { if (!(hover && engaged)) requestCapture(); return; } // PC: capture only; this click never fires
     if (engaged) return;
     if (!session || !snap || finalShown || snap.phase === 'lobby') return;
     engaged = true; holdFire = true; // the recapture click must not fire
@@ -775,15 +797,54 @@ export function mountSquads(o) {
     try { lockReq && lockReq(); } catch (e) {} // synchronous, inside the user gesture
     updatePrompt();
   };
-  const onLock = () => { if (!document.pointerLockElement && engaged) disengage(); };
+  const locked = () => !!canvas && document.pointerLockElement === canvas;
+  function setEngaged() { engaged = true; holdFire = false; pending = false; denied = false; clearTimeout(pendT); tipUntil = performance.now() + 5000; updatePrompt(); }
+  function refuse(msg) { pending = false; clearTimeout(pendT); denied = true; deniedMsg = msg; updatePrompt(); }
+  // Must run synchronously inside a trusted click. One request at a time; engaged only after the lock is real.
+  function requestCapture() {
+    if (!PC || pending || (engaged && !hover)) return;
+    if (!mayTouch()) return;
+    try { initAudio && initAudio(); } catch (e) {}
+    if (locked()) { hover = false; return setEngaged(); }
+    let ok = false;
+    try { ok = !!lockReq && lockReq() !== false; } catch (e) { ok = false; }
+    if (!ok) return refuse('此浏览器不支持鼠标锁定。可改用下方的悬停转向。');
+    pending = true; updatePrompt();
+    clearTimeout(pendT);
+    pendT = setTimeout(() => { if (pending && !locked()) refuse('浏览器没有锁定鼠标（刚按过 Esc 需等约 1 秒）。请重试，或改用悬停转向。'); }, 1500);
+  }
+  function pcPrompt() {
+    const show = !!(session && snap && !engaged && !finalShown && snap.phase !== 'lobby' && snap.phase !== 'finished');
+    engageBox.hidden = !show;
+    if (show) {
+      goBtn.textContent = pending ? '正在请求鼠标锁定…' : denied ? '重试锁定鼠标' : '点击进入战斗 · 锁定鼠标';
+      engMsg.textContent = denied ? deniedMsg : '锁定后直接移动鼠标瞄准，左键开火 · Esc 释放鼠标以查看比分 / 邀请';
+      hoverBtn.hidden = !denied;
+    }
+    const tip = !!(session && snap && engaged && !finalShown) && (hover || performance.now() < tipUntil);
+    prompt.hidden = !tip;
+    prompt.textContent = hover ? '悬停转向（未锁定鼠标）· 移动鼠标瞄准 · 左键开火 · Esc 退出' : 'Esc 释放鼠标 · 查看比分 / 邀请';
+  }
+  const onLockErr = () => { if (pending) refuse('浏览器拒绝了鼠标锁定（刚按过 Esc 需等约 1 秒）。请重试，或改用悬停转向。'); };
+  const onHoverMove = e => { if (PC && hover && engaged && !locked() && !document.hidden) setLook(getYaw() - (e.movementX || 0) * 0.0024, getPitch() - (e.movementY || 0) * 0.0024); };
+  const onLock = () => {
+    if (PC && locked()) {
+      if (!engaged || hover) { if (mayTouch()) { hover = false; setEngaged(); } else { pending = false; clearTimeout(pendT); try { document.exitPointerLock(); } catch (e) {} } }
+      return;
+    }
+    if (!document.pointerLockElement && engaged && !hover) disengage();
+  };
   const onBlur = () => disengage();
   const onVis = () => { if (document.hidden) disengage(); };
   const onKey = e => {
     if (e.code === 'Escape') disengage();
     else if (e.code === 'KeyR' && engaged && !e.repeat) reloadLatch = true;
+    else if (e.code === 'Space' && engaged && !e.repeat) pressJump();
   };
   if (canvas) canvas.addEventListener('mousedown', onCanvasDown);
   document.addEventListener('pointerlockchange', onLock);
+  document.addEventListener('pointerlockerror', onLockErr);
+  window.addEventListener('mousemove', onHoverMove);
   window.addEventListener('blur', onBlur);
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('keydown', onKey);
@@ -896,6 +957,10 @@ export function mountSquads(o) {
     }
 
     // camera
+    // jump display: host/practice/P2P follow the authoritative snapshot y; a cloud guest shows its own hop at once over the shared terrain
+    if (hopV > 0 || hopAir > 0) { hopV -= SIM_GRAVITY * dt; hopAir = Math.max(0, hopAir + hopV * dt); if (hopAir === 0) hopV = 0; }
+    if (me && alive && cloudGuest()) { const g = {x: me.x, y: 0, z: me.z}; predictMove(g, 0, 0, 0, 0); me.y = g.y + hopAir; }
+    else { hopV = 0; hopAir = 0; }
     const src = alive ? me : (watchSlot >= 0 ? R[watchSlot] : null);
     if (src) {
       const ty = src.y + EYE;
@@ -913,6 +978,9 @@ export function mountSquads(o) {
     closeSession();
     if (canvas) canvas.removeEventListener('mousedown', onCanvasDown);
     document.removeEventListener('pointerlockchange', onLock);
+    document.removeEventListener('pointerlockerror', onLockErr);
+    window.removeEventListener('mousemove', onHoverMove);
+    clearTimeout(pendT);
     window.removeEventListener('blur', onBlur);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('keydown', onKey);
@@ -973,5 +1041,15 @@ export function mountSquads(o) {
     return {session, snap};
   }
   function touchReload() { if (engaged && mayTouch()) reloadLatch = true; }
-  return {frame, leave, mayTouch, touchEngage, touchReload, disposeGear};
+  function pressJump() { // one press = one new counter value; the host dedups per slot and decides
+    if (!canJump()) return;
+    if (!engaged || !mayTouch() || snap.phase !== 'live' || document.hidden) return;
+    const me = R[mySlot];
+    if (!me || !(me.hp > 0)) return;
+    jumpSeq = Math.max(jumpSeq + 1, Math.floor(Date.now() / 250)); // stays ahead of any value sent before a reload
+    if (cloudGuest() && hopAir === 0 && hopV === 0) hopV = SIM_JUMP;
+  }
+  function touchJump() { pressJump(); }
+  const pcFireOk = () => PC && engaged && (hover || locked());
+  return {frame, leave, mayTouch, touchEngage, touchReload, touchJump, canJump, disposeGear, pcFireOk};
 }

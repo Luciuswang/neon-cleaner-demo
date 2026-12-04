@@ -1,13 +1,13 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "712b40289e53656950703abcf99d48796957f952",
-  "created": "2026-12-04T11:59:23.260Z",
+  "sourceCommit": "2b4abd9fe0d7cebc91c0a050814b93f6be51b5d9",
+  "created": "2026-12-04T12:25:20.432Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
       "path": "index.html",
-      "bytes": 66948,
-      "sha256": "d0c714bfdbcf56c520de14240e20c206b44fee266c7922f696f7c12ff7091709"
+      "bytes": 69986,
+      "sha256": "cd4881ba8c24c5b8a2ac16cbccfbf7a86e3dd4a1d63c328dfcbca67899fcdd65"
     },
     {
       "path": "world.js",
@@ -226,8 +226,8 @@
     },
     {
       "path": "mobile-controls.js",
-      "bytes": 8735,
-      "sha256": "8dac545b09638f6124b0fc23b850a13b1bf0851b71d3adb7a87a75aebffc2abc"
+      "bytes": 9936,
+      "sha256": "d07fd21be26fe426816dc0abfd82944193c9020b04ca509c60271d53ce1c2d7b"
     },
     {
       "path": "meadow-roots.js",
@@ -276,8 +276,8 @@
     },
     {
       "path": "squads-sim.js",
-      "bytes": 24465,
-      "sha256": "d9a966d55f071007e2555e8dc00891b36044a8e47836b4eb4d6d96fd58b7a25d"
+      "bytes": 25606,
+      "sha256": "6101fc598e1b0dad0ab87ea616791a1d42affdce1156e90a8459b3ccc3cc049f"
     },
     {
       "path": "squads-net.js",
@@ -286,13 +286,13 @@
     },
     {
       "path": "squads-cloud.js",
-      "bytes": 14035,
-      "sha256": "c62de39ea69d5768fe091a986c048ed54a720f035f59987d7e5e96f44dc21ab7"
+      "bytes": 14235,
+      "sha256": "8b5bdefbcbf7a0c50092e64c827ca7b1478169e13c90b30540bbc174cc59c442"
     },
     {
       "path": "squads-view.js",
-      "bytes": 57258,
-      "sha256": "8a58862bd94242ef65fd398fb0073922794075026351b1cae6cf5dc273eae71d"
+      "bytes": 63692,
+      "sha256": "2066e35316aff42e725feaee467912aa04a0217c491544c3d6d655fec7046a23"
     },
     {
       "path": "peer-runtime.js",
@@ -306,13 +306,13 @@
     },
     {
       "path": "dorm.html",
-      "bytes": 9235,
-      "sha256": "ec2b9c26f8436fd3e54d32a8258ab78d94cbc80da259802477b8423888e600e7"
+      "bytes": 10937,
+      "sha256": "cb121e95346511552b73933e3003bf658f08264c01dcbacdd4aff164a6964b8e"
     },
     {
       "path": "dorm.js",
-      "bytes": 20846,
-      "sha256": "61bc89dabdd628baf29ab57bb48817b895d33efeb7fb89dc9e2c9fbd1e47c3ab"
+      "bytes": 26202,
+      "sha256": "e5fa41a2002380a7a37f78b8ec6768d9fce3a1eee126a3949ab41b1c9e750a3a"
     },
     {
       "path": "qrcode.min.js",
