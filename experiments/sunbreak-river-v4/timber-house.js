@@ -88,6 +88,9 @@ export function buildTimberHouse({T,world,materials,solids,colliders,cam,getInte
  const wood=materials.wood.clone();wood.color.set(0xb99b79);wood.roughness=.72;wood.normalScale.set(1.05,1.05);wood.envMapIntensity=.75;wood.side=T.DoubleSide;
  const woodLight=wood.clone();woodLight.color.set(0xd0b293);
  const woodDark=wood.clone();woodDark.color.set(0x896b4e);
+ // Interior floor/joists/ceiling reuse the shared timber materials: batchStatic's root-local per-vertex tint shades interiors, so no extra batches.
+
+
  const cream=materials.plaster.clone();cream.onBeforeCompile=()=>{};cream.color.set(0xd6d4c1);cream.roughness=.86;cream.side=T.DoubleSide;
  const trim=new T.MeshStandardMaterial({color:0xd6d5c1,roughness:.76,side:T.DoubleSide});
  const iron=new T.MeshStandardMaterial({color:0x28302d,metalness:.8,roughness:.43,side:T.DoubleSide});
@@ -264,12 +267,12 @@ export function buildTimberHouse({T,world,materials,solids,colliders,cam,getInte
   beam(V(0,4.50,z),V(0,3.82,z),.012,iron);
   const shade=label(new T.Mesh(new T.ConeGeometry(.25,.18,20,1,true),iron));shade.position.set(0,3.77,z);root.add(shade);
   const bulb=label(new T.Mesh(new T.SphereGeometry(.075,14,10),lampMat));bulb.position.set(0,3.69,z);root.add(bulb);
-  const light=new T.PointLight(0xffce91,27,9,2);light.position.set(0,3.54,z);root.add(light);
+  const light=new T.PointLight(0xffce91,16,5.5,2);light.position.set(0,3.54,z);root.add(light);
  }
  for(const x of [-3.72,1.60]){
   box(.16,.26,.20,iron,x,2.98,2.60);
   box(.11,.18,.09,lampMat,x,2.97,2.74);
-  const light=new T.PointLight(0xffc183,10,5,2);light.position.set(x,2.85,2.9);root.add(light);
+  const light=new T.PointLight(0xffc183,7,3.4,2);light.position.set(x,2.85,2.9);root.add(light);
  }
  section='Furniture';
  // Modest working cabin: desk, shelves, bed, stools; no new weapon pickups.

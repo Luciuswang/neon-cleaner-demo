@@ -1,0 +1,92 @@
+{
+  "url": "https://luciuswang.github.io/neon-cleaner-demo/sunbreak/river/",
+  "profile": "mobile",
+  "cold": true,
+  "network": "unthrottled Chromium, fresh context; not iPhone hardware",
+  "errors": [],
+  "readyMs": 31177,
+  "playMs": 31851,
+  "resources": {
+    "mb": 37,
+    "slow": [
+      [
+        "tree_small_02-far.glb",
+        10930,
+        5642
+      ],
+      [
+        "island_tree_01-far.glb",
+        10930,
+        4448
+      ],
+      [
+        "bark_brown_01_nor_gl_1k.png",
+        6224,
+        3288
+      ],
+      [
+        "roof_tiles_nor_gl_1k.png",
+        6224,
+        3223
+      ],
+      [
+        "tree-1.png",
+        10930,
+        2436
+      ],
+      [
+        "tree-0.png",
+        10930,
+        2179
+      ],
+      [
+        "roof_tiles_rough_1k.jpg",
+        6224,
+        1902
+      ],
+      [
+        "wild_upright_a.glb",
+        10930,
+        1783
+      ]
+    ],
+    "stages": [
+      {
+        "label": "天空",
+        "ms": 390
+      },
+      {
+        "label": "地形",
+        "ms": 5132
+      },
+      {
+        "label": "村落",
+        "ms": 135
+      },
+      {
+        "label": "废墟",
+        "ms": 42
+      },
+      {
+        "label": "缓冲房屋",
+        "ms": 133
+      },
+      {
+        "label": "生态",
+        "ms": 5910
+      },
+      {
+        "label": "武器",
+        "ms": 1382
+      },
+      {
+        "label": "角色",
+        "ms": 1125
+      },
+      {
+        "label": "战斗反馈",
+        "ms": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "drawCalls": 12,
+  "triangles": 9294,
+  "meshTriangles": 8256,
+  "billboardTriangles": 1038,
+  "textures": 9,
+  "billboardTextures": 2,
+  "trees3D": 0,
+  "shrubs3D": 0,
+  "treeBillboards": 95,
+  "infillBillboards": 50,
+  "horizonBillboards": 374,
+  "grassRoots": 43,
+  "grassKeptFraction": 1,
+  "planTrees": 71,
+  "planShrubs": 24,
+  "planGrassRoots": 43,
+  "curledGrassExcluded": true,
+  "terrainSource": "landscapeHeight",
+  "riverGuard": true,
+  "budgets": {
+    "tree": 300000,
+    "grass": 240000
+  },
+  "batches": [
+    {
+      "label": "tree-billboard-0",
+      "sector": 0,
+      "kind": "billboard",
+      "instances": 70,
+      "triangles": 140
+    },
+    {
+      "label": "tree-billboard-0",
+      "sector": 1,
+      "kind": "billboard",
+      "instances": 66,
+      "triangles": 132
+    },
+    {
+      "label": "tree-billboard-0",
+      "sector": 2,
+      "kind": "billboard",
+      "instances": 72,
+      "triangles": 144
+    },
+    {
+      "label": "tree-billboard-0",
+      "sector": 3,
+      "kind": "billboard",
+      "instances": 68,
+      "triangles": 136
+    },
+    {
+      "label": "tree-billboard-1",
+      "sector": 0,
+      "kind": "billboard",
+      "instances": 72,
+      "triangles": 144
+    },
+    {
+      "label": "tree-billboard-1",
+      "sector": 1,
+      "kind": "billboard",
+      "instances": 63,
+      "triangles": 126
+    },
+    {
+      "label": "tree-billboard-1",
+      "sector": 2,
+      "kind": "billboard",
+      "instances": 54,
+      "triangles": 108
+    },
+    {
+      "label": "tree-billboard-1",
+      "sector": 3,
+      "kind": "billboard",
+      "instances": 54,
+      "triangles": 108
+    },
+    {
+      "label": "grass-upright",
+      "sector": 0,
+      "kind": "mesh",
+      "instances": 19,
+      "triangles": 3648
+    },
+    {
+      "label": "grass-upright",
+      "sector": 1,
+      "kind": "mesh",
+      "instances": 6,
+      "triangles": 1152
+    },
+    {
+      "label": "grass-upright",
+      "sector": 2,
+      "kind": "mesh",
+      "instances": 11,
+      "triangles": 2112
+    },
+    {
+      "label": "grass-upright",
+      "sector": 3,
+      "kind": "mesh",
+      "instances": 7,
+      "triangles": 1344
+    }
+  ],
+  "deferred": true,
+  "state": "ready",
+  "attempts": 1,
+  "ms": 533,
+  "lastError": null,
+  "revealed": 12,
+  "total": 12
+}

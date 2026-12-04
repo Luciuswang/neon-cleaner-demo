@@ -1,0 +1,54 @@
+{
+  "url": "https://luciuswang.github.io/neon-cleaner-demo/sunbreak/river/",
+  "profile": "desktop",
+  "cold": true,
+  "network": "unthrottled Chromium, fresh context; not iPhone hardware",
+  "errors": [],
+  "readyMs": 44255,
+  "playMs": 44643,
+  "resources": {
+    "mb": 73.7,
+    "slow": [
+      [
+        "tree_small_02-far.glb",
+        10040,
+        12269
+      ],
+      [
+        "tree_small_02.glb",
+        10040,
+        11196
+      ],
+      [
+        "wild_upright_b.glb",
+        10040,
+        8948
+      ],
+      [
+        "wild_leafy_b.glb",
+        10040,
+        8431
+      ],
+      [
+        "wild_leafy_a.glb",
+        10040,
+        8149
+      ],
+      [
+        "grass_bermuda_01.glb",
+        10040,
+        7411
+      ],
+      [
+        "island_tree_01.glb",
+        10040,
+        7261
+      ],
+      [
+        "island_tree_01-far.glb",
+        10040,
+        7183
+      ]
+    ]
+  }
+}

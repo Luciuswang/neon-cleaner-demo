@@ -1,0 +1,33 @@
+{
+  "phase": "fast04-plan",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 82726,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11480,
+    "output_tokens_details": {
+      "thinking_tokens": 8206
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 82726
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 1.286476,
+  "utc": "2026-12-04T07:13:23.7033069Z",
+  "result": "success"
+}

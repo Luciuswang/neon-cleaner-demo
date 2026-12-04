@@ -1,0 +1,105 @@
+{
+  "url": "http://127.0.0.1:5190/river/?public",
+  "profile": "mobile",
+  "cold": true,
+  "network": "unthrottled Chromium, fresh context; not iPhone hardware",
+  "errors": [],
+  "readyMs": 13637,
+  "playMs": 14806,
+  "resources": {
+    "mb": 35.3,
+    "slow": [
+      [
+        "soldier_tac.glb",
+        443,
+        630
+      ],
+      [
+        "tree_small_02-far.glb",
+        13632,
+        561
+      ],
+      [
+        "island_tree_01-far.glb",
+        13632,
+        544
+      ],
+      [
+        "mp5a5.glb",
+        442,
+        40
+      ],
+      [
+        "three.module.js",
+        370,
+        34
+      ],
+      [
+        "wild_upright_a.glb",
+        13632,
+        26
+      ],
+      [
+        "three.module.js",
+        164,
+        20
+      ],
+      [
+        "bark-roughness.jpg",
+        1042,
+        18
+      ]
+    ],
+    "stages": [
+      {
+        "label": "地形",
+        "ms": 633
+      },
+      {
+        "label": "天空",
+        "ms": 104
+      },
+      {
+        "label": "村落",
+        "ms": 141
+      },
+      {
+        "label": "武器",
+        "ms": 1019
+      },
+      {
+        "label": "废墟",
+        "ms": 45
+      },
+      {
+        "label": "角色",
+        "ms": 1092
+      },
+      {
+        "label": "缓冲房屋",
+        "ms": 151
+      },
+      {
+        "label": "战斗反馈",
+        "ms": 1
+      },
+      {
+        "label": "生态(延迟)",
+        "ms": 1007,
+        "deferred": true
+      }
+    ]
+  },
+  "timeline": {
+    "stage-2": 238,
+    "three-loaded": 273,
+    "stage-3": 352,
+    "stage-5": 424,
+    "world-built": 6150,
+    "stage-6": 6157,
+    "game-ready": 13474,
+    "boot-ready": 13474,
+    "first-fire": 14626,
+    "first-move": 14635
+  }
+}

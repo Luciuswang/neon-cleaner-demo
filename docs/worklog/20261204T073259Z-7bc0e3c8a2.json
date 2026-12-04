@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261204T073259Z-7bc0e3c8a2",
+  "task_id": "river-faststart-interiors-20261204",
+  "timestamp_utc": "2026-12-04T07:32:59.565369+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Web-only. All six covered interiors validated; exterior lighting retained. Cold play improves but sub-10s gate remains open. Public validation follows.",
+  "commit_shas": [
+    "4e5e96da7725483a8774b2df0660f92d02fbdd1f"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

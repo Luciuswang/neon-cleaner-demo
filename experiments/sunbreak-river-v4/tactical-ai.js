@@ -26,18 +26,40 @@ export function createNavigation(isBlocked,{step=.75,minX=-30.75,maxX=30.75,minZ
  const count=width*height,blocked=new Uint8Array(count);
  const index=(x,z)=>z*width+x,position=i=>point(minX+(i%width)*step,minZ+Math.floor(i/width)*step);
  for(let i=0;i<count;i++)blocked[i]=isBlocked({...position(i),y:1.6})?1:0;
- const clear=(a,b)=>{
+ const clear=(a,b,first=0)=>{
   // Exact swept actor footprint; point samples alone miss short corner cuts.
   for(const box of mapBounds)if(box.min.y<1.75&&box.max.y>.1&&segmentHitsBounds(a,b,box,.4))return false;
   const n=Math.max(1,Math.ceil(distance(a,b)/.20));
-  for(let i=0;i<=n;i++)if(isBlocked({x:a.x+(b.x-a.x)*i/n,y:1.6,z:a.z+(b.z-a.z)*i/n}))return false;
+  for(let i=first;i<=n;i++)if(isBlocked({x:a.x+(b.x-a.x)*i/n,y:1.6,z:a.z+(b.z-a.z)*i/n}))return false;
   return true;
  };
- // Precompute exact swept clearance for the static graph, not just cell centers.
- const neighbors=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],edges=new Uint8Array(count);
- for(let i=0;i<count;i++)if(!blocked[i]){
-  const x=i%width,z=Math.floor(i/width);
-  neighbors.forEach(([dx,dz],k)=>{const nx=x+dx,nz=z+dz;if(nx<0||nx>=width||nz<0||nz>=height)return;const j=index(nx,nz);if(!blocked[j]&&clear(position(i),position(j)))edges[i]|=1<<k});
+ // Exact swept clearance for the static graph, not just cell centers. Each
+ // node's 8-edge mask is computed with the SAME probes as the former eager
+ // pass, but on first use (A* expansion or warm slice) and then cached.
+ // Lossless only while the enemy isBlocked callback is time-invariant: enemy
+ // collision uses static navigationBounds/cabin footprints and ignores door
+ // angle. verifyEdges() re-derives every mask to prove this in QA.
+ // The sample at i=0 is bit-identical to the occupancy probe of an unblocked
+ // source cell (a+0===a), so graph edges start at sample 1.
+ const neighbors=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],edges=new Uint8Array(count),edgeReady=new Uint8Array(count);
+ const computeMask=(i,first)=>{
+  let mask=0;const x=i%width,z=Math.floor(i/width),a=position(i);
+  for(let k=0;k<8;k++){const nx=x+neighbors[k][0],nz=z+neighbors[k][1];if(nx<0||nx>=width||nz<0||nz>=height)continue;const j=index(nx,nz);if(!blocked[j]&&clear(a,position(j),first))mask|=1<<k}
+  return mask;
+ };
+ const edgeMask=i=>{if(!edgeReady[i]){edges[i]=blocked[i]?0:computeMask(i,1);edgeReady[i]=1}return edges[i]};
+ let warmCursor=0;
+ // Optional time-sliced prefill; returns true once every node is cached.
+ function warm(ms=4){
+  const now=globalThis.performance?.now?()=>globalThis.performance.now():Date.now,end=now()+ms;
+  while(warmCursor<count){edgeMask(warmCursor++);if(now()>=end)break}
+  return warmCursor>=count;
+ }
+ // QA: full eager recomputation (including the i=0 sample) against the cache.
+ function verifyEdges(){
+  let checked=0,cached=0,mismatches=0;
+  for(let i=0;i<count;i++)if(!blocked[i]){checked++;const full=computeMask(i,0);if(edgeReady[i]){cached++;if(edges[i]!==full)mismatches++}else if(computeMask(i,1)!==full)mismatches++}
+  return{checked,cached,mismatches};
  }
  function nearest(p){
   const cx=clamp(Math.round((p.x-minX)/step),0,width-1),cz=clamp(Math.round((p.z-minZ)/step),0,height-1);
@@ -57,9 +79,9 @@ export function createNavigation(isBlocked,{step=.75,minX=-30.75,maxX=30.75,minZ
   let visits=0,found=false;
   while(heap.length&&visits++<count){
    const i=pop();if(closed[i])continue;if(i===to){found=true;break}closed[i]=1;
-   const x=i%width,z=Math.floor(i/width);
+   const x=i%width,z=Math.floor(i/width),mask=edgeMask(i);
    for(const [k,[dx,dz]]of neighbors.entries()){
-    if(!(edges[i]&(1<<k)))continue;
+    if(!(mask&(1<<k)))continue;
     const nx=x+dx,nz=z+dz;if(nx<0||nx>=width||nz<0||nz>=height)continue;
     const j=index(nx,nz);if(blocked[j]||closed[j])continue;
     if(dx&&dz&&(blocked[index(x+dx,z)]||blocked[index(x,z+dz)]))continue;
@@ -78,7 +100,7 @@ export function createNavigation(isBlocked,{step=.75,minX=-30.75,maxX=30.75,minZ
   }
   return result;
  }
- return{path,clear,stats:{width,height,blocked:blocked.reduce((a,b)=>a+b,0),cells:count}};
+ return{path,clear,warm,verifyEdges,stats:{width,height,blocked:blocked.reduce((a,b)=>a+b,0),cells:count}};
 }
 export function coverPairs(bounds){
  const pairs=[];
@@ -99,6 +121,14 @@ export function createTacticalAI({enemies,bounds,isBlocked,canSee,onShoot,floorH
  let seed=0x71ac57,elapsed=0,totalShots=0,totalMoves=0,decisions=0,lastNoise=null;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const nav=createNavigation(isBlocked),covers=coverPairs(bounds),reserved=new Map();
+ // Fill the exact edge cache in idle slices so startup no longer blocks on it
+ // and early A* requests rarely pay first-expansion cost. Cache contents are
+ // order-independent, so paths are identical whether or not this has run.
+ if(typeof setTimeout==='function'){
+  const later=f=>globalThis.requestIdleCallback?globalThis.requestIdleCallback(f,{timeout:250}):setTimeout(f,16);
+  const warmNav=d=>{if(!nav.warm(d?.timeRemaining?Math.max(1,Math.min(8,d.timeRemaining())):5))later(warmNav)};
+  later(warmNav);
+ }
  const states=enemies.map((enemy,i)=>({
   enemy,i,indoor:false,mode:'hide',timer:.6+i*.31,think:i*.13,
   path:[],cover:null,goal:null,stance:1,wait:0,shots:0,bursts:0,moves:0,

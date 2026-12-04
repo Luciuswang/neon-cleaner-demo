@@ -1,0 +1,19 @@
+{
+  "revision": "deferred-stream-v1",
+  "state": "complete",
+  "startedAt": 21192,
+  "settledAt": 26730,
+  "stages": {
+    "accents": "high-detail",
+    "vegetation": "ready",
+    "dressing": "local-only"
+  },
+  "timings": {
+    "accents": 361,
+    "vegetation": 2448,
+    "dressing": 493
+  },
+  "errors": [],
+  "notes": [],
+  "cover": "boot-time stone cover retained; no shot or movement collider is swapped after boot"
+}

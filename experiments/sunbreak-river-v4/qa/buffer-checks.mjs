@@ -269,7 +269,11 @@ check('world forwards current state, door updates, collision and reset',()=>{
  assert.match(texts['world.js'],/buffers\.update\(dt,\{S,pres,live,player\}\)/);
  assert.match(texts['world.js'],/blocksMovement:\(p,actor\)=>buffers\.blocksMovement\(p,actor\)/);
  assert.match(texts['world.js'],/resetHouse:\(\)=>buffers\.reset\(\)/);
- assert.match(texts['index.html'],/getInteractionState:\(\)=>\(\{active:S\.state==='play'&&!pres,player:pos\}\)/);
+ const m=texts['index.html'].match(/getInteractionState:\(\)=>\(\{active:([^,{}]+),player:pos\}\)/);assert.ok(m,'interaction adapter not recognized');
+ const need=["S.state==='play'",'!pres'],terms=m[1].split('&&').map(s=>s.trim());
+ for(const n of need)assert.ok(terms.includes(n),'active lacks top-level '+n);
+ // Only extra allowed: a restricting squadsMode conjunct (no comparisons/ternaries).
+ for(const t of terms.filter(t=>!need.includes(t))){assert.match(t,/^[\w.$!|()\s]+$/);assert.match(t,/squadsMode/);assert.equal(t.split('(').length,t.split(')').length)}
 },'integration');
 check('actual world rain expression hides fully covered porch rain segments',()=>{
  const match=texts['world.js'].match(/const floor=terrainHeight\(x,z\),roof=roofHeight\(x,z\),y=([^;]+?),k=i\*6;/);assert.ok(match,'world rain expression changed; update this source-contract probe');

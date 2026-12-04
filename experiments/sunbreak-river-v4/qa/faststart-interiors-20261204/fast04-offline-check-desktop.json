@@ -1,0 +1,67 @@
+{
+  "url": "http://127.0.0.1:5190/river/?public",
+  "profile": "desktop",
+  "cold": true,
+  "network": "unthrottled Chromium, fresh context; not iPhone hardware",
+  "errors": [],
+  "readyMs": 20528,
+  "playMs": 21348,
+  "resources": {
+    "mb": 39.4,
+    "slow": [
+      [
+        "soldier_tac.glb",
+        385,
+        494
+      ],
+      [
+        "kloofendal_overcast_puresky_2k.hdr",
+        384,
+        493
+      ],
+      [
+        "kloofendal_43d_clear_puresky_2k.hdr",
+        384,
+        490
+      ],
+      [
+        "bark-roughness.jpg",
+        389,
+        115
+      ],
+      [
+        "bark-normal.jpg",
+        389,
+        114
+      ],
+      [
+        "bark-color.jpg",
+        389,
+        114
+      ],
+      [
+        "roof-roughness.jpg",
+        389,
+        110
+      ],
+      [
+        "roof_tiles_nor_gl_1k.png",
+        20529,
+        75
+      ]
+    ]
+  },
+  "timeline": {
+    "stage-2": 212,
+    "three-loaded": 250,
+    "stage-3": 314,
+    "stage-4": 385,
+    "stage-5": 3216,
+    "world-built": 10715,
+    "stage-6": 10726,
+    "game-ready": 20511,
+    "boot-ready": 20511,
+    "first-move": 21104,
+    "first-fire": 21116
+  }
+}

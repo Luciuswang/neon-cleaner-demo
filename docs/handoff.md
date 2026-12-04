@@ -945,3 +945,5 @@ Riverfall 75-degree phone readability: three paired fixed cameras, shaders and g
 ## Sync note - 2026-12-03T11:11:52.8767749+08:00
 
 Riverfall 75-degree lighting live via PR31, mobile and desktop solo entered, public mobile-host 4v4 passed. Play links delivered to private SeaTalk.
+
+Riverfall web (2026-12-04): docs/tasks/river-faststart-interiors-20261204.md - all roofed interiors, separate cold-start gate.
