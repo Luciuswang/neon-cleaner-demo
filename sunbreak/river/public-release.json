@@ -1,13 +1,13 @@
 {
   "schema": "sunbreak-river-overlay-v1",
-  "sourceCommit": "fc7a63d1732f4672b2423f017f76409f52df0f63",
-  "created": "2026-12-04T10:23:39.292Z",
+  "sourceCommit": "712b40289e53656950703abcf99d48796957f952",
+  "created": "2026-12-04T11:59:23.260Z",
   "publicPath": "sunbreak/river/",
   "files": [
     {
       "path": "index.html",
-      "bytes": 60168,
-      "sha256": "769472649a77f32e97b162abf9e44e7ebc5b0627ab9198dcc470abc4bb292233"
+      "bytes": 66948,
+      "sha256": "d0c714bfdbcf56c520de14240e20c206b44fee266c7922f696f7c12ff7091709"
     },
     {
       "path": "world.js",
@@ -76,8 +76,8 @@
     },
     {
       "path": "audio.js",
-      "bytes": 7080,
-      "sha256": "39c1efda38ee8b6df538c103da50ca2ecc0dd3250c6b38f719ca366ebeb7a77d"
+      "bytes": 7511,
+      "sha256": "43876813e64ef61aa3b40cd47de13be8164c81afa6b9c9a503c0166765492460"
     },
     {
       "path": "storm-audio.js",
@@ -276,8 +276,8 @@
     },
     {
       "path": "squads-sim.js",
-      "bytes": 24065,
-      "sha256": "3f0bc0d653dee54c0c2e9bd8f7dc4e1b04befc86eec5035e38b5b6db7fa7c776"
+      "bytes": 24465,
+      "sha256": "d9a966d55f071007e2555e8dc00891b36044a8e47836b4eb4d6d96fd58b7a25d"
     },
     {
       "path": "squads-net.js",
@@ -291,8 +291,8 @@
     },
     {
       "path": "squads-view.js",
-      "bytes": 53050,
-      "sha256": "5680b489195ec25c39bb48ce5ff05f830a4b3b66312e268f74c7ba80640f792b"
+      "bytes": 57258,
+      "sha256": "8a58862bd94242ef65fd398fb0073922794075026351b1cae6cf5dc273eae71d"
     },
     {
       "path": "peer-runtime.js",
@@ -311,8 +311,8 @@
     },
     {
       "path": "dorm.js",
-      "bytes": 20051,
-      "sha256": "3b52a16d40de5a829be0fec9284349dc7e4ea9aa92073d601f2c3c15966ed4e5"
+      "bytes": 20846,
+      "sha256": "61bc89dabdd628baf29ab57bb48817b895d33efeb7fb89dc9e2c9fbd1e47c3ab"
     },
     {
       "path": "qrcode.min.js",

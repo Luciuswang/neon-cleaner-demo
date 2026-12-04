@@ -6,6 +6,13 @@ const QA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new U
 const API = QA ? 'http://127.0.0.1:5197/api/room' : PROD;
 const HASH_RE = /^#room=(rf4-h2-[0-9a-f]{32})(?:&t=([01]))?$/; // 不带 t 的旧链接仍可用
 const KEY = 'rf4-cloud:', SIZE = 4, T = ['蓝队', '橙队'];
+// ?perf=1：帧时间诊断开关，只把这个开关转给对局 iframe；邀请/分享链接（inviteUrl）不携带它，也不携带任何私有数据。
+const PERF = new URLSearchParams(location.search).get('perf') === '1';
+function perfState(s, sl) { // 父页与 iframe 同线程：把帧间的联机状态处理耗时（含 paint/feed）上报给子页的帧诊断
+  const t = performance.now(); onState(s, sl);
+  try { const f = el.arena.contentWindow.riverFramePerf; if (typeof f === 'function') f('net', performance.now() - t); } catch (e) {}
+}
+if (PERF) window.riverFramePerf = (c) => { try { const f = el.arena.contentWindow.riverFramePerf; return typeof f === 'function' && c !== 'net' ? f(c) : null; } catch (e) { return null; } };
 
 const $ = (id) => document.getElementById(id);
 const el = {};
@@ -109,7 +116,7 @@ function startMap() {
   if (!session || child) return;
   nonce = hex(16); mapSlow = false; mapMsg = '正在加载战场…';
   stopBoot(); bootAt = performance.now(); bootT = setInterval(boot, 500); boot();
-  el.arena.src = './?mode=squads&dormBridge=' + nonce + (QA ? '&cloudqa=1' : '');
+  el.arena.src = './?mode=squads&dormBridge=' + nonce + (QA ? '&cloudqa=1' : '') + (PERF ? '&perf=1' : '');
   clearTimeout(slowT);
   slowT = setTimeout(() => { if (session && !child) { mapSlow = true; mapMsg = '战场加载较慢（设备性能或网络受限）。可继续在此等待，或点击这里重新加载。'; paint(); } }, 20000);
   paint();
@@ -219,7 +226,7 @@ async function connect(action, r) {
       if (!ok) { dup = true; throw new Error('这个房间已在本浏览器的另一个标签页中打开，请回到那个标签页继续'); }
     }
     const cb = (f) => (...a) => { if (g === gen) f(...a); }; // 旧连接的回调不得改动下一个房间
-    const s = await connectCloud({ action, room: r, url: API, onState: cb(onState), onStatus: cb(onStatus), onEnd: cb(onEnd) });
+    const s = await connectCloud({ action, room: r, url: API, onState: cb(PERF ? perfState : onState), onStatus: cb(onStatus), onEnd: cb(onEnd) });
     if (g !== gen) { s.close(); return; } // 连接途中已主动离开
     if (ended) return;
     session = s; room = s.room;
