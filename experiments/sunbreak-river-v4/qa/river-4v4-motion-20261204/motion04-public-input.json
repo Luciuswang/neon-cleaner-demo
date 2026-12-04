@@ -1,0 +1,480 @@
+{
+  "phoneHost": true,
+  "online": true,
+  "host": {
+    "profile": "mobile",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "hidden": false,
+    "phase": {
+      "live": 89
+    },
+    "presentedLoopFPS": 59.1,
+    "span": 18000,
+    "frame": {
+      "n": 1062,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 17,
+      "max": 133.3,
+      "mean": 16.95
+    },
+    "over33": 5,
+    "draws": {
+      "n": 89,
+      "p50": 162,
+      "p95": 277,
+      "p99": 291,
+      "max": 291,
+      "mean": 197.36
+    },
+    "triangles": {
+      "n": 89,
+      "p50": 722698,
+      "p95": 897979,
+      "p99": 925977,
+      "max": 925977,
+      "mean": 784550.19
+    },
+    "syncInterval": {
+      "n": 53,
+      "p50": 325.1,
+      "p95": 351.5,
+      "p99": 538.9,
+      "max": 538.9,
+      "mean": 332.46
+    },
+    "changedSnapshotInterval": {
+      "n": 53,
+      "p50": 325.1,
+      "p95": 351.5,
+      "p99": 538.9,
+      "max": 538.9,
+      "mean": 332.46
+    },
+    "http": {
+      "n": 54,
+      "p50": 13.1,
+      "p95": 19.7,
+      "p99": 230.6,
+      "max": 230.6,
+      "mean": 18.64
+    },
+    "httpErrors": 0,
+    "probe": {
+      "long": [],
+      "audioCtorMs": [
+        378.2
+      ],
+      "active": true,
+      "latency": 84,
+      "mouse": [],
+      "firePackets": 0,
+      "movePackets": 0
+    },
+    "trace": {
+      "version": 1,
+      "mode": "squads",
+      "profile": "mobile",
+      "sampleSeconds": 18,
+      "frames": 1061,
+      "fps": 60,
+      "avgGapMs": 16.9,
+      "maxGapMs": 132.9,
+      "gapsOver50": 5,
+      "gapsOver100": 1,
+      "gapsOver250": 0,
+      "avgFrame": {
+        "squadsMs": 0.1,
+        "worldUpdateMs": 2.3,
+        "worldRenderMs": 2.5,
+        "viewmodelMs": 0.1,
+        "cpuTotalMs": 5.1
+      },
+      "maxFrame": {
+        "squadsMs": 0.6,
+        "worldUpdateMs": 124.2,
+        "worldRenderMs": 33.5,
+        "viewmodelMs": 0.4,
+        "cpuTotalMs": 131.5
+      },
+      "idleBetween": {
+        "avgMs": 11.9,
+        "maxMs": 73.4
+      },
+      "netState": {
+        "count": 540,
+        "totalMs": 564.6,
+        "maxMs": 10.6
+      },
+      "qaWrite": {
+        "count": 90,
+        "totalMs": 4.9,
+        "maxMs": 0.2
+      },
+      "qaWriteTimer": true,
+      "longTasks": {
+        "count": 1,
+        "totalMs": 132,
+        "maxMs": 132
+      },
+      "firstFire": {
+        "atSeconds": 0.1,
+        "frameCpuMs": 12.7,
+        "nextGapMs": 14.4
+      },
+      "worst": [
+        {
+          "atSeconds": 9,
+          "gapMs": 132.9,
+          "previousFrame": {
+            "squadsMs": 0,
+            "worldUpdateMs": 124.2,
+            "worldRenderMs": 7,
+            "viewmodelMs": 0.1,
+            "cpuTotalMs": 131.5
+          },
+          "idleBetweenMs": 1.4,
+          "idleNetMs": 0,
+          "idleQaMs": 0,
+          "currentFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 0.8,
+            "worldRenderMs": 33.5,
+            "viewmodelMs": 0.4,
+            "cpuTotalMs": 34.8
+          },
+          "firstFire": null,
+          "longTasksMs": [
+            132
+          ],
+          "cause": "上一帧场景更新"
+        },
+        {
+          "atSeconds": 8.8,
+          "gapMs": 76,
+          "previousFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 0.3,
+            "worldRenderMs": 2,
+            "viewmodelMs": 0.1,
+            "cpuTotalMs": 2.6
+          },
+          "idleBetweenMs": 73.4,
+          "idleNetMs": 1,
+          "idleQaMs": 0,
+          "currentFrame": {
+            "squadsMs": 0,
+            "worldUpdateMs": 124.2,
+            "worldRenderMs": 7,
+            "viewmodelMs": 0.1,
+            "cpuTotalMs": 131.5
+          },
+          "firstFire": null,
+          "longTasksMs": [
+            132
+          ],
+          "cause": "帧间等待（浏览器/GPU/内存回收）"
+        },
+        {
+          "atSeconds": 9,
+          "gapMs": 57.8,
+          "previousFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 0.8,
+            "worldRenderMs": 33.5,
+            "viewmodelMs": 0.4,
+            "cpuTotalMs": 34.8
+          },
+          "idleBetweenMs": 23,
+          "idleNetMs": 3.3,
+          "idleQaMs": 0,
+          "currentFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 16,
+            "worldRenderMs": 2.4,
+            "viewmodelMs": 0.1,
+            "cpuTotalMs": 18.7
+          },
+          "firstFire": null,
+          "longTasksMs": [],
+          "cause": "上一帧场景渲染"
+        }
+      ],
+      "labels": {
+        "squadsMs": "小队逻辑",
+        "worldUpdateMs": "场景更新",
+        "worldRenderMs": "场景渲染",
+        "viewmodelMs": "枪械渲染",
+        "cpuTotalMs": "单帧运算合计",
+        "idleBetweenMs": "帧间等待",
+        "previousFrame": "上一帧运算",
+        "currentFrame": "本帧运算",
+        "netState": "联机状态处理",
+        "qaWrite": "QA 快照写入"
+      }
+    }
+  },
+  "guest": {
+    "profile": "desktop",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "hidden": false,
+    "phase": {
+      "live": 80
+    },
+    "presentedLoopFPS": 52.8,
+    "span": 18016,
+    "frame": {
+      "n": 950,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.4,
+      "max": 1433.3,
+      "mean": 18.96
+    },
+    "over33": 8,
+    "draws": {
+      "n": 80,
+      "p50": 4,
+      "p95": 4,
+      "p99": 4,
+      "max": 4,
+      "mean": 4
+    },
+    "triangles": {
+      "n": 80,
+      "p50": 29172,
+      "p95": 29172,
+      "p99": 29172,
+      "max": 29172,
+      "mean": 29172
+    },
+    "syncInterval": {
+      "n": 48,
+      "p50": 329.7,
+      "p95": 455,
+      "p99": 1861.5,
+      "max": 1861.5,
+      "mean": 368.08
+    },
+    "changedSnapshotInterval": {
+      "n": 48,
+      "p50": 329.7,
+      "p95": 455,
+      "p99": 1861.5,
+      "max": 1861.5,
+      "mean": 368.08
+    },
+    "http": {
+      "n": 49,
+      "p50": 13.5,
+      "p95": 20.5,
+      "p99": 226.8,
+      "max": 226.8,
+      "mean": 20.26
+    },
+    "httpErrors": 0,
+    "probe": {
+      "long": [],
+      "audioCtorMs": [
+        386.3
+      ],
+      "active": true,
+      "latency": 48,
+      "mouse": [
+        {
+          "tag": "CANVAS",
+          "locked": false,
+          "held": false,
+          "lv": 100
+        },
+        {
+          "tag": "CANVAS",
+          "locked": true,
+          "held": true,
+          "lv": 100
+        },
+        {
+          "tag": "CANVAS",
+          "locked": true,
+          "held": true,
+          "lv": 100
+        }
+      ],
+      "firePackets": 0,
+      "movePackets": 0
+    },
+    "trace": {
+      "version": 1,
+      "mode": "squads",
+      "profile": "desktop",
+      "sampleSeconds": 18,
+      "frames": 949,
+      "fps": 60,
+      "avgGapMs": 19,
+      "maxGapMs": 1445.3,
+      "gapsOver50": 8,
+      "gapsOver100": 4,
+      "gapsOver250": 1,
+      "avgFrame": {
+        "squadsMs": 0.1,
+        "worldUpdateMs": 1.6,
+        "worldRenderMs": 8.4,
+        "viewmodelMs": 0.1,
+        "cpuTotalMs": 10.3
+      },
+      "maxFrame": {
+        "squadsMs": 0.5,
+        "worldUpdateMs": 9,
+        "worldRenderMs": 218.7,
+        "viewmodelMs": 1.7,
+        "cpuTotalMs": 219.4
+      },
+      "idleBetween": {
+        "avgMs": 8.7,
+        "maxMs": 1429.1
+      },
+      "netState": {
+        "count": 49,
+        "totalMs": 63.8,
+        "maxMs": 20.8
+      },
+      "qaWrite": {
+        "count": 82,
+        "totalMs": 4.9,
+        "maxMs": 0.3
+      },
+      "qaWriteTimer": true,
+      "longTasks": {
+        "count": 5,
+        "totalMs": 1943,
+        "maxMs": 1414
+      },
+      "firstFire": {
+        "atSeconds": 5.8,
+        "frameCpuMs": 14,
+        "nextGapMs": 16.6
+      },
+      "worst": [
+        {
+          "atSeconds": 8.7,
+          "gapMs": 1445.3,
+          "previousFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 7.9,
+            "worldRenderMs": 8.2,
+            "viewmodelMs": 0,
+            "cpuTotalMs": 16.2
+          },
+          "idleBetweenMs": 1429.1,
+          "idleNetMs": 0,
+          "idleQaMs": 0,
+          "currentFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 1.2,
+            "worldRenderMs": 9.3,
+            "viewmodelMs": 0.1,
+            "cpuTotalMs": 10.9
+          },
+          "firstFire": null,
+          "longTasksMs": [
+            1414
+          ],
+          "cause": "帧间等待（浏览器/GPU/内存回收）"
+        },
+        {
+          "atSeconds": 9.5,
+          "gapMs": 220.2,
+          "previousFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 0.6,
+            "worldRenderMs": 218.7,
+            "viewmodelMs": 0,
+            "cpuTotalMs": 219.4
+          },
+          "idleBetweenMs": 0.8,
+          "idleNetMs": 0,
+          "idleQaMs": 0,
+          "currentFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 0.5,
+            "worldRenderMs": 7.3,
+            "viewmodelMs": 0.2,
+            "cpuTotalMs": 8.2
+          },
+          "firstFire": null,
+          "longTasksMs": [
+            219
+          ],
+          "cause": "上一帧场景渲染"
+        },
+        {
+          "atSeconds": 8.9,
+          "gapMs": 147.8,
+          "previousFrame": {
+            "squadsMs": 0.1,
+            "worldUpdateMs": 1.2,
+            "worldRenderMs": 9.3,
+            "viewmodelMs": 0.1,
+            "cpuTotalMs": 10.9
+          },
+          "idleBetweenMs": 136.9,
+          "idleNetMs": 0,
+          "idleQaMs": 0.1,
+          "currentFrame": {
+            "squadsMs": 0.3,
+            "worldUpdateMs": 9,
+            "worldRenderMs": 26.9,
+            "viewmodelMs": 0.3,
+            "cpuTotalMs": 36.6
+          },
+          "firstFire": null,
+          "longTasksMs": [
+            130,
+            129
+          ],
+          "cause": "帧间等待（浏览器/GPU/内存回收）"
+        }
+      ],
+      "labels": {
+        "squadsMs": "小队逻辑",
+        "worldUpdateMs": "场景更新",
+        "worldRenderMs": "场景渲染",
+        "viewmodelMs": "枪械渲染",
+        "cpuTotalMs": "单帧运算合计",
+        "idleBetweenMs": "帧间等待",
+        "previousFrame": "上一帧运算",
+        "currentFrame": "本帧运算",
+        "netState": "联机状态处理",
+        "qaWrite": "QA 快照写入"
+      }
+    }
+  },
+  "packetCounts": [
+    8,
+    22
+  ],
+  "teams": [
+    2,
+    6
+  ],
+  "moves": {
+    "0": {
+      "x": -27,
+      "z": 20,
+      "range": 19.079120000670894
+    },
+    "1": {
+      "x": 24,
+      "z": -29,
+      "range": 6.174694162466672
+    }
+  },
+  "shots": {
+    "0": 55,
+    "1": 23
+  },
+  "phases": {
+    "live": 54
+  },
+  "errs": []
+}
