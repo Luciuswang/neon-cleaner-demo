@@ -7,6 +7,9 @@
   if (label) label.setAttribute('role', 'status');
   if (bar) { bar.max = N; bar.setAttribute('aria-labelledby', 'bootLabel'); }
   start.disabled = true;
+  var plog = window.riverPerfLog = window.riverPerfLog || {};
+  function perf(k) { try { if (plog[k] == null) plog[k] = Math.round(performance.now()); performance.mark('river:' + k); } catch (_) {} }
+  window.riverPerf = perf;
   function say(t) { if (label && label.textContent !== t) label.textContent = t; }
   function showRetry(on) {
     if (!status) return;
@@ -23,7 +26,7 @@
     if (ready || failed) return;
     n = Math.max(step, Math.min(N, n | 0));
     if (n === step && t === name) return;
-    step = n; name = t; last = Date.now(); showRetry(false);
+    step = n; name = t; last = Date.now(); showRetry(false); perf('stage-' + step);
     if (bar) bar.value = step;
     say('正在加载 · ' + step + '/' + N + ' ' + name);
   }
@@ -70,8 +73,8 @@
   window.addEventListener('error', onErr, true);
   window.addEventListener('unhandledrejection', fail);
   function check() {
-    if (failed || !d.body.dataset.qa) return;
-    ready = true; mo.disconnect(); clearInterval(iv); start.disabled = false;
+    if (ready || failed || !d.body.dataset.qa) return;
+    ready = true; mo.disconnect(); perf('boot-ready'); try { performance.measure('river:nav-to-ready', undefined, 'river:boot-ready'); } catch (_) {} clearInterval(iv); start.disabled = false;
     if (status) {
       if (!start.parentNode || !start.parentNode.contains(status)) status.remove();
       else {
@@ -84,6 +87,7 @@
     }
     window.removeEventListener('error', onErr, true); window.removeEventListener('unhandledrejection', fail);
   }
+  window.riverBootReady = function () { check(); };
   var mo = new MutationObserver(check);
   mo.observe(d.body, { attributes: true, attributeFilter: ['data-qa'] });
   if (location.protocol === 'file:') fail({message:'请通过 HTTP 预览网页访问，不要双击 HTML。'});

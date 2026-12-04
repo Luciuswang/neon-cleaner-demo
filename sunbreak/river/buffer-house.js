@@ -4,16 +4,34 @@ import {BUFFER_PLACEMENTS,createBufferHouseLogic} from './buffer-house-logic.js'
 
 // Keep the semantic assembly's UVs, tiles, interior and articulated door. Only
 // static opaque geometry is batched, in the normalized house-root coordinates.
+// Interior daylight shade, root-local and baked per vertex (identical on PC/mobile, any yaw). Only vertices inside the room
+// volume, or on the inward-facing wall faces, are multiplied; exterior faces, veranda, roof and plinth keep white.
+// Floor/ceiling materials (*Interior) are already darkened in the material; emissive lamp parts stay untouched.
+const INTERIOR_K=.42,INTERIOR_SKIP=/Interior$|^WarmLamp$/;
+function interiorK(x,y,z,nx,nz){
+ if(y<.62||y>4.52)return 1;
+ const ax=Math.abs(x);
+ if(ax<3.88&&z>-3.88&&z<2.28)return INTERIOR_K;
+ if(ax>=3.8&&ax<3.97&&z>-4.05&&z<2.45&&nx*Math.sign(x)<-.5)return INTERIOR_K;
+ if(ax<4.05&&((z>-3.97&&z<=-3.8&&nz>.5)||(z>=2.2&&z<2.37&&nz<-.5)))return INTERIOR_K;
+ return 1;
+}
+function whiteColor(T,g){const c=new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3);g.setAttribute('color',c);return c}
+function shadeInterior(T,g){
+ const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color||whiteColor(T,g);
+ for(let i=0;i<p.count;i++){const k=interiorK(p.getX(i),p.getY(i),p.getZ(i),n?n.getX(i):0,n?n.getZ(i):0);if(k<1)c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}
+}
 function batchStatic(T,root,pivot){
  root.updateWorldMatrix(true,true);
  const inverse=new T.Matrix4().copy(root.matrixWorld).invert(),matrix=new T.Matrix4(),batches=new Map(),remove=[];
- let originalStaticMeshes=0;
+ let originalStaticMeshes=0;const shaded=new Set();
  root.traverse(o=>{
   if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.transparent)return;
   for(let parent=o;parent;parent=parent.parent)if(parent===pivot)return;
   matrix.multiplyMatrices(inverse,o.matrixWorld);
   const clone=o.geometry.clone().applyMatrix4(matrix),g=clone.index?clone.toNonIndexed():clone;
   if(g!==clone)clone.dispose();
+  if(!INTERIOR_SKIP.test(o.material.name||'')){shadeInterior(T,g);shaded.add(o.material)}
   if(!batches.has(o.material))batches.set(o.material,[]);
   batches.get(o.material).push(g);remove.push(o);originalStaticMeshes++;
  });
@@ -26,6 +44,9 @@ function batchStatic(T,root,pivot){
   for(const g of parts)g.dispose();
  }
  for(const mesh of remove){mesh.removeFromParent();mesh.geometry.dispose()}
+ // Unbatched meshes sharing a shaded material (moving door leaf, fittings) need a white colour attribute or they render black.
+ root.traverse(o=>{if(o.isMesh&&!Array.isArray(o.material)&&shaded.has(o.material)&&!o.geometry.attributes.color)whiteColor(T,o.geometry)});
+ for(const material of shaded){material.vertexColors=true;material.needsUpdate=true}
  root.updateWorldMatrix(true,true);
  return{originalStaticMeshes,staticBatches:batches.size};
 }
