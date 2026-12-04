@@ -14,18 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-4v4-motion-20261204": {
-      "base_commit": "477dd65b4672e986e490555642bd0ab9a00fd6f9",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-04T19:48:37.067806+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "experiments/sunbreak-river-v4",
-        "docs/tasks/river-4v4-motion-20261204.md"
-      ],
-      "task_id": "river-4v4-motion-20261204",
-      "updated_at": "2026-12-04T11:48:37.067806+00:00"
     }
   },
   "schema": 1
