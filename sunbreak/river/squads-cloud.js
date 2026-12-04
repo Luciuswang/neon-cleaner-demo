@@ -149,7 +149,7 @@ export async function connectCloud({ action, room, onState, onStatus, onEnd, url
       b.snapshot = sim.snapshot(); b.players = players;
     } else {
       if (want === 0 || want === 1) b.team = want;
-      if (myInput) b.input = myInput;
+      if (myInput) b.input = jumpSupported ? myInput : (({ jumpSeq, ...rest }) => rest)(myInput);
     }
     return b;
   }
@@ -169,7 +169,9 @@ export async function connectCloud({ action, room, onState, onStatus, onEnd, url
   }
 
   // ---------- first authenticated sync ----------
+  let jumpSupported = host;
   const first = await firm(api, () => (host ? { op: 'sync', room, token, seq: ++seq } : body()));
+  jumpSupported = host || first.capabilities?.jumpSeq === 1;
   if (host) {
     if (first.member !== 0) throw new Error('身份验证失败，无法恢复房主身份');
     // A started room cannot be rebuilt from a fresh sim; fail without leaving, so the room is not deleted.
@@ -256,6 +258,7 @@ export async function connectCloud({ action, room, onState, onStatus, onEnd, url
   return {
     room,
     role,
+    get jumpSupported() { return jumpSupported; },
     get id() { return host ? hostSlot : slot; },
     chooseTeam(team) {
       if (closed || (team !== 0 && team !== 1)) return -1;

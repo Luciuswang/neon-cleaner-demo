@@ -16,7 +16,7 @@ if (PERF) window.riverFramePerf = (c) => { try { const f = el.arena.contentWindo
 
 const $ = (id) => document.getElementById(id);
 const el = {};
-for (const id of ['gate', 'hall', 'code', 'status', 'share0', 'share1', 'qr', 'copy', 'share', 'link', 'seats0', 'seats1', 'pick0', 'pick1', 'go', 'exit', 'mapstate', 'arena', 'lobby', 'alt', 'count', 'countn', 'countl', 'boot']) el[id] = $(id);
+for (const id of ['gate', 'hall', 'code', 'status', 'share0', 'share1', 'qr', 'copy', 'share', 'link', 'seats0', 'seats1', 'pick0', 'pick1', 'go', 'exit', 'mapstate', 'arena', 'lobby', 'alt', 'count', 'countn', 'countl', 'boot', 'fs', 'fsp', 'fsnote']) el[id] = $(id);
 const make = el.gate.querySelector('button'); el.countn.removeAttribute('aria-hidden'); el.count.setAttribute('role', 'status'); el.count.setAttribute('aria-live', 'polite'); el.count.setAttribute('aria-atomic', 'true');
 const safe = (fn, ...a) => { try { return typeof fn === 'function' ? fn(...a) : undefined; } catch (e) { return undefined; } };
 const hex = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''); };
@@ -31,10 +31,71 @@ let countKey = '', bootT = 0, bootAt = 0, bootSec = -1, bootText = '';
 let unlock = null, key = '', qrKey = '', saidText = null, tip = '', starting = false, settled = false, roster = '', alt = null, unloading = false;
 
 function say(t) { t = String(t || ''); if (t !== saidText) { saidText = t; el.status.textContent = t; } }
-function stage(on) { document.body.classList.toggle('playing', on); el.arena.inert = !on; } // 尺寸由 CSS 固定；隐藏时 visibility:hidden 且 inert
+function stage(on) { document.body.classList.toggle('playing', on); el.arena.inert = !on; fsSync(); } // 尺寸由 CSS 固定；隐藏时 visibility:hidden 且 inert
 function keep() { if (room) history.replaceState(null, '', location.pathname + location.search + '#room=' + room + (wanted == null ? '' : '&t=' + wanted)); }
 function reveal() { if (revealed) return; revealed = true; el.hall.hidden = true; stage(true); safe(() => el.arena.focus()); }
 function conceal() { revealed = false; stage(false); }
+
+// ---------- 全屏（顶层外壳；只在用户手势内请求，如实反馈结果，不承诺去掉浏览器不支持隐藏的原生界面） ----------
+const fsRoot = document.documentElement;
+const fsReq = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen || null;
+const fsExit = document.exitFullscreen || document.webkitExitFullscreen || null;
+const FS_EV = ['fullscreenchange', 'webkitfullscreenchange', 'fullscreenerror', 'webkitfullscreenerror'];
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsApp = () => navigator.standalone === true || safe(() => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) === true;
+const fsIOS = /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let fsInner = false, fsT = 0, fsBusy = false;
+function fsNote(t) { clearTimeout(fsT); el.fsnote.textContent = t || ''; if (t) fsT = setTimeout(() => { el.fsnote.textContent = ''; }, 9000); }
+function fsSync() { // 按钮状态只反映真实全屏状态；子页自带按钮（claim 或 [data-rf-fullscreen]）时隐藏对局中的父页按钮，避免重复
+  const on = fsOn(), none = !fsReq && fsApp(), playing = document.body.classList.contains('playing');
+  const inner = fsInner || (playing && !!safe(() => el.arena.contentDocument.querySelector('[data-rf-fullscreen]')));
+  const lab = on ? '退出全屏' : '全屏';
+  el.fs.textContent = lab; el.fs.setAttribute('aria-pressed', String(on)); el.fs.hidden = none;
+  el.fsp.setAttribute('aria-label', lab); el.fsp.title = lab; el.fsp.setAttribute('aria-pressed', String(on)); el.fsp.hidden = !playing || inner || none;
+}
+async function fsGo(want) { // 首个 await 之前同步发起原生请求，保证处在点击手势内
+  const on = fsOn(); want = want == null ? !on : !!want;
+  if (want === on) { fsSync(); return { ok: true, active: on }; }
+  if (fsBusy) return { ok: false, active: on, reason: 'busy' };
+  if (want && !fsReq) {
+    const app = fsApp();
+    fsNote(app ? '已在主屏幕 Web App 中运行，无需再全屏。' : fsIOS ? 'iPhone 浏览器不支持网页全屏。请在 Safari 点“分享”→“添加到主屏幕”，再从主屏幕以 Web App 打开（建议入房前添加）。' : '此浏览器不支持网页全屏。');
+    return { ok: false, active: false, reason: app ? 'standalone' : 'unsupported' };
+  }
+  if (!want && !fsExit) { fsNote('请按 Esc 或使用浏览器手势退出全屏。'); return { ok: false, active: on, reason: 'unsupported' }; }
+  const ua = navigator.userActivation;
+  if (want && ua && !ua.isActive) { fsNote('请直接点击全屏按钮来进入全屏。'); return { ok: false, active: false, reason: 'gesture' }; }
+  fsBusy = true;
+  try {
+    await (want ? fsReq.call(fsRoot, { navigationUI: 'hide' }) : fsExit.call(document));
+    if (fsOn() !== want) await new Promise((res) => { // 旧 WebKit 不返回 Promise：等状态/错误事件，最多 1.2 秒
+      const done = () => { clearTimeout(t); for (const ev of FS_EV) document.removeEventListener(ev, done); res(); };
+      const t = setTimeout(done, 1200);
+      for (const ev of FS_EV) document.addEventListener(ev, done);
+    });
+    const now = fsOn();
+    if (now !== want) { fsNote(want ? '浏览器没有进入全屏，请再点一次重试。' : '未能退出全屏，请按 Esc 或再点一次。'); return { ok: false, active: now, reason: 'no-change' }; }
+    return { ok: true, active: now };
+  } catch (e) {
+    const why = (e && (e.name || e.message)) || '未知错误';
+    fsNote((want ? '全屏请求被浏览器拒绝' : '退出全屏失败') + '（' + why + '），请再点一次重试。');
+    return { ok: false, active: fsOn(), reason: String(why) };
+  } finally { fsBusy = false; fsSync(); }
+}
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => {
+  const on = fsOn(); fsSync();
+  fsNote(on ? (safe(() => matchMedia('(pointer: coarse)').matches) ? '已进入全屏，再点一次按钮可退出。' : '已进入全屏，按 Esc 或再点一次按钮可退出。') : '已退出全屏。');
+});
+for (const ev of ['fullscreenerror', 'webkitfullscreenerror']) document.addEventListener(ev, () => { fsSync(); fsNote('全屏请求未被浏览器允许，请再点一次重试。'); });
+safe(() => matchMedia('(display-mode: standalone)').addEventListener('change', fsSync));
+el.fs.addEventListener('click', () => { fsGo(); });
+el.fsp.addEventListener('click', () => { fsGo().then(() => { if (document.body.classList.contains('playing')) safe(() => el.arena.focus()); }); });
+// 同源子页可在自己的按钮 click 处理函数里同步调用 parent.rfDormFullscreen()（true 进入 / false 退出 / 省略为切换），
+// 返回 Promise<{ ok, active, reason? }>；不走 postMessage，也不涉及房间身份/凭据。子页自带按钮时调用 .claim() 或给按钮加 data-rf-fullscreen。
+window.rfDormFullscreen = Object.assign((want) => fsGo(want === true || want === false ? want : undefined), {
+  state: () => ({ supported: !!fsReq, active: fsOn(), standalone: fsApp() }),
+  claim: () => { fsInner = true; fsSync(); },
+});
 
 // ---------- 同浏览器同房间的标签页互斥 ----------
 function free() { if (unlock) { unlock(); unlock = null; } }
@@ -114,7 +175,7 @@ function paint() {
 // ---------- 对局 iframe 与父页桥 ----------
 function startMap() {
   if (!session || child) return;
-  nonce = hex(16); mapSlow = false; mapMsg = '正在加载战场…';
+  fsInner = false; nonce = hex(16); mapSlow = false; mapMsg = '正在加载战场…';
   stopBoot(); bootAt = performance.now(); bootT = setInterval(boot, 500); boot();
   el.arena.src = './?mode=squads&dormBridge=' + nonce + (QA ? '&cloudqa=1' : '') + (PERF ? '&perf=1' : '');
   clearTimeout(slowT);
@@ -170,6 +231,7 @@ window.rfDormAttach = (w, n, cb) => {
   const s = session, mine = () => session === s;
   return { // 不含任何凭据
     room: s.room, role: s.role,
+    get jumpSupported() { return s.role === 'host' || s.jumpSupported === true; },
     get id() { return mine() ? s.id : -1; },
     chooseTeam: (t) => (mine() ? choose(t) : -1),
     send: (i) => { if (mine() && revealed) s.send(i); },

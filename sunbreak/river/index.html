@@ -115,6 +115,9 @@ html,body{background:#172229;color:#d5dedc}
 #fsTip[hidden]{display:none}
 #fsTip .btn{display:block;margin-top:8px}
 html.touch #fsTip{z-index:10001}
+html.rf-emb #bFull{display:none!important}
+html:not(.touch) #bFull.pin{position:fixed;right:10px;top:10px;z-index:9000;pointer-events:auto}
+html:not(.touch) #bFull.pin.plk{display:none}
 html.touch #bFull{position:fixed;left:var(--sl);top:var(--st);z-index:9000;min-width:48px;min-height:44px;padding:8px 10px;font-size:12px;pointer-events:auto;touch-action:manipulation}
 html.touch #bStyle,html.touch #bWeather,html.touch #bPres,html.touch #bPresOff,html.touch #soundControls,html.touch #stormControls,html.touch #quality,html.touch #help,html.touch #ammo em{display:none!important}
 html.touch .btns{left:calc(var(--sl) + 84px);top:var(--st);max-width:calc(100vw - 200px);gap:4px}
@@ -170,7 +173,7 @@ html.touch{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-
   <div id="kills">击倒 <span id="kl">0</span>/6</div>
   <div id="cross"><div style="left:12px;top:0;width:2px;height:8px"></div><div style="left:12px;top:18px;width:2px;height:8px"></div><div style="left:0;top:12px;width:8px;height:2px"></div><div style="left:18px;top:12px;width:8px;height:2px"></div></div>
   <div id="flash"></div>
-  <div id="help"><span>W A S D</span> 移动　 <span>鼠标 / 方向键</span> 瞄准　 <span>按住左键 / F</span> 连射　 <span>R</span> 换弹　 <span>E</span> 木屋开关门　 <span>Shift</span> 冲刺</div>
+  <div id="help"><span>W A S D</span> 移动　 <span>鼠标 / 方向键</span> 瞄准　 <span>按住左键 / F</span> 连射　 <span>R</span> 换弹　 <span>E</span> 木屋开关门　 <span>Shift</span> 冲刺　 <span>空格</span> 跳跃</div>
 </div>
 <div class="panel" id="menu"><div class="eyebrow">SUNBREAK / RIVER VILLAGE</div><h1>RIVER<br>FALL</h1><h2>雨林河谷 · 双岸交火</h2><p>按住鼠标左键持续开火，松开即停。<br>R 更换弹匣，E 开关木屋门。<br>走过敌人掉落的护甲包可获 +25 护甲（仅本局有效）。<br>两岸斜对称木屋、浅河与坍塌村落。</p><div id="bootStatus"><span id="bootLabel" role="status">正在加载 · 1/6 主程序</span><progress id="bootBar" max="6" value="1" aria-labelledby="bootLabel"></progress><span id="bootTime"></span><noscript>需要启用 JavaScript 才能加载。</noscript></div><button class="btn" id="bStart" disabled>开始作战</button><button class="btn" id="bStyle2">切换色调</button><br><a class="compare" href="./original/" target="_blank" rel="noopener">01 原版 ↗</a><a class="compare" href="./v2/" target="_blank" rel="noopener">02 写实版 ↗</a><a class="compare" href="./" target="_blank" rel="noopener">03 暴雨版 ↗</a><a class="compare" href="./v4/" target="_blank" rel="noopener">04 连射版 ↗</a><small>电脑键盘与鼠标操作。单人 Demo。<a href="./river/?mode=squads" rel="noopener">4v4 联机试玩（可选，好友邀请 / AI 补位）</a><br>包含闪电效果，可在左上角关闭。建议适中音量。<br>独立网页实时渲染，非 Unreal 引擎。<br><a href="./river/credits.html" target="_blank" rel="noopener">模型、材质与音效鸣谢</a></small></div>
 <div class="panel hide" id="over"><h1 id="ot">任务完成</h1><p id="op"></p><button class="btn" id="bAgain">重新开始</button></div>
@@ -405,32 +408,35 @@ const pos=SPAWNPOS.clone(),vel=new THREE.Vector3();let vy=0,onGround=true,bob=0,
 const keys={};
 const trigger=createTrigger();
 let reloadCuePhase=0;
+let jumpTap=false; // solo jump latch: a tap shorter than one frame still jumps once
 const fireStats={count:0,times:[]};
 addEventListener('keydown',e=>{if(controlTarget(e.target))return;keys[e.code]=true;
  if(e.code==='KeyV')toggleStyle();
  if(e.code==='KeyP')togglePause();
  if(e.code==='KeyG')setPres(!pres);
  if(e.code==='KeyR'&&!squadsMode)reload();
+ if(e.code==='Space'&&!e.repeat&&!squadsMode&&S.state==='play'&&!pres)jumpTap=true;
  if(e.code==='KeyF'&&!e.repeat&&S.state==='play'&&!pres&&!document.hidden){trigger.setKeyboard(true);fire()}
  if(e.code==='Escape'&&!squadsMode&&S.state==='play'){clearKeys();S.state='pause';showMenu('继续作战')}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF')trigger.setKeyboard(false)},true);
 let pres=false,plOK=true;
-function clearKeys(){for(const k in keys)keys[k]=false;trigger.clear();drag=false;S.aimHold=false;if(touch)touch.reset()}
+function clearKeys(){jumpTap=false;for(const k in keys)keys[k]=false;trigger.clear();drag=false;S.aimHold=false;if(touch)touch.reset()}
 addEventListener('blur',()=>{clearKeys();if(!squadsMode&&S.state==='play'&&!pres){S.state='pause';showMenu('继续作战')}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearKeys();if(!squadsMode&&S.state==='play'&&!pres){S.state='pause';showMenu('继续作战')}}});
 addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')clearKeys()},true);
 addEventListener('focusin',e=>{if(controlTarget(e.target))clearKeys()},true);
-function lockReq(){if(MOBILE||!cv.requestPointerLock){plOK=false;return}try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{plOK=false})}catch(e){plOK=false}}
-document.addEventListener('pointerlockerror',()=>{plOK=false});
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv){clearKeys();if(!squadsMode&&S.state==='play'&&plOK&&!pres){S.state='pause';showMenu('继续作战')}}});
+let plPend=0,plEver=false;function lockFail(){plPend=0;if(!plEver)plOK=false}
+function lockReq(){if(MOBILE||!cv.requestPointerLock){plOK=false;return false}if(document.pointerLockElement===cv)return true;const n=performance.now();if(plPend&&n-plPend<1000)return true;plPend=n;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(lockFail)}catch(e){plPend=0;plOK=false;return false}return true}
+document.addEventListener('pointerlockerror',lockFail);
+document.addEventListener('pointerlockchange',()=>{plPend=0;if(document.pointerLockElement===cv){plOK=true;plEver=true;trigger.setMouse(false)}if(document.pointerLockElement!==cv){clearKeys();if(!squadsMode&&S.state==='play'&&plOK&&!pres){S.state='pause';showMenu('继续作战')}}});
 let rzQ=0,rzT=0,rzW=0,rzH=0;
 function fitView(){rzQ=0;const w=Math.max(1,(MOBILE&&app.clientWidth)||innerWidth),h=Math.max(1,(MOBILE&&app.clientHeight)||innerHeight);if(MOBILE&&w===rzW&&h===rzH)return;rzW=w;rzH=h;cam.aspect=gcam.aspect=w/h;cam.updateProjectionMatrix();gcam.updateProjectionMatrix();if(MOBILE)rnd.setPixelRatio(mobPR());rnd.setSize(w,h)}
 function queueFit(){if(!MOBILE){fitView();return}if(!rzQ)rzQ=requestAnimationFrame(fitView);clearTimeout(rzT);rzT=setTimeout(()=>{if(!rzQ)rzQ=requestAnimationFrame(fitView)},350)}
 addEventListener('resize',queueFit);
 if(MOBILE){
  const de=document.documentElement,bFull=document.getElementById('bFull'),fsTip=document.getElementById('fsTip');
- de.classList.add('touch');
+ de.classList.add('touch');try{if(window.parent!==window&&typeof window.parent.rfDormFullscreen==='function')de.classList.add('rf-emb')}catch(e){}
  addEventListener('orientationchange',queueFit);addEventListener('pageshow',queueFit);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueFit()});
  if(window.visualViewport)visualViewport.addEventListener('resize',queueFit);
@@ -450,6 +456,25 @@ if(MOBILE){
   try{const p=rq.call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(fsFail)}catch(e){fsFail()}});
 }
 
+if(!MOBILE){
+ const de=document.documentElement,bFull=document.getElementById('bFull');
+ const dormTop=()=>{try{if(window.parent!==window&&typeof window.parent.rfDormFullscreen==='function')return window.parent}catch(e){}return null};
+ const fsOn=()=>{try{const t=dormTop(),d=t?t.document:document;return !!(d.fullscreenElement||d.webkitFullscreenElement)}catch(e){return false}};
+ if(dormTop()||de.requestFullscreen||de.webkitRequestFullscreen){
+  const fsSync=()=>{const on=fsOn();bFull.setAttribute('aria-pressed',String(on));bFull.textContent=on?'退出全屏':'全屏';bFull.title=on?'退出全屏':'进入全屏（不影响鼠标瞄准）';queueFit()};
+  const fsFail=()=>{bFull.setAttribute('aria-pressed','false');bFull.textContent='全屏被拒绝 · 重试'};if(dormTop())de.classList.add('rf-emb');else{document.body.appendChild(bFull);bFull.classList.add('pin');const plk=()=>bFull.classList.toggle('plk',!!document.pointerLockElement);document.addEventListener('pointerlockchange',plk);plk()}
+  document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+  try{const t=dormTop();if(t){t.document.addEventListener('fullscreenchange',fsSync);t.document.addEventListener('webkitfullscreenchange',fsSync)}}catch(e){}
+  bFull.hidden=false;
+  bFull.addEventListener('click',()=>{bFull.blur();
+   const t=dormTop();
+   if(t){try{const r=t.rfDormFullscreen();if(r&&r.catch)r.catch(fsFail)}catch(e){fsFail()}return}
+   if(fsOn()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
+   const rq=de.requestFullscreen||de.webkitRequestFullscreen;
+   try{const p=rq.call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(fsFail)}catch(e){fsFail()}});
+  fsSync();
+ }
+}
 // Optional light aim assist: visible in-game NPCs only; it nudges the look angles only while the player is moving the view (mouse or arrow look) and never fires. Fire or ADS alone never rotates the camera.
 const assist=createAimAssist({actors:()=>enemies,center:e=>actorCenter(e,enemyHitBounds),visible:(a,b)=>clearSight(a,b)});
 const bAssist=document.getElementById('bAssist');
@@ -459,10 +484,11 @@ showAssist();
 let drag=false,lx=0,ly=0;
 const cv=rnd.domElement;
 cv.addEventListener('mousedown',e=>{if(MOBILE||S.state!=='play')return;
+ if(squadsMode){if(e.button===0&&!pres&&!document.hidden&&squads&&squads.pcFireOk&&squads.pcFireOk())trigger.setMouse(true);return}
  if(e.button===2){S.aimHold=true;return}
- if(e.button!==0||pres||document.hidden)return;
+ if(e.button!==0||pres||document.hidden)return;if(document.pointerLockElement!==cv&&plOK){lockReq();return}
  trigger.setMouse(true);
- if(document.pointerLockElement!==cv){drag=true;lx=e.clientX;ly=e.clientY;lockReq()}
+
  fire();});
 addEventListener('mouseup',e=>{if(e.button===2)S.aimHold=false;if(e.button===0){trigger.setMouse(false);drag=false}},true);
 addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&e.button===0)trigger.setMouse(false)},true);
@@ -470,7 +496,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{
  if(trigger.snapshot().mouse&&(e.buttons&1)===0)trigger.setMouse(false);
  if(document.pointerLockElement===cv){look(e.movementX,e.movementY)}
- else if(drag){look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY}});
+ else if(!MOBILE&&!squadsMode&&!plOK&&!pres&&S.state==='play'&&e.target===cv){if(drag)look(e.clientX-lx,e.clientY-ly);drag=true;lx=e.clientX;ly=e.clientY}else drag=false});
 function look(dx,dy){if(dx||dy)assist.noteLook(performance.now());const k=.0024*(1-S.aim*.45);S.yaw-=dx*k;S.pitch=Math.max(-1.3,Math.min(1.3,S.pitch-dy*k))}
 
 // audio
@@ -699,7 +725,7 @@ function tick(){
   const nx=pos.clone();nx.x+=vel.x*dt;if(!collide(nx))pos.x=nx.x;
   const nz=pos.clone();nz.z+=vel.z*dt;if(!collide(nz))pos.z=nz.z;
   pos.x=Math.max(-32,Math.min(32,pos.x));pos.z=Math.max(-34,Math.min(26,pos.z));
-  stepVertical(dt,keys.Space);if(!perfMoved&&(vel.x||vel.z)){perfMoved=true;perfMark('first-move')}
+  stepVertical(dt,keys.Space||jumpTap);jumpTap=false;if(!perfMoved&&(vel.x||vel.z)){perfMoved=true;perfMark('first-move')}
   bob+=dt*(Math.hypot(vel.x,vel.z)>.4?(keys.ShiftLeft?13:9):0);
   S.aim+=((S.aimHold&&S.reload===0?1:0)-S.aim)*Math.min(1,dt*12);
   if(S.reload>0){S.reload=Math.max(0,S.reload-dt);
@@ -782,11 +808,13 @@ if(MOBILE){
  const {mountTouch}=await riverImport('./river/mobile-controls.js','触控模块');
  window.riverBootStage='挂载触控';
  touch=mountTouch({keys,look,trigger,
+  jump:()=>{if(squadsMode){if(squads&&squads.touchJump)squads.touchJump()}else if(S.state==='play'&&!pres&&!document.hidden)jumpTap=true},
+  canJump:()=>!squadsMode||!squads||!squads.canJump||squads.canJump(),
   fire:()=>{if(!squadsMode&&S.state==='play'&&!pres&&!document.hidden)fire()},
   reload:()=>{if(squadsMode){if(squads&&squads.touchReload)squads.touchReload()}else if(S.state==='play'&&!pres)reload()},
   engage:()=>squadsMode?!!(squads&&squads.touchEngage&&squads.touchEngage()):S.state==='play'&&!pres,
   isActive:()=>squadsMode?!!(squads&&squads.mayTouch&&squads.mayTouch()):S.state==='play'&&!pres});
- const mh=document.querySelector('#menu p');if(mh)mh.textContent='左摇杆移动 · 右侧滑动瞄准 · 开火 / 换弹按钮 · 走过敌人掉落的护甲包可获 +25 护甲（仅本局有效）';
+ const mh=document.querySelector('#menu p');if(mh)mh.textContent='左摇杆移动 · 右侧滑动瞄准 · 开火 / 换弹 / 跳跃按钮 · 走过敌人掉落的护甲包可获 +25 护甲（仅本局有效）';
 }
 tick();
 
