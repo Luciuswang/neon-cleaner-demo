@@ -967,3 +967,7 @@ Riverfall web: verified desktop and mobile-profile daylight, roof-edge and socke
 ## Sync note - 2026-12-04T20:24:57.6661875+08:00
 
 Riverfall fullscreen, separated mouse capture and mobile jump: both host directions passed with updated isolated relay. Public relay guest jump pending owner Tencent login. See docs/tasks/river-input-screen-20261204.md.
+
+## Sync note - 2026-12-04T20:30:24.3971417+08:00
+
+Pages PR 35 live and verified. Desktop capture/fire and fullscreen passed both public host directions; public solo touch and touch host jumps passed. Old relay guest jump and physical iPhone browser UI remain open. Personal SeaTalk delivered both links.

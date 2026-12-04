@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261204T123024Z-fabb7bbb9e",
+  "task_id": "river-input-screen-20261204",
+  "timestamp_utc": "2026-12-04T12:30:24.799052+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Pages PR 35 live and verified. Desktop capture/fire and fullscreen passed both public host directions; public solo touch and touch host jumps passed. Old relay guest jump and physical iPhone browser UI remain open. Personal SeaTalk delivered both links.",
+  "commit_shas": [
+    "2b4abd9fe0d7cebc91c0a050814b93f6be51b5d9"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
