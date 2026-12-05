@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261205T093442Z-c8d626a3fb",
+  "task_id": "biweekly-20261205",
+  "timestamp_utc": "2026-12-05T09:34:42.996833+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Biweekly report 2026-11-22 to 2026-12-05: 47 origin branches, 176 commits, 58 worklog variants. Email awaits direct authorization; private vault preserved.",
+  "commit_shas": [
+    "f2f9af11102248afed8f6f4ccc0949dd0e94464d"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
