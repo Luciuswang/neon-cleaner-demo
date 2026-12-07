@@ -14,20 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-cn-entry-20261207": {
-      "base_commit": "19b792f7c282a60b12ef3a9433c79bdefe5b9c01",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-07T15:30:12.671273+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "experiments/sunbreak-river-v4/room-service",
-        "docs/tasks/river-cn-entry-20261207.md",
-        "experiments/sunbreak-river-v4/tools",
-        "experiments/sunbreak-river-v4/qa/cn-entry-20261207"
-      ],
-      "task_id": "river-cn-entry-20261207",
-      "updated_at": "2026-12-07T07:30:12.671273+00:00"
     }
   },
   "schema": 1
