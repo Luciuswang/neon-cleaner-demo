@@ -979,3 +979,7 @@ Biweekly report 2026-11-22 to 2026-12-05: 47 origin branches, 176 commits, 58 wo
 ## Sync note - 2026-12-07T15:57:37.0829243+08:00
 
 Riverfall mainland entry: pinned 264-file static archive and isolated relay update staged and SHA-256 verified on Tencent Shanghai; local room suite 10/10 and staged solo desktop/touch passed. Production not switched. Get action-time cutover confirmation, validate nginx mapping, then test both public entries, legacy services and cross-device invites before SeaTalk delivery. See docs/tasks/river-cn-entry-20261207.md.
+
+## Sync note - 2026-12-07T18:23:07.2489966+08:00
+
+Riverfall mainland cutover LIVE on youkongwa.com: verified pinned solo and 4v4, unchanged homepage/Mahjong, 24/24 CN HTTP checks and both browser-pair invite directions. Verified guest motion/jump and two humans plus six bots. Cold loads remain slow and isolated network errors occurred; no physical-device or stability certification. Personal SeaTalk links delivered successfully. See docs/tasks/river-cn-entry-20261207.md.
