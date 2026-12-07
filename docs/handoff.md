@@ -983,3 +983,7 @@ Riverfall mainland entry: pinned 264-file static archive and isolated relay upda
 ## Sync note - 2026-12-07T18:23:07.2489966+08:00
 
 Riverfall mainland cutover LIVE on youkongwa.com: verified pinned solo and 4v4, unchanged homepage/Mahjong, 24/24 CN HTTP checks and both browser-pair invite directions. Verified guest motion/jump and two humans plus six bots. Cold loads remain slow and isolated network errors occurred; no physical-device or stability certification. Personal SeaTalk links delivered successfully. See docs/tasks/river-cn-entry-20261207.md.
+
+## Sync note - 2026-12-07T18:58:56.5276140+08:00
+
+Riverfall phone AA and held-fire candidate: local Android and iPhone profiles verified 4x MSAA; guest burst 15 FX / 14 authoritative rounds, zero after release. Not on Tencent yet. See docs/tasks/river-mobile-aa-cadence-20261207.md.

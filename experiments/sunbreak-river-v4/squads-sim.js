@@ -340,14 +340,18 @@ export function createMatch({ waiting = false, fieldGear = true } = {}) {
   }
 
   function weapon(p, wantFire, wantReload, yaw, pitch, dt) {
-    if (p.cooldown > 0) p.cooldown = Math.max(0, p.cooldown - dt);
+    const before=p.cooldown,left=before-dt;
+    p.cooldown=Math.max(0,left);
     if (p.reload > 0) {
       p.reload = Math.max(0, p.reload - dt);
       if (p.reload === 0) p.mag = MAG;
       return;
     }
     if ((wantReload && p.mag < MAG) || p.mag === 0) { p.reload = RELOAD_TIME; return; }
-    if (wantFire && p.cooldown === 0) shoot(p, yaw, pitch);
+    if (wantFire && left<=1e-9) {
+      shoot(p,yaw,pitch);
+      if(before>0)p.cooldown=Math.max(0,FIRE_INTERVAL+left);
+    }
   }
 
   // ----- bots -----

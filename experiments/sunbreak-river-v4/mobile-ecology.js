@@ -12,7 +12,7 @@ const TREE_TRI_BUDGET=300000,MAX_3D_PER_SPECIES=10,MAX_3D_SHRUBS=8,GRASS_TRI_BUD
 // Desktop variant index -> whether it is an upright type; mobile loads and draws only the upright GLB (true heights retained).
 const UPRIGHT_VARIANT=[false,false,false,false,false,false,true,true],GRASS_NODE='wild_upright_a';
 
-export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHeight,riverWidth:rwArg=layoutWidth}){
+export async function buildMobileEcology({T,world,coverage=false,landscapeHeight:lhArg=layoutHeight,riverWidth:rwArg=layoutWidth}){
  const plan=desktop.vegetationPlan();
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),texLoader=new T.TextureLoader();
  const [tree0,tree1,grassB,bb0,bb1]=await Promise.all([
@@ -43,7 +43,7 @@ export async function buildMobileEcology({T,world,landscapeHeight:lhArg=layoutHe
    const src=node.material,leaf=leafTest(src);
    // Only the original albedo+alpha map is kept: one texture per material on iOS.
    const material=new T.MeshLambertMaterial({map:src.map||null,color:src.color?src.color.clone():new T.Color(1,1,1),
-    alphaTest:leaf?.35:0,side:leaf?T.DoubleSide:T.FrontSide});
+    alphaTest:leaf?.35:0,alphaToCoverage:leaf&&coverage,side:leaf?T.DoubleSide:T.FrontSide});
    material.name=src.name;
    if(crown&&leaf){
     // World-oriented crown volume: lit shoulder toward the shared key direction, cool dark core/underside. Vertex-only maths.
@@ -143,7 +143,7 @@ vCrownLight=smoothstep(-.35,.8,crownF)*(.28+.72*smoothstep(.3,.92,min(length(cro
  const quad=new T.PlaneGeometry(1,1);quad.translate(0,.5,0);
  [bb0,bb1].forEach((tex,t)=>{
   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.needsUpdate=true;textures.add(tex);
-  const material=new T.MeshBasicMaterial({map:tex,alphaTest:.4,side:T.DoubleSide,transparent:false,depthWrite:true});
+  const material=new T.MeshBasicMaterial({map:tex,alphaTest:.4,alphaToCoverage:coverage,side:T.DoubleSide,transparent:false,depthWrite:true});
   material.name='mobile-tree-billboard-'+t;
   material.onBeforeCompile=shader=>{
    shader.uniforms.uHaze={value:hazeColor};

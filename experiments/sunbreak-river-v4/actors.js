@@ -8,7 +8,7 @@ const ease=n=>n*n*(3-2*n);
 
 // Display only. The original anchor, hit proxies, weapon/muzzle transforms,
 // life, combat state and AI clocks belong to the caller.
-export async function buildActors({THREE:T,enemies,sunEdge=typeof location!=='undefined'&&new URLSearchParams(location.search).get('mode')!=='squads'}){
+export async function buildActors({THREE:T,enemies,mobileCamera=null,sunEdge=typeof location!=='undefined'&&new URLSearchParams(location.search).get('mode')!=='squads'}){
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const asset=await loader.loadAsync('./assets/soldier/soldier_tac.glb');
  const entries=[];
@@ -54,9 +54,10 @@ export async function buildActors({THREE:T,enemies,sunEdge=typeof location!=='un
        // biased to up-facing shoulder/helmet, eased where direct sun already reads. Driven by the same uniform: no-op at 0.
        (sunEdge?'\nfloat eP=aF/max(fwidth(aF),1e-4);\n'+
        'float eE=(1.-smoothstep(.20,.46,aF))*(1.-smoothstep(1.5,3.2,eP))*(.35+.65*smoothstep(-.25,.55,normal.y));\n'+
-       'reflectedLight.directSpecular+=saturate(uActorShadeLift*2.2)*.62*vec3(1.,.80,.50)*eE*(1.-.45*smoothstep(.05,.45,aD));':'')+'}');
+       'reflectedLight.directSpecular+=saturate(uActorShadeLift*2.2)*.62*vec3(1.,.80,.50)*eE*(1.-.45*smoothstep(.05,.45,aD));'+
+       (mobileCamera?'reflectedLight.indirectDiffuse+=.20*vec3(1.,.17,.10)*smoothstep(.50,.92,1.-aF);':''):'')+'}');
      };
-     m.customProgramCacheKey=function(){return priorKey.call(this)+'|actor-shade-lift|body-dark-v2'+(sunEdge?'|sun-edge-v1':'')};
+     m.customProgramCacheKey=function(){return priorKey.call(this)+'|actor-shade-lift|body-dark-v2'+(sunEdge?'|sun-edge-v1'+(mobileCamera?'|mobile-rim':''):'')};
     }
     m.roughness=Math.max(.56,m.roughness);
     for(const value of Object.values(m))if(value?.isTexture)value.anisotropy=4;
@@ -68,10 +69,18 @@ export async function buildActors({THREE:T,enemies,sunEdge=typeof location!=='un
   enemy.g.traverse(o=>{if(o.isMesh&&!underWeapon(o))o.visible=false});
   enemy.g.add(fit);
   const pose=makePose(T,enemy,root,entries.length);
-  entries.push({pose,scale,meshes,triangles});
+  entries.push({pose,scale,meshes,triangles,fit,enemy});
  }
+ const fr=new T.Frustum(),pm=new T.Matrix4(),sphere=new T.Sphere(undefined,2.0);
  return{
-  update(dt,{live=false,pres=false}={}){for(const a of entries)a.pose.update(dt,live&&!pres)},
+  update(dt,{live=false,pres=false}={}){
+   if(mobileCamera){mobileCamera.updateMatrixWorld();fr.setFromProjectionMatrix(pm.multiplyMatrices(mobileCamera.projectionMatrix,mobileCamera.matrixWorldInverse))}
+   for(const a of entries){
+    if(mobileCamera){a.enemy.g.getWorldPosition(sphere.center);sphere.center.y+=.9;
+     a.fit.visible=a.enemy.g.visible&&fr.intersectsSphere(sphere)}
+    a.pose.update(dt,live&&!pres&&a.fit.visible)
+   }
+  },
   poseStats(){return entries.map(a=>a.pose.stats())},
   info(){return{
    loaded:true,count:entries.length,license:'CC-BY-4.0',author:'DanlyVostok',

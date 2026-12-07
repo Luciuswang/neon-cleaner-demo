@@ -183,7 +183,7 @@ html.touch{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-
 <script src="./river/boot-ui.js" onerror="var s=document.getElementById('bootStatus');if(s)s.innerHTML='启动脚本加载失败。<button class=btn style=pointer-events:auto onclick=location.reload()>重新加载</button>'"></script>
 <script type="module">
 import {TACTICAL_SPAWNS,createTacticalAI,enemyHitBounds} from './river/tactical-ai.js';
-import {SHOT_INTERVAL_MS,RELOAD_SECONDS,RELOAD_CUES,reloadProgress,controlTarget,createTrigger} from './river/combat-controls.js';
+import {cadenceStep,RELOAD_SECONDS,RELOAD_CUES,reloadProgress,controlTarget,createTrigger} from './river/combat-controls.js';
 import {createShotFeedbackAdapter} from './river/shot-feedback-event.js';
 import {createAimAssist,actorCenter} from './river/aim-assist.js';
 const riverPre=new Map();
@@ -221,9 +221,29 @@ const app=document.getElementById('app');
 const ua=navigator.userAgent,tp=navigator.maxTouchPoints||0;
 const MOBILE=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&tp>1)||(tp>0&&matchMedia('(pointer:coarse)').matches);
 const MOBILEQA=MOBILE&&new URLSearchParams(location.search).get('mobileqa')==='1';
-const mobPR=()=>Math.max(0.1,Math.min(1,devicePixelRatio||1,840/Math.max(innerWidth,innerHeight,1)));
+const edgeLevels=[720,840,1008,1200,1440];
+let edgeLevel=2,frameMean=20,slowMs=0,fastMs=0,lastScaleChange=-Infinity,upAfter=0;
+const mobPR=()=>Math.min(devicePixelRatio||1,edgeLevels[edgeLevel]/Math.max(app.clientWidth||innerWidth,app.clientHeight||innerHeight,1));
 let touch=null,mobFrames=0,mobDraws=0,mobTris=0;
-const rnd=new THREE.WebGLRenderer({antialias:!MOBILE,powerPreference:'high-performance',preserveDrawingBuffer:MOBILE?MOBILEQA:true});
+const rendererOptions={antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:MOBILE?MOBILEQA:true};
+let rnd;
+try{rnd=new THREE.WebGLRenderer(rendererOptions)}catch(err){
+ if(!MOBILE)throw err;
+ rnd=new THREE.WebGLRenderer({...rendererOptions,antialias:false});
+}
+const gl=rnd.getContext(),samples=gl.getContextAttributes()?.antialias?(gl.getParameter(gl.SAMPLES)||0):0;
+if(MOBILE&&!samples)edgeLevel=3;
+function mobileScale(ms,live){
+ if(!MOBILE)return;
+ if(!live||document.hidden||!(ms>0&&ms<=500)){slowMs=fastMs=0;return}
+ const now=performance.now();if(now-lastScaleChange<1800)return;
+ frameMean+=(ms-frameMean)*.1;
+ slowMs=frameMean>24?slowMs+ms:0;fastMs=frameMean<18?fastMs+ms:0;
+ if(slowMs>=1500&&edgeLevel>0){edgeLevel--;upAfter=now+30000}
+ else if(fastMs>=5000&&edgeLevel<edgeLevels.length-1&&now>upAfter)edgeLevel++;
+ else return;
+ lastScaleChange=now;slowMs=fastMs=0;frameMean=20;rnd.setPixelRatio(mobPR());
+}
 rnd.setPixelRatio(MOBILE?mobPR():Math.min(devicePixelRatio,2));rnd.setSize(innerWidth,innerHeight);
 rnd.shadowMap.enabled=!MOBILE;rnd.shadowMap.type=THREE.PCFSoftShadowMap;
 if(MOBILE)rnd.info.autoReset=false; // mobile loop must call rnd.info.reset() once per frame before both passes
@@ -409,7 +429,7 @@ const keys={};
 const trigger=createTrigger();
 let reloadCuePhase=0;
 let jumpTap=false; // solo jump latch: a tap shorter than one frame still jumps once
-const fireStats={count:0,times:[]};
+const fireStats={count:0,times:[],squadFeedback:0};
 addEventListener('keydown',e=>{if(controlTarget(e.target))return;keys[e.code]=true;
  if(e.code==='KeyV')toggleStyle();
  if(e.code==='KeyP')togglePause();
@@ -421,7 +441,7 @@ addEventListener('keydown',e=>{if(controlTarget(e.target))return;keys[e.code]=tr
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF')trigger.setKeyboard(false)},true);
 let pres=false,plOK=true;
-function clearKeys(){jumpTap=false;for(const k in keys)keys[k]=false;trigger.clear();drag=false;S.aimHold=false;if(touch)touch.reset()}
+function clearKeys(){jumpTap=false;for(const k in keys)keys[k]=false;trigger.clear();S.carry=false;drag=false;S.aimHold=false;if(touch)touch.reset()}
 addEventListener('blur',()=>{clearKeys();if(!squadsMode&&S.state==='play'&&!pres){S.state='pause';showMenu('继续作战')}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearKeys();if(!squadsMode&&S.state==='play'&&!pres){S.state='pause';showMenu('继续作战')}}});
 addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')clearKeys()},true);
@@ -550,9 +570,13 @@ function gearPickup(dt){
 function gearAbsorb(n){const a=Math.min(gearShield,n);if(a>0){gearShield-=a;if(gearShield<.001)gearShield=0;gearHUD()}return n-a}
 function gearReset(){gearDrops=[];gearShield=0;gearNoteT=0;try{gearView?.clear()}catch(err){console.error(err)}gearHUD()}
 addEventListener('pagehide',()=>gearReset());
-function fire(){
- if(squadsMode||S.state!=='play'||pres||document.hidden||S.mag<=0||S.reload>0||performance.now()<(S.next||0))return;
- const now=performance.now();S.next=now+SHOT_INTERVAL_MS;S.mag--;recoil=1;muz.intensity=5;snd('shot');updHUD();
+function fire(held=true){
+ const now=performance.now(),ready=!squadsMode&&S.state==='play'&&!pres&&!document.hidden&&S.mag>0&&S.reload<=0;
+ const n=cadenceStep(S,now,held,ready);
+ for(let i=0;i<n&&S.mag>0&&S.state==='play';i++)fireShot(now,i===0);
+}
+function fireShot(now,fx){
+ S.mag--;if(fx){recoil=1;muz.intensity=5;snd('shot')}updHUD();
  fireStats.count++;if(fireStats.count===1)perfMark('first-fire');fireStats.times.push(now);if(fireStats.times.length>120)fireStats.times.shift();
  tactical?.playerShot(pos);
  cam.getWorldDirection(tmp);
@@ -566,8 +590,7 @@ function fire(){
   const p=ray.ray.intersectBox(b,new THREE.Vector3());
   if(p){const d=p.distanceTo(cam.position);if(d<bd){bd=d;best=e}}}
  const end=cam.position.clone().add(dir.multiplyScalar(Math.min(bd,140)));
- tracer(end);
- visual?.shot(shotFeedback.event({cam,gun,wall,best,end,direction:dir}));
+ if(fx){tracer(end);visual?.shot(shotFeedback.event({cam,gun,wall,best,end,direction:dir}))}
  if(best){best.hp-=Math.random()<.22?60:28;snd('hit');tactical?.hit(best);
   if(best.hp<=0){best.alive=false;gearDrop(best);best.g.rotation.x=-1.4;best.g.position.y=.35;S.kills++;updHUD();
    if(S.kills>=6){S.state='win';cancelReload();gearReset();showOver('任务完成','全部 6 名敌对单元已清除。')}}}
@@ -705,8 +728,9 @@ const clock=new THREE.Clock();
 function tick(){
  requestAnimationFrame(tick);
  if(FP)FP.begin();
- const dt=Math.min(clock.getDelta(),.05);
+ const realDelta=clock.getDelta(),dt=Math.min(realDelta,.05);
  const live=S.state==='play'&&!pres;if(!live)assist.clear();
+ mobileScale(realDelta*1000,live);
  if(touch)touch.update(dt);
  sound.setScene(live,[pos.x,pos.y,pos.z],S.yaw);
  if(squads){if(FP)FP.s();squads.frame(dt);if(FP)FP.e(0)}
@@ -716,7 +740,7 @@ function tick(){
   if(keys.ArrowLeft)S.yaw+=1.8*dt;if(keys.ArrowRight)S.yaw-=1.8*dt;
   if(keys.ArrowUp)S.pitch=Math.min(1.3,S.pitch+1.3*dt);if(keys.ArrowDown)S.pitch=Math.max(-1.3,S.pitch-1.3*dt);
   {const lookNow=performance.now();if((!!keys.ArrowLeft!==!!keys.ArrowRight)||(!!keys.ArrowUp!==!!keys.ArrowDown))assist.noteLook(lookNow);const a=assist.update({dt,now:lookNow,origin:pos,yaw:S.yaw,pitch:S.pitch});S.yaw=a.yaw;S.pitch=a.pitch}
-  if(trigger.held)fire();
+  fire(trigger.held);
   const sp=(keys.ShiftLeft||keys.ShiftRight?7.4:4.2)*(S.aim>.5?.55:1);
   let fx=(keys.KeyW?1:0)-(keys.KeyS?1:0),sx=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   const l=Math.hypot(fx,sx)||1;fx/=l;sx/=l;
@@ -787,7 +811,7 @@ if(squadsMode){
   const {mountSquads}=await riverImport('./river/squads-view.js','4v4 大厅');
   squads=await mountSquads({THREE,scene,S,pos,cam,gun,enemies,keys,trigger,snd,lockReq,clearKeys,updHUD,initAudio,onShot({local,actor,player}){
    if(!local){if(actor&&player)snd('enemy',[player.x,player.y+1.5,player.z]);return}
-   recoil=1;muz.intensity=5;snd('shot');
+   fireStats.squadFeedback++;recoil=1;muz.intensity=5;snd('shot');
    if(FP)FP.shot();cam.getWorldDirection(tmp);ray.set(cam.position,tmp);ray.far=140;
    let end=null,wall=null;try{wall=ray.intersectObjects(solids,false)[0]||null;end=wall?.point||null}catch(err){}end=end||cam.position.clone().addScaledVector(tmp,140);try{shotFeedback.event({cam,gun,wall,best:null,end,direction:tmp})}catch(err){console.error(err)}
    end=end||cam.position.clone().addScaledVector(tmp,140);
@@ -802,7 +826,7 @@ if(squadsMode){
  }
 }
 addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat)visual.cycleWeather()});
-Object.defineProperty(window,'riverMobileStats',{writable:false,configurable:false,value:()=>({frames:mobFrames,draws:mobDraws,triangles:mobTris,x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),yaw:+S.yaw.toFixed(3),mag:S.mag,reload:S.reload,state:S.state,profile:MOBILE?'mobile':'desktop'})});
+Object.defineProperty(window,'riverMobileStats',{writable:false,configurable:false,value:()=>({frames:mobFrames,draws:mobDraws,triangles:mobTris,msaaSamples:samples,buffer:[rnd.domElement.width,rnd.domElement.height],shots:fireStats.count,squadFeedback:fireStats.squadFeedback,x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),yaw:+S.yaw.toFixed(3),mag:S.mag,reload:S.reload,state:S.state,profile:MOBILE?'mobile':'desktop'})});
 if(MOBILE){
  window.riverBootStage='触控模块 / river/mobile-controls.js';
  const {mountTouch}=await riverImport('./river/mobile-controls.js','触控模块');
@@ -824,7 +848,7 @@ window.demoQA={snapshot(){return{
  camera:{x:+cam.position.x.toFixed(2),y:+cam.position.y.toFixed(2),z:+cam.position.z.toFixed(2),yaw:+S.yaw.toFixed(3),pitch:+S.pitch.toFixed(3)},
  enemies:enemies.map((e,i)=>({i,alive:e.alive,hp:Math.max(0,Math.round(e.hp)),x:+e.g.position.x.toFixed(2),y:+e.g.position.y.toFixed(2),z:+e.g.position.z.toFixed(2),mode:e.tactical?.mode,stance:e.tactical?.stance})),tactical:tactical?.info()};},
  setStyle(i){si=i%2;applyStyle()},pause(){togglePause()}};
-const gl=rnd.getContext(),debugRenderer=gl.getExtension('WEBGL_debug_renderer_info');
+const debugRenderer=gl.getExtension('WEBGL_debug_renderer_info');
 const rendererName=debugRenderer?gl.getParameter(debugRenderer.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
 const qaWrite=()=>{document.body.dataset.qa=JSON.stringify({...window.demoQA.snapshot(),presentation:pres,reloading:S.reload,renderer:rendererName,viewport:[innerWidth,innerHeight]})};qaWrite();
 // data-qa 周期写入：单人模式、自动化（navigator.webdriver）以及带 qa/cloudqa/mobileqa 参数的页面保持原有 200ms 行为。

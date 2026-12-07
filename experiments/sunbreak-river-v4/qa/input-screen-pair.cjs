@@ -84,6 +84,16 @@ async function mob(c,slot,F){
  if(!both&&!disabled)F.push('joystick and jump were not held simultaneously');
  if(range<.2)F.push('joystick produced no authoritative movement');
  if(auth[slot].shots!==s0)F.push('touch move/jump fired');
+ let burst=null;
+ if(A.includes('burst')){
+  const btn=await f.locator('#rf-fire').boundingBox(),pt={id:3,x:btn.x+btn.width/2,y:btn.y+btn.height/2};
+  const read=()=>f.evaluate(()=>window.riverMobileStats().squadFeedback),initial=await read(),base=auth[slot].shots;
+  await send('touchStart',[pt]);await delay(1450);await send('touchEnd',[]);
+  const endFx=await read();await fresh(4);const after=await read();
+  burst={feedback:endFx-initial,authority:auth[slot].shots-base,afterRelease:after-endFx};
+  if(burst.feedback<6||burst.authority<6||(c.role==='guest'&&burst.afterRelease!==0))F.push('unexpected phone burst: '+JSON.stringify(burst));
+  console.log('phone burst',JSON.stringify(burst));
+ }
  const gated=c.role==='guest'&&!relay.seen&&disabled&&apex<.15;
  if(!gated){if(Math.abs(rel[0])>.08)F.push('phone not grounded before jump');if(apex<.15)F.push('no authoritative jump apex above ground');if(Math.abs(end)>.08)F.push('phone did not land back on ground')}
  return{simultaneous:both,range:+range.toFixed(2),start:+rel[0].toFixed(3),apex:+apex.toFixed(3),end:+end.toFixed(3),samples:pts.length,jump:gated?'unsupported-old-relay-expected':'authoritative'};

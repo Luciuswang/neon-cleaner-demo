@@ -54,7 +54,7 @@ export async function buildWorld(ctx){
 
  // Sky: offline LDR backdrop, plus a PMREM environment from a 256px downsample.
  const weaponLoad=early('武器',()=>buildWeapon({THREE:T,gun,gscene,cam,scene,sun,amb,solids}));
- const actorsLoad=early('角色',()=>buildActors({THREE:T,enemies}));
+ const actorsLoad=early('角色',()=>buildActors({THREE:T,enemies,mobileCamera:cam}));
  const terrainLoad=early('地形',()=>buildMobileTerrain({T,rnd,world,solids}));
  const look=await stage('天空',async()=>{
   let sky;
@@ -197,7 +197,8 @@ export async function buildWorld(ctx){
   // colour for its haze that it sampled when it ran before applyDaylight.
   const started=performance.now(),staging=new T.Group();staging.name='mobile-ecology-staging';staging.fog=ecologyFog;
   try{
-   const built=await buildMobileEcology({T,world:staging});
+   const gl=rnd.getContext();
+   const built=await buildMobileEcology({T,world:staging,coverage:!!gl.getContextAttributes()?.antialias});
    if(typeof built?.info!=='function')throw new Error('buildMobileEcology must return {info}');
    ecology=built;ecologyQueue=[...staging.children];ecologyState.total=ecologyQueue.length;
    ecologyState.ms=Math.round(performance.now()-started);stages.push({label:'生态(延迟)',ms:ecologyState.ms,deferred:true});

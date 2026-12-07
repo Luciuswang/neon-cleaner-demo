@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261207T105908Z-90e78142b0",
+  "task_id": "river-mobile-aa-cadence-20261207",
+  "timestamp_utc": "2026-12-07T10:59:08.708963+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall: antialias mobile rendering and stabilize held fire",
+  "commit_shas": [
+    "0a94f997b66f826b5dbb383c1f55e3705c4c39cd"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

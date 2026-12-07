@@ -1,5 +1,6 @@
 const connectRoom = async (...a) => (await import('./squads-net.js')).connectRoom(...a);
 import {connectCloud} from './squads-cloud.js';
+import {SHOT_INTERVAL_MS} from './combat-controls.js';
 import {createMatch, predictMove, SIM_WALK, SIM_SPRINT, SIM_JUMP, SIM_GRAVITY} from './squads-sim.js';
 
 // Riverfall online squads view (4v4, one life per round, friendly prototype).
@@ -131,6 +132,8 @@ export function mountSquads(o) {
   const PC = (() => { try { const ua = navigator.userAgent, tp = navigator.maxTouchPoints || 0; return !(/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && tp > 1) || (tp > 0 && matchMedia('(pointer:coarse)').matches)); } catch (e) { return true; } })();
   // Cloud-guest only: cosmetic local prediction (pred) and snapshot interpolation; no gameplay authority.
   let pred = null, snapAt = 0;
+  const fp={next:0,ahead:0,oldest:0,muted:false,mag:0,player:null};
+  function resetFireFx(){Object.assign(fp,{next:0,ahead:0,oldest:0,muted:false,mag:0,player:null})}
   // Jump: jumpSeq is a monotonic press counter sent with every input (held or neutral); hop* is the cloud-guest cosmetic arc.
   let jumpSeq = 0, hopV = 0, hopAir = 0;
   const cloudGuest = () => !!session && !session.localPractice && session.role !== 'host' && H2_RE.test(String(session.room || ''));
@@ -536,7 +539,7 @@ export function mountSquads(o) {
     gen++;
     clearTimeout(neutralTimer);
     if (session) { try { session.close(); } catch (e) {} }
-    session = null; pred = null; mySlot = -1; watchSlot = -1; engaged = false; camSnap = true;
+    session = null; pred = null; resetFireFx(); mySlot = -1; watchSlot = -1; engaged = false; camSnap = true;
     lobbyOn = false; partyKey = ''; root.dataset.phase = ''; root.dataset.slot = ''; root.dataset.round = '';
     if (!keepFinal) { snap = null; finalShown = false; }
     clearInterval(keepTimer); keepTimer = 0; hostRoom = ''; netMsg.textContent = '';
@@ -614,6 +617,7 @@ export function mountSquads(o) {
   function onState(s, slot) {
     if (!s || !Array.isArray(s.players)) return;
     if (s.phase === 'lobby') {
+      resetFireFx();
       const wasEngaged = engaged;
       snap = s; mySlot = slot; lobbyOn = true; S[stateKey] = 'menu';
       engaged = false; holdFire = false; pending = false; hover = false; clearTimeout(pendT); engageBox.hidden = true;
@@ -653,11 +657,14 @@ export function mountSquads(o) {
       if (!Number.isInteger(i) || i < 0 || i >= SLOTS) continue;
       let r = R[i];
       const fresh = !r || reset || (r.hp <= 0 && p.hp > 0);
+      if(fresh&&i===mySlot)resetFireFx();
       if (!r) r = R[i] = {x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hp: 0, shots: p.shots | 0};
       else if (p.shots > r.shots) {
         const e = enemies[i];
         if (e && e.tactical && typeof e.tactical.recoil === 'number') e.tactical.recoil = 1;
-        try { onShot && onShot({local: i === mySlot, actor: e, player: p}); } catch (err) {}
+        const predictedGuest=i===mySlot&&!PC&&cloudGuest();
+        if(predictedGuest){fp.ahead=Math.max(0,fp.ahead-((p.shots|0)-r.shots));fp.oldest=now}
+        else try { onShot && onShot({local: i === mySlot, actor: e, player: p}); } catch (err) {}
       }
       r.shots = p.shots | 0;
       const ox = cg && r.dur ? r.tx : r.x, oz = cg && r.dur ? r.tz : r.z;
@@ -676,6 +683,8 @@ export function mountSquads(o) {
     snap = s;
     const me = s.players.find(p => p.slot === mySlot);
     if (me) {
+      if(me.reload>0||me.mag>fp.mag)fp.ahead=0;
+      fp.mag=me.mag|0;fp.player=me;
       if ('hp' in S) S.hp = me.hp;
       if ('ammo' in S) S.ammo = me.mag;
       if ('mag' in S) S.mag = me.mag;
@@ -774,6 +783,7 @@ export function mountSquads(o) {
     const l = Math.hypot(dx, dz); if (l > 1e-6) { dx /= l; dz /= l; } else { dx = 0; dz = 0; }
     const t = trig(); if (!t) holdFire = false;
     const reload = reloadLatch; reloadLatch = false;
+    if(reload&&!PC&&cloudGuest()&&fp.mag<30)fp.next=Math.max(fp.next,performance.now()+700);
     return {dx, dz, yaw: wrapA(yaw), pitch: getPitch(), jumpSeq, fire: t && !holdFire, reload, sprint: !!K('ShiftLeft', 'ShiftRight', 'Shift', 'shift')};
   }
   function disengage() {
@@ -928,9 +938,9 @@ export function mountSquads(o) {
       if (e.wg2 && e.wg2.rotation) e.wg2.rotation.x = -r.pitch;
       if (markers[i]) markers[i].visible = live;
       const on = live && !!me && r.team !== me.team && (snap.phase === 'warmup' || snap.phase === 'live');
-      const ol = outlines[i] || buildOutline(i, e);
+      const ol = outlines[i] || (on ? buildOutline(i, e) : null);
       if (ol) {
-        if (on) outlinePx.value.set(5 / window.innerWidth, 5 / window.innerHeight); // 2.5 CSS px
+        if (on) {const w=PC?5:6.4;outlinePx.value.set(w / window.innerWidth,w / window.innerHeight)}
         for (let j = 0; j < ol.length; j++) ol[j].visible = on;
       }
       const rim = rims[i] || (on ? buildRim(i, e) : null); // friendlies are never cloned
@@ -939,6 +949,17 @@ export function mountSquads(o) {
 
     // cloud-guest cosmetic prediction of the local actor (display only)
     const pnow = performance.now();
+    if(!PC&&cloudGuest()){
+      const held=trig();
+      if(!held)fp.muted=false;
+      if(fp.ahead&&pnow-fp.oldest>1500){fp.muted=held;fp.ahead=0}
+      if(held&&!fp.muted&&!holdFire&&!reloadLatch&&engaged&&alive&&snap.phase==='live'&&
+        !document.hidden&&pnow-snapAt<1200&&fp.player&&!fp.player.reload&&fp.mag>fp.ahead&&pnow>=fp.next){
+        fp.next=Math.max(pnow-SHOT_INTERVAL_MS*.45,fp.next)+SHOT_INTERVAL_MS;
+        if(!fp.ahead)fp.oldest=pnow;fp.ahead++;
+        try{onShot?.({local:true,predicted:true,actor:enemies[mySlot],player:fp.player})}catch(err){}
+      }else if(!held)fp.next=Math.max(fp.next,pnow);
+    }
     if (pred && !me) pred = null;
     let mv = null;
     if (me && cloudGuest() && engaged && alive && snap.phase === 'live' && !document.hidden && pnow - snapAt < 1500) mv = moveKeys();
