@@ -1,4 +1,4 @@
-const ORIGINS = new Set(['https://luciuswang.github.io', 'http://127.0.0.1:5190', 'http://localhost:5190']);
+const ORIGINS = new Set(['https://luciuswang.github.io', 'https://youkongwa.com', 'http://127.0.0.1:5190', 'http://localhost:5190']);
 const MAX_BODY = 16384, CAP = 64, RATE = 12, HARD = 72e5, IDLE = 18e4, GUEST_IDLE = 9e4, HOST_GRACE = 15e4, MIN_GAP = 80;
 const TOKEN = /^[0-9a-f]{64}$/, ROOM = /^rf4-h2-[0-9a-f]{32}$/, PHASE = /^[a-z][a-z_]{0,15}$/, TAU = Math.PI * 2;
 const KEYS = {

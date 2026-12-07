@@ -975,3 +975,7 @@ Pages PR 35 live and verified. Desktop capture/fire and fullscreen passed both p
 ## Sync note - 2026-12-05T17:34:42.3236242+08:00
 
 Biweekly report 2026-11-22 to 2026-12-05: 47 origin branches, 176 commits, 58 worklog variants. Email awaits direct authorization; private vault preserved.
+
+## Sync note - 2026-12-07T15:57:37.0829243+08:00
+
+Riverfall mainland entry: pinned 264-file static archive and isolated relay update staged and SHA-256 verified on Tencent Shanghai; local room suite 10/10 and staged solo desktop/touch passed. Production not switched. Get action-time cutover confirmation, validate nginx mapping, then test both public entries, legacy services and cross-device invites before SeaTalk delivery. See docs/tasks/river-cn-entry-20261207.md.

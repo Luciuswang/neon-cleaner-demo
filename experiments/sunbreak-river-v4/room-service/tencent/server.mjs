@@ -8,7 +8,7 @@ import { roomApi } from '../room-api.mjs';
 process.umask(0o077);
 const HOST = '127.0.0.1';
 const MAX_BODY = 16 * 1024;
-const PROD_ORIGIN = 'https://luciuswang.github.io';
+const PROD_ORIGINS = new Set(['https://luciuswang.github.io', 'https://youkongwa.com']); // exact match only
 const LOCAL_QA = process.env.RIVER_LOCAL_QA === '1';
 const MIGRATION = '0000_aberrant_red_wolf.sql';
 
@@ -68,7 +68,7 @@ const d1 = {
 };
 
 function originAllowed(o) {
-  if (o === PROD_ORIGIN) return true;
+  if (PROD_ORIGINS.has(o)) return true;
   if (!LOCAL_QA) return false;
   try {
     const u = new URL(o);

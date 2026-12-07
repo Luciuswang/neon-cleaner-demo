@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const SERVER = fileURLToPath(new URL('./server.mjs', import.meta.url));
 const PROD = 'https://luciuswang.github.io';
+const CN = 'https://youkongwa.com';
 const children = new Set();
 const dirs = [];
 const tok = () => randomBytes(32).toString('hex');
@@ -202,6 +203,56 @@ test('riverfall room service', async (t) => {
     const hz = await fetch('http://127.0.0.1:' + port + '/healthz');
     assert.equal(hz.status, 200); assert.equal(hz.headers.get('access-control-allow-origin'), null);
     if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(dir, 'rooms.sqlite')).mode & 0o077, 0);
+  });
+
+  await t.test('CN origin: preflight, create, join, host start, close; near-miss origins rejected', async () => {
+    const url = 'http://127.0.0.1:' + port + '/api/room';
+    const pre = await fetch(url, { method: 'OPTIONS', headers: { Origin: CN, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
+    await pre.arrayBuffer();
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get('access-control-allow-origin'), CN);
+    assert.match(pre.headers.get('access-control-allow-methods') || '', /POST/);
+    assert.match(pre.headers.get('access-control-allow-headers') || '', /content-type/i);
+    assert.equal(pre.headers.get('vary'), 'Origin');
+
+    const ch = tok(); const cg = tok();
+    const c = await call(port, { op: 'create', token: ch }, CN);
+    assert.equal(c.status, 200); assert.equal(c.acao, CN); assert.equal(c.json.member, 0);
+    const cr = c.json.room;
+    assert.match(cr, /^rf4-h2-[0-9a-f]{32}$/);
+    let closed = false;
+    try {
+      const j = await call(port, { op: 'join', room: cr, token: cg }, CN);
+      assert.equal(j.status, 200); assert.equal(j.acao, CN); assert.equal(j.json.room, cr); assert.equal(j.json.member, 1);
+      const gs = await call(port, { op: 'start', room: cr, token: cg }, CN);
+      assert.equal(gs.status, 403, 'guest must not start'); assert.equal(gs.acao, CN);
+      const hs = await call(port, { op: 'start', room: cr, token: ch }, CN);
+      assert.equal(hs.status, 200); assert.equal(hs.acao, CN); assert.equal(hs.json.started, true);
+
+      // Exact match only: scheme, www, subdomain, suffix/prefix spoof, port, slash, dot and case variants are all refused.
+      const rejected = [
+        'http://youkongwa.com', 'https://www.youkongwa.com', 'https://a.youkongwa.com', 'http://www.youkongwa.com',
+        'https://youkongwa.com.evil.example', 'https://evilyoukongwa.com', 'https://youkongwa.com:443',
+        'https://youkongwa.com/', 'https://youkongwa.com.', 'https://YOUKONGWA.com',
+        'http://luciuswang.github.io', 'https://luciuswang.github.io.evil.example', 'null'
+      ];
+      for (const o of rejected) {
+        const p = await call(port, null, o, 'OPTIONS');
+        assert.equal(p.status, 403, 'preflight ' + o); assert.equal(p.acao, null, 'preflight acao ' + o);
+        const r = await call(port, { op: 'create', token: tok() }, o);
+        assert.equal(r.status, 403, 'create ' + o); assert.equal(r.acao, null, 'create acao ' + o);
+        assert.equal(r.json.code, 'origin');
+      }
+      const sj = await call(port, { op: 'join', room: cr, token: tok() }, 'https://www.youkongwa.com');
+      assert.equal(sj.status, 403); assert.equal(sj.acao, null);
+
+      const bye = await call(port, { op: 'leave', room: cr, token: ch }, CN);
+      closed = true;
+      assert.equal(bye.status, 200); assert.equal(bye.acao, CN); assert.equal(bye.json.left, true);
+      assert.equal((await call(port, { op: 'join', room: cr, token: cg }, CN)).status, 404);
+    } finally {
+      if (!closed) { try { await call(port, { op: 'leave', room: cr, token: ch }, CN); } catch {} }
+    }
   });
 
   await t.test('invalid port refused', async () => {
