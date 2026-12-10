@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261210T115912Z-4f30d040ee",
+  "task_id": "river-cn-aa-release-20261210",
+  "timestamp_utc": "2026-12-10T11:59:12.518244+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Final cold guest error identified a failed mobile terrain pebble texture fetch. Resolved public URL returned HTTP 200 with manifest-matching bytes separately; investigate transient request failure and decouple cosmetic detail from boot.",
+  "commit_shas": [
+    "bd4cc23db23dbad5d3d08cd8362faf3fc6a747c3"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

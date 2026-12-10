@@ -991,3 +991,7 @@ Riverfall phone AA and held-fire candidate: local Android and iPhone profiles ve
 ## Sync note - 2026-12-10T19:57:32.3050856+08:00
 
 Riverfall mainland static e1100c60e439 is live. Public iPhone/Android-profile solo MSAA and held fire passed; extended public PC-host invite opened on guest but guest cold scene load failed, no two-client live verdict. Two links and caveat sent by personal SeaTalk. Next: trace guest cold-load requests. Unrelated private UE vault preserved and not synced.
+
+## Sync note - 2026-12-10T19:59:12.1182029+08:00
+
+Final cold guest error identified a failed mobile terrain pebble texture fetch. Resolved public URL returned HTTP 200 with manifest-matching bytes separately; investigate transient request failure and decouple cosmetic detail from boot.
