@@ -995,3 +995,7 @@ Riverfall mainland static e1100c60e439 is live. Public iPhone/Android-profile so
 ## Sync note - 2026-12-10T19:59:12.1182029+08:00
 
 Final cold guest error identified a failed mobile terrain pebble texture fetch. Resolved public URL returned HTTP 200 with manifest-matching bytes separately; investigate transient request failure and decouple cosmetic detail from boot.
+
+## Sync note - 2026-12-10T20:44:50.2881274+08:00
+
+Tencent Riverfall 1e42e8287f42 is live. Optional riverbed failure no longer blocks mobile. Public PC-ready-first then Android guest: 2 humans + 6 AI, manual start, 11 host-confirmed shots; guest cold readiness 151.8 s. Concurrent cold pair timed out, transient room and asset errors remain. Personal SeaTalk delivered both URLs. Next: playable-first streaming and cold invite timings. Private UE vault preserved, not synced.

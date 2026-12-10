@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261210T124450Z-f91e554397",
+  "task_id": "river-dorm-pebble-20261210",
+  "timestamp_utc": "2026-12-10T12:44:50.735540+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Tencent Riverfall 1e42e8287f42 is live. Optional riverbed failure no longer blocks mobile. Public PC-ready-first then Android guest: 2 humans + 6 AI, manual start, 11 host-confirmed shots; guest cold readiness 151.8 s. Concurrent cold pair timed out, transient room and asset errors remain. Personal SeaTalk delivered both URLs. Next: playable-first streaming and cold invite timings. Private UE vault preserved, not synced.",
+  "commit_shas": [
+    "1e42e8287f42e16e2ccaf3fdd9535afe2d646ad0"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

@@ -1,0 +1,52 @@
+{
+  "release": "1e42e8287f42e16e2ccaf3fdd9535afe2d646ad0",
+  "riverJsSha256": "f505f8376a7d22e9aa0b1acd6b63979534527544f3e2e4205447017d6619f428",
+  "manifestSha256": "2ab8d92500fd924d9ef71b6975051347a576f3f06a5b134ca8445b75b737422c",
+  "faultInjectedCandidate": {
+    "staticFilesFromLocalCandidate": 236,
+    "realTencentRoomAPI": true,
+    "blockedGuestPebbleGETs": 2,
+    "readySeconds": 23.0,
+    "sameRoundSeconds": 32.5,
+    "humanSeats": 2,
+    "allSeats": 8,
+    "heldMs": 1520,
+    "guestEffects": 15,
+    "hostConfirmed": 14,
+    "queuedAtRelease": 4,
+    "drainMs": 348,
+    "postDrainShots": 0,
+    "postReleaseEffects": 0,
+    "oneGuestRoom404Observed": true
+  },
+  "publicBothCold": {
+    "interception": false,
+    "pass": false,
+    "guestReadyTimeoutSeconds": 260,
+    "hostFarTreeError": "ERR_CONTENT_LENGTH_MISMATCH",
+    "guestRoom404s": 1,
+    "sameRoundVerified": false
+  },
+  "publicHostFirst": {
+    "interception": false,
+    "sameRoundVerified": true,
+    "hostReadySeconds": 88.1,
+    "guestPageOpenSeconds": 89.7,
+    "bothReadySeconds": 241.5,
+    "bothLiveSeconds": 249.9,
+    "humanSeats": 2,
+    "allSeats": 8,
+    "heldMs": 1521,
+    "guestEffects": 15,
+    "hostConfirmed": 11,
+    "queuedAtRelease": 4,
+    "drainMs": 1121,
+    "postDrainShots": 0,
+    "postReleaseEffects": 0,
+    "strictBrowserErrorFree": false,
+    "hostRoom429s": 1,
+    "guestRoom404s": 1,
+    "hostWildGrassError": "ERR_CONTENT_LENGTH_MISMATCH"
+  },
+  "physicalDevice": false
+}

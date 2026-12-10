@@ -1,0 +1,33 @@
+{
+  "phase": "river-pebble-deploy-1210",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4829,
+    "cache_read_input_tokens": 3247,
+    "output_tokens": 14916,
+    "output_tokens_details": {
+      "thinking_tokens": 8535
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 4829
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 0.6455954000000002,
+  "utc": "2026-12-10T12:31:23.1668766Z",
+  "result": "success"
+}
