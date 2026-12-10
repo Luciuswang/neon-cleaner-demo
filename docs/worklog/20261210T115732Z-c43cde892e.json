@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261210T115732Z-c43cde892e",
+  "task_id": "river-cn-aa-release-20261210",
+  "timestamp_utc": "2026-12-10T11:57:32.795234+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall mainland static e1100c60e439 is live. Public iPhone/Android-profile solo MSAA and held fire passed; extended public PC-host invite opened on guest but guest cold scene load failed, no two-client live verdict. Two links and caveat sent by personal SeaTalk. Next: trace guest cold-load requests. Unrelated private UE vault preserved and not synced.",
+  "commit_shas": [
+    "e1100c60e43974405c164db1fd91a392ca788dab"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

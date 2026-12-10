@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10",
+  "url": "https://youkongwa.com/sunbreak/river/",
+  "source": "e1100c60e43974405c164db1fd91a392ca788dab",
+  "probe": "qa/mobile-aa-play.cjs",
+  "physicalDevice": false,
+  "profiles": [
+    {"engine": "WebKit", "profile": "iPhone landscape", "state": "play", "msaaSamples": 4, "bufferBefore": [1008,459], "bufferActive": [840,383], "holdMs": 1475, "shotsDuringHold": 15, "shotsAfterReleaseWindow": 15, "frameP50Ms": 39, "frameP95Ms": 87, "errors": []},
+    {"engine": "Chromium", "profile": "Android landscape", "state": "play", "msaaSamples": 4, "bufferBefore": [1008,420], "bufferActive": [1008,420], "holdMs": 1455, "shotsDuringHold": 16, "shotsAfterReleaseWindow": 16, "frameP50Ms": 16.7, "frameP95Ms": 16.8, "errors": []}
+  ],
+  "releaseObservationMs": 450,
+  "limitations": "Short holds on desktop-hosted emulated browser profiles, not phone GPU or full-match performance, visual or thermal certification."
+}
