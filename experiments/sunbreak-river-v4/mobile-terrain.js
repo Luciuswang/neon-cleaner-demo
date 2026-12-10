@@ -28,8 +28,8 @@ export async function buildMobileTerrain({T,rnd,world,solids}){
   m.normalScale.set(.65,.65);m.envMapIntensity=.7;m.name=id;materials[id]=m;
  }));
  // Roof and bark: small faststart derivatives of the shared maps (fixed paths, no manifest round-trip).
- // The pebble map starts downloading here too.
- const FAST='./river/assets/faststart/',pebbleLoad=tex('./river/assets/afterrain-detail/ganges_river_pebbles/color.jpg',true);
+ // Riverbed detail is optional: start it after the first world updates, never during boot.
+ const FAST='./river/assets/faststart/',PEBBLE='./river/assets/afterrain-detail/ganges_river_pebbles/color.jpg';
  const roles=['roof','bark'];
  const keys={color:'map',normal:'normalMap',roughness:'roughnessMap'};
  const sharedLoads=Promise.all(roles.map(async role=>{
@@ -39,7 +39,7 @@ export async function buildMobileTerrain({T,rnd,world,solids}){
  }));
 
  // Mark the in-flight loads as handled; real failures still throw at the awaits below.
- for(const pending of [surfaceLoads,sharedLoads,pebbleLoad])pending.catch(()=>{});
+ for(const pending of [surfaceLoads,sharedLoads])pending.catch(()=>{});
 
  // ---- Terrain: 180 m grid, 180 segments (CPU work overlaps the texture downloads) ----
  const n=SEG+1,count=n*n;
@@ -70,8 +70,17 @@ export async function buildMobileTerrain({T,rnd,world,solids}){
  // Terrain uses the real PC dirt map/normal plus two extra samplers (mud, forest floor).
  const ground=new T.MeshStandardMaterial({map:materials.dirt.map,normalMap:materials.dirt.normalMap,roughness:.92,metalness:0});
  ground.normalScale.set(.65,.65);ground.envMapIntensity=.7;ground.name='terrain';
- const pebbleMap=await pebbleLoad;
- const gu={uMud:{value:materials.mud.map},uForest:{value:materials.forest_ground_04.map},uPebble:{value:pebbleMap}};
+ // Keep the uniform object shared across shader recompiles; just swap its texture on success.
+ const gu={uMud:{value:materials.mud.map},uForest:{value:materials.forest_ground_04.map},uPebble:{value:materials.stone.map}};
+ ground.userData.pebbleDetail='fallback';
+ let frames=0,pebbleAttempts=0;
+ const loadPebbleDetail=()=>{
+  pebbleAttempts++;ground.userData.pebbleDetail='loading';
+  tex(PEBBLE,true).then(t=>{gu.uPebble.value=t;ground.userData.pebbleDetail='ready'},error=>{
+   if(pebbleAttempts<2){ground.userData.pebbleDetail='retry-wait';setTimeout(loadPebbleDetail,4000)}
+   else{ground.userData.pebbleDetail='failed';console.warn('mobile-terrain: optional pebble detail unavailable; keeping stone fallback',error)}
+  });
+ };
  ground.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,gu);
   sh.vertexShader=sh.vertexShader
@@ -186,5 +195,5 @@ export async function buildMobileTerrain({T,rnd,world,solids}){
  pebbles.computeBoundingSphere?.();
  world.add(pebbles);
 
- return {materials,update(t){time.value=t}};
+ return {materials,update(t){time.value=t;if(frames<3&&++frames===3)loadPebbleDetail()}};
 }
