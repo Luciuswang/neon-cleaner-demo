@@ -14,19 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-cn-aa-release-20261210": {
-      "base_commit": "e1100c60e43974405c164db1fd91a392ca788dab",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-10T19:47:07.121557+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "docs/tasks/river-cn-aa-release-20261210.md",
-        "experiments/sunbreak-river-v4/qa/cn-aa-release-20261210",
-        "docs/handoff.md"
-      ],
-      "task_id": "river-cn-aa-release-20261210",
-      "updated_at": "2026-12-10T11:47:07.121557+00:00"
     }
   },
   "schema": 1
