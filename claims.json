@@ -14,6 +14,20 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
+    },
+    "river-native-village-20261211": {
+      "base_commit": "cb3650c590f80bde8228d81c88b98333ef09f363",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-11T18:12:47.456989+00:00",
+      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
+      "scopes": [
+        "experiments/river-ue-art",
+        "docs/tasks/river-native-village-20261211.md",
+        "docs/qa/river-native-village-20261211",
+        "docs/handoff.md"
+      ],
+      "task_id": "river-native-village-20261211",
+      "updated_at": "2026-12-11T10:12:47.456989+00:00"
     }
   },
   "schema": 1
