@@ -8,6 +8,8 @@ const HASH_RE = /^#room=(rf4-h2-[0-9a-f]{32})(?:&t=([01]))?$/; // 不带 t 的�
 const KEY = 'rf4-cloud:', SIZE = 4, T = ['蓝队', '橙队'];
 // ?perf=1：帧时间诊断开关，只把这个开关转给对局 iframe；邀请/分享链接（inviteUrl）不携带它，也不携带任何私有数据。
 const PERF = new URLSearchParams(location.search).get('perf') === '1';
+// ?art=ue1：可选的 UE5 美术试验（纯装饰）。只有这个白名单值会随邀请链接和对局 iframe 传递；默认原版地图不变。
+let art = new URLSearchParams(location.search).get('art') === 'ue1' ? 'ue1' : '';
 function perfState(s, sl) { // 父页与 iframe 同线程：把帧间的联机状态处理耗时（含 paint/feed）上报给子页的帧诊断
   const t = performance.now(); onState(s, sl);
   try { const f = el.arena.contentWindow.riverFramePerf; if (typeof f === 'function') f('net', performance.now() - t); } catch (e) {}
@@ -17,6 +19,7 @@ if (PERF) window.riverFramePerf = (c) => { try { const f = el.arena.contentWindo
 const $ = (id) => document.getElementById(id);
 const el = {};
 for (const id of ['gate', 'hall', 'code', 'status', 'share0', 'share1', 'qr', 'copy', 'share', 'link', 'seats0', 'seats1', 'pick0', 'pick1', 'go', 'exit', 'mapstate', 'arena', 'lobby', 'alt', 'count', 'countn', 'countl', 'boot', 'fs', 'fsp', 'fsnote']) el[id] = $(id);
+const artSel = $('art'), artLab = $('artlabel'); // 缓存错位时旧 HTML 可能没有这两个节点，全部按可空处理
 const make = el.gate.querySelector('button'); el.countn.removeAttribute('aria-hidden'); el.count.setAttribute('role', 'status'); el.count.setAttribute('aria-live', 'polite'); el.count.setAttribute('aria-atomic', 'true');
 const safe = (fn, ...a) => { try { return typeof fn === 'function' ? fn(...a) : undefined; } catch (e) { return undefined; } };
 const hex = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''); };
@@ -130,7 +133,7 @@ function boot() { // 战场加载进度：子页 bootLabel + 单调用时，直�
   const t = (lab ? lab + ' · ' : '') + '已用时 ' + bootSec + ' 秒';
   if (t !== bootText) { bootText = t; el.boot.textContent = t; }
 }
-function inviteUrl(team) { return location.origin + location.pathname + (QA ? '?cloudqa=1' : '') + '#room=' + room + '&t=' + team; }
+function inviteUrl(team) { const q = [QA ? 'cloudqa=1' : '', art ? 'art=ue1' : ''].filter(Boolean).join('&'); return location.origin + location.pathname + (q ? '?' + q : '') + '#room=' + room + '&t=' + team; }
 function paint() {
   if (!room) return;
   clock();
@@ -177,7 +180,7 @@ function startMap() {
   if (!session || child) return;
   fsInner = false; nonce = hex(16); mapSlow = false; mapMsg = '正在加载战场…';
   stopBoot(); bootAt = performance.now(); bootT = setInterval(boot, 500); boot();
-  el.arena.src = './?mode=squads&dormBridge=' + nonce + (QA ? '&cloudqa=1' : '') + (PERF ? '&perf=1' : '');
+  el.arena.src = './?mode=squads&dormBridge=' + nonce + (QA ? '&cloudqa=1' : '') + (PERF ? '&perf=1' : '') + (art ? '&art=ue1' : '');
   clearTimeout(slowT);
   slowT = setTimeout(() => { if (session && !child) { mapSlow = true; mapMsg = '战场加载较慢（设备性能或网络受限）。可继续在此等待，或点击这里重新加载。'; paint(); } }, 20000);
   paint();
@@ -342,6 +345,15 @@ async function shareLink() {
 
 // ---------- 事件 ----------
 make.addEventListener('click', () => connect('create', ''));
+function artSync() { if (artSel) artSel.value = art; if (artLab) { artLab.textContent = '美术：' + (art ? 'UE5 美术试验（桥头样段，加载失败则保留原版）' : '原版'); artLab.hidden = false; } }
+if (artSel) artSel.addEventListener('change', () => {
+  if (busy || session || room) { artSel.value = art; return; } // 只能在开房前选择
+  art = artSel.value === 'ue1' ? 'ue1' : '';
+  const q = new URLSearchParams(location.search); if (art) q.set('art', 'ue1'); else q.delete('art');
+  const s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  artSync();
+});
+artSync();
 el.go.addEventListener('click', start);
 el.alt.addEventListener('click', () => { const a = alt; if (!a || busy || session) return; wanted = a.t; room = a.r; keep(); connect('join', a.r); });
 for (const ev of ['beforeunload', 'pagehide']) window.addEventListener(ev, () => { unloading = true; });

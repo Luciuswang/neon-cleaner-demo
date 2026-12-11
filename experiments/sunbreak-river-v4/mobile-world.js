@@ -50,7 +50,7 @@ export async function buildWorld(ctx){
  // Remove old-map proxies before creating the new authoritative map.
  solids.length=colliders.length=0;
  for(const b of bounds){const box=new T.Box3(new T.Vector3(b.min.x,b.min.y,b.min.z),new T.Vector3(b.max.x,b.max.y,b.max.z));if(b.profileWall)box.topAt=(x,z,r)=>wallTopAt(b.profileWall,x,z,r);colliders.push(box)}
- const world=new T.Group();world.name='Riverfall village';scene.add(world);
+ const world=new T.Group();world.name='Riverfall village';scene.add(world);if(new URLSearchParams(location.search).get('art')==='ue1')requestAnimationFrame(()=>requestAnimationFrame(()=>{import('./ue-river-art.js').then((m)=>m.mountUEArt(world)).catch(()=>{try{const d=document.documentElement.dataset;d.ueArt='failed';d.ueArtDetail='UE art module failed to load; original art retained';}catch(e){}});}));
 
  // Sky: offline LDR backdrop, plus a PMREM environment from a 256px downsample.
  const weaponLoad=early('武器',()=>buildWeapon({THREE:T,gun,gscene,cam,scene,sun,amb,solids}));

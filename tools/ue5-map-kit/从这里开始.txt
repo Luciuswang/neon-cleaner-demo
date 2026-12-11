@@ -1,0 +1,7 @@
+UE5 地图制作工具包  /  从这里开始
+1. 面向美术：先看《UE5地图制作_美术上手指南.pdf》第 1 页，复制底部口令。没有 AI 编辑器连接也可手动做。
+2. 地图卡：复制 ue5-playable-map/assets/map-card.md，填题材、玩家路线、设备及本轮不许动的物体。不需要把参考图发到公开网站。
+3. 团队安装：解压后将完整 ue5-playable-map 文件夹（里面能看到 SKILL.md）放进所用客户端的个人 skills 目录。例如 Windows 的 Codex 是 %USERPROFILE%\.codex\skills；Claude Code 是 %USERPROFILE%\.claude\skills 。不要再套一层同名文件夹。打开新会话，Codex 可输入 $ue5-playable-map；Claude Code 可输入 /ue5-playable-map。也可让助手读取 SKILL.md 并按它执行。
+4. 先看白盒：在已备份的 UE 5.8 角色模板测试工程里，关闭编辑器，将本包的“示例_UE5.8/Content/AIMapLab”复制到项目 Content 下，目标同名目录已存在就停止，不要覆盖。在内容浏览器打开 AIMapLab/L_StarterCourtyard。这个示例只依赖引擎自带资源、没有角色或玩法蓝图；空项目里飞行不能算实走。
+5. 想自己生成一张：新测试工程打开后，启用 Python Editor Script Plugin 及 Editor Scripting Utilities，按提示重启。先全部保存，工具菜单选择 Execute Python Script，选 ue5-playable-map/scripts/starter_courtyard.py。脚本会切换关卡；原路径已存在会拒绝执行。若使用了步骤 4，不必再跑步骤 5。
+6. 建议第一轮只验两件事：从出生点上坡过桥，再从桥下穿过；在角色眼高截一张参考图。没有引擎连接就照清单人工执行。不要把这两项或编辑器帧率当成目标设备性能通过。

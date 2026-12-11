@@ -1,0 +1,33 @@
+{
+  "phase": "river-ue-art-1211-pbr",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5215,
+    "cache_read_input_tokens": 3247,
+    "output_tokens": 8240,
+    "output_tokens_details": {
+      "thinking_tokens": 4697
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5215
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 0.38241540000000007,
+  "utc": "2026-12-11T04:23:25.5292006Z",
+  "result": "success"
+}

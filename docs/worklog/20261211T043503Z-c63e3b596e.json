@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261211T043503Z-c63e3b596e",
+  "task_id": "river-ue-art-20261211",
+  "timestamp_utc": "2026-12-11T04:35:03.507636+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Riverfall isolated UE 5.8.1 bridge/bank/shutter art and map toolkit: optional browser layer, original default, local dual-client QA. Initial visual differences subtle; public cutover and hardware performance not approved. See docs/tasks/river-ue-art-20261211.md.",
+  "commit_shas": [
+    "6b39fb521921a7c3e79298036ce99a8f01c487b6"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

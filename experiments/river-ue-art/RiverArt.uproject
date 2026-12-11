@@ -1,0 +1,11 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Category": "Environment Art",
+  "Description": "Editable Riverfall environment sample; no game or private cinematic dependencies.",
+  "Plugins": [
+    { "Name": "PythonScriptPlugin", "Enabled": true },
+    { "Name": "EditorScriptingUtilities", "Enabled": true },
+    { "Name": "GLTFExporter", "Enabled": true }
+  ]
+}

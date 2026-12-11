@@ -999,3 +999,7 @@ Final cold guest error identified a failed mobile terrain pebble texture fetch. 
 ## Sync note - 2026-12-10T20:44:50.2881274+08:00
 
 Tencent Riverfall 1e42e8287f42 is live. Optional riverbed failure no longer blocks mobile. Public PC-ready-first then Android guest: 2 humans + 6 AI, manual start, 11 host-confirmed shots; guest cold readiness 151.8 s. Concurrent cold pair timed out, transient room and asset errors remain. Personal SeaTalk delivered both URLs. Next: playable-first streaming and cold invite timings. Private UE vault preserved, not synced.
+
+## Sync note - 2026-12-11T12:35:02.7703776+08:00
+
+Riverfall isolated UE 5.8.1 bridge/bank/shutter art and map toolkit: optional browser layer, original default, local dual-client QA. Initial visual differences subtle; public cutover and hardware performance not approved. See docs/tasks/river-ue-art-20261211.md.

@@ -82,6 +82,7 @@ button{
 }
 button:hover{border-color:var(--amber)}
 button:disabled{opacity:.45;cursor:not-allowed}
+select{font:inherit;color:var(--cream);background:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:.5rem .75rem;max-width:100%}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .primary{background:var(--amber);border-color:var(--amber);color:#1a1204}
 .row{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -152,6 +153,7 @@ footer p+p{margin-top:.35rem}
     <section id="gate" class="card stack" aria-labelledby="gate-h">
       <h2 id="gate-h">先开房，再喊人</h2>
       <p>开房后你会拿到一个房间码和两种邀请：一种拉室友进你这队，一种请隔壁进对面那队。</p>
+      <p><label for="art">地图美术（房主开房前选择）</label> <select id="art"><option value="">原版</option><option value="ue1">UE5 美术试验（桥头样段）</option></select></p>
       <div class="row"><button id="make" class="primary" type="button">开一局</button><button id="alt" type="button" hidden></button></div>
       <p class="note">收到别人的邀请链接？直接打开链接即可入房，不用再开。</p>
     </section>
@@ -163,6 +165,7 @@ footer p+p{margin-top:.35rem}
         <span id="code" aria-label="房间码">――――</span>
         <span id="mapstate" class="note">地图准备中</span>
         <span id="boot" class="note"></span>
+        <span id="artlabel" class="note" hidden></span>
       </div>
 
       <div class="split" id="lobby">

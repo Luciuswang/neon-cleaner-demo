@@ -1,0 +1,4 @@
+interface:
+  display_name: "UE5 可玩地图制作"
+  short_description: "从玩法白盒到实景样件，按固定机位、角色实走和目标机性能逐项验收"
+  default_prompt: "用 $ue5-playable-map 根据我的题材、玩家路线和目标设备，先给一张地图卡和白盒方案。"

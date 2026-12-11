@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge')]
+    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt')]
     [string]$View = 'Side',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
@@ -14,6 +14,35 @@ if (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue) { t
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'A fresh evidence directory is required; existing evidence is never overwritten.' }
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
+if ($View -eq 'RiverArt') {
+    if ($Frames -ne 1 -or $RealtimeProfile) { throw 'RiverArt is one illustrative frame; pass -Frames 1 without -RealtimeProfile.' }
+    $riverRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\experiments\river-ue-art'))
+    $riverProject = Join-Path $riverRoot 'RiverArt.uproject'
+    $riverScript = Join-Path $riverRoot 'river_native_capture.py'
+    $riverExe = Join-Path $UEPath 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+    foreach ($required in @($riverProject, $riverScript, $riverExe)) {
+        if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "RiverArt prerequisite missing: $required" }
+    }
+    $log = Join-Path $OutputDirectory 'runtime.log'
+    $argsRiver = @(('"'+$riverProject+'"'), '-run=pythonscript', ('-script="'+$riverScript+'"'),
+        '-AllowCommandletRendering', '-RenderOffscreen', '-unattended', '-nosplash', '-nosound', '-nop4',
+        ('-abslog="'+$log+'"'))
+    $previousCaptureDir = $env:RIVER_CAPTURE_DIR
+    try {
+        $env:RIVER_CAPTURE_DIR = $OutputDirectory
+        $p = Start-Process -FilePath $riverExe -ArgumentList $argsRiver -WindowStyle Hidden -PassThru
+        $null = $p.Handle
+        if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw 'RiverArt capture exceeded 180 second limit.' }
+    } finally {
+        $env:RIVER_CAPTURE_DIR = $previousCaptureDir
+    }
+    if ($p.ExitCode -ne 0) { throw "UE exited $($p.ExitCode); inspect $log" }
+    if (-not (Test-Path -LiteralPath $log) -or (Select-String -LiteralPath $log -Pattern 'Fatal error:|Assertion failed:|LogPython: Error' -Quiet)) { throw 'Missing log or UE reported a runtime error' }
+    if (-not (Select-String -LiteralPath $log -SimpleMatch 'RIVER_NATIVE_CAPTURE_OK' -Quiet)) { throw 'RiverArt capture did not complete' }
+    if (-not (Test-Path -LiteralPath (Join-Path $OutputDirectory 'river_native_sameview_illustrative.png') -PathType Leaf)) { throw 'Missing RiverArt PNG' }
+    Write-Output "RiverArt native capture (illustrative): $OutputDirectory. Simplified context; not a cinematic or performance gate."
+    return
+}
 $project = Join-Path $PSScriptRoot 'NeonCleanerUE/NeonCleanerUE.uproject'
 $log = Join-Path $OutputDirectory 'runtime.log'
 $argsUE = @(('"'+$project+'"'), '/Game/LinxiaChase/LVL_Linxia_MotorcycleChase', '-game', '-RenderOffscreen',
