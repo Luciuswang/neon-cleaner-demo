@@ -3,3 +3,5 @@ DerivedDataCache/
 Intermediate/
 Saved/
 __pycache__/
+# Render-only project: UE generates a full stock input mapping file on first edit.
+/Config/DefaultInput.ini

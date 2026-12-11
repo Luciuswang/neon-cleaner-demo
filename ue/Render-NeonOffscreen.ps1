@@ -1,10 +1,12 @@
 param(
-    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt')]
+    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage')]
     [string]$View = 'Side',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
     [ValidateRange(1,1800)][int]$Frames = 360,
     [switch]$RealtimeProfile,
+    [switch]$ShowEditor,
+    [switch]$ReferenceArtPass,
     [string]$FfmpegPath = '',
     [string]$UEPath = $env:NEON_UE_ROOT
 )
@@ -14,6 +16,35 @@ if (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue) { t
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'A fresh evidence directory is required; existing evidence is never overwritten.' }
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
+if ($View -eq 'RiverVillage') {
+    $river = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../experiments/river-ue-art'))
+    $engine = Join-Path $UEPath 'Engine/Binaries/Win64/UnrealEditor.exe'
+    $env:NATIVE_RIVER_QA = $OutputDirectory
+    $env:RIVER_LAYOUT = Join-Path $OutputDirectory 'layout.json'
+    $env:RIVER_ASSETS = [IO.Path]::GetFullPath((Join-Path $river '../sunbreak-river-v4/assets'))
+    $env:RIVER_DRESS_SCRIPT = Join-Path $river 'native/dress_village.py'
+    $env:RIVER_REFERENCE_PASS = if ($ReferenceArtPass) { '1' } else { '0' }
+    & node (Join-Path $river 'native/layout.mjs') $env:RIVER_LAYOUT
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to export canonical layout' }
+    & node (Join-Path $river 'native/prepare-trees.mjs') $env:RIVER_ASSETS (Join-Path $OutputDirectory 'unpacked-trees')
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare native tree imports' }
+    if ($ReferenceArtPass) {
+        foreach ($item in @('house','landforms','meadow','tropical')) {
+            & node (Join-Path $river "native/prepare-$item.mjs") (Join-Path $OutputDirectory $item)
+            if ($LASTEXITCODE -ne 0) { throw "Failed to prepare $item" }
+        }
+    }
+    if ((Test-Path (Join-Path $river 'native/build_village.py')) -and (Test-Path $env:RIVER_DRESS_SCRIPT)) {
+        New-Item -ItemType File -Path (Join-Path $OutputDirectory 'ready.flag') | Out-Null
+    }
+    $boot = (Join-Path $river 'native/editor_boot.py').Replace('\','/')
+    $argsVillage = @(('"'+(Join-Path $river 'RiverArt.uproject')+'"'),'-nosplash','-nop4','-nosound','-NoRestoreOpenAssetTabs','-NoLoadStartupPackages',('-abslog="'+(Join-Path $OutputDirectory 'runtime.log')+'"'),('-ExecCmds="py '+$boot+'"'))
+    $style = 'Hidden'
+    if ($ShowEditor) {$style = 'Normal'} else {$argsVillage += '-RenderOffscreen'}
+    $p = Start-Process -FilePath $engine -ArgumentList $argsVillage -WindowStyle $style -PassThru
+    Write-Output "Native Riverfall editor PID $($p.Id); render-target evidence directory $OutputDirectory."
+    return
+}
 if ($View -eq 'RiverArt') {
     if ($Frames -ne 1 -or $RealtimeProfile) { throw 'RiverArt is one illustrative frame; pass -Frames 1 without -RealtimeProfile.' }
     $riverRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\experiments\river-ue-art'))

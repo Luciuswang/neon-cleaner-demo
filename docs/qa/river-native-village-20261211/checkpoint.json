@@ -1,0 +1,29 @@
+{
+  "protocol": "offscreen-cinematic-v1",
+  "task": "river-native-village-20261211",
+  "world": "/Game/RiverNative/L_RiverVillage",
+  "engine": "5.8.1-56057345+++UE5+Release-5.8",
+  "rhi": "D3D12 / SM6",
+  "gpu": "NVIDIA GeForce RTX 5070",
+  "basis": {
+    "utc": "2026-12-11T06:34:05Z",
+    "capture": "SceneCapture2D FinalColorLDR, 40 native captures for each view; not gameplay or desktop capture",
+    "size": [1600, 900],
+    "retained": "baseline-bridge.png",
+    "worldSaved": true,
+    "trees": 179,
+    "baseGrassPatches": 595,
+    "extraGrassClumps": 3058,
+    "timberHutMaterialSlots": 13
+  },
+  "newReference": {
+    "offlinePlantMeshTests": "PASS",
+    "palmTriangles": 20714,
+    "bananaTriangles": 14135,
+    "facadeLayoutOffline": "1892 placements in 7 batches, 16 opening checks",
+    "nativeRepaintRender": "NOT YET VERIFIED: native Save Content modal",
+    "artAcceptance": "REVISE; no final beauty evidence",
+    "playthrough": "NOT TESTED",
+    "packagedPcAndMobile": "NOT TESTED"
+  }
+}

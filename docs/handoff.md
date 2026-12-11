@@ -1007,3 +1007,7 @@ Riverfall isolated UE 5.8.1 bridge/bank/shutter art and map toolkit: optional br
 ## Sync note - 2026-12-11T12:42:34.2753764+08:00
 
 UE Riverfall local comparison validated: 127 editable UE pieces, six embedded images, read-only artist re-export, 17 browser batches and matched reference captures. Original and 4v4 invite preserved; optional internal candidate only, no production cutover/SeaTalk. Next: darken pale deck, validate native foreground and a full PC + physical-phone round.
+
+## Sync note - 2026-12-11T14:48:01.1266051+08:00
+
+Native UE 5.8.1 baseline saved and captured. Tropical heritage, shallow creek and plant pass is source-ready, pending fresh native render after the visible Save Content dialog; no web map changes, performance or gameplay approval. See docs/tasks/river-native-village-20261211.md. Private cinematic vault unchanged.

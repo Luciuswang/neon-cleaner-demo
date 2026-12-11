@@ -1,0 +1,33 @@
+{
+  "phase": "native-village-1211-author",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8465,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 24657,
+    "output_tokens_details": {
+      "thinking_tokens": 18379
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 8465
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 1.070946,
+  "utc": "2026-12-11T06:20:05.0718607Z",
+  "result": "success"
+}

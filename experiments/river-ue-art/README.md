@@ -1,5 +1,11 @@
 # Riverfall UE 美术层原型(RiverArt)· 美术说明
 
+## 新入口：UE5 原生河谷村落
+
+`/Game/RiverNative/L_RiverVillage` 是独立的 Unreal 关卡。关闭其他 UE 编辑器后，双击同目录的 `Open-ReferenceVillage.cmd`，会打开可见的 Unreal 编辑器，尝试应用热带村落美术样段，并从真实渲染目标记录桥湾和木屋近景。Windows 需装 UE 5.8、Node.js，且仓库的 Git LFS 资产必须已下载。只想查看上一次已保存的关卡，不运行生成流程：直接打开 `RiverArt.uproject`。
+
+下文的网页入口是较早的导出对照实验，并非这张原生关卡。
+
 > 工作分支:`codex/character-continuity-pipeline`
 > 状态:初始原型,可选挂载。后续变更均为有条件推进,见文末。
 

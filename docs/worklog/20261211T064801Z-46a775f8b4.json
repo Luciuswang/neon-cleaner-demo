@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261211T064801Z-46a775f8b4",
+  "task_id": "river-native-village-20261211",
+  "timestamp_utc": "2026-12-11T06:48:01.543407+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Native UE 5.8.1 baseline saved and captured. Tropical heritage, shallow creek and plant pass is source-ready, pending fresh native render after the visible Save Content dialog; no web map changes, performance or gameplay approval. See docs/tasks/river-native-village-20261211.md. Private cinematic vault unchanged.",
+  "commit_shas": [
+    "113e4722b11c9f482e461121730ba311b646d119"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
