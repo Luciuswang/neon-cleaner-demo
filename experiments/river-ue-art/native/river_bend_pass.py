@@ -15,7 +15,7 @@ def ground_material():
     name='M_IncisedRiverSediment';path=d+'/'+name
     if e.does_asset_exist(path):
         a=e.load_asset(path)
-        if e.get_metadata_tag(a,'cutrevision')=='alluvial-v2':return a
+        if e.get_metadata_tag(a,'cutrevision')=='sunbank-v3':return a
         m.delete_all_material_expressions(a)
     else:a=u.AssetToolsHelpers.get_asset_tools().create_asset(name,d,u.Material,u.MaterialFactoryNew())
     def node(cls):return m.create_material_expression(a,getattr(u,'MaterialExpression'+cls))
@@ -40,13 +40,18 @@ def ground_material():
     profile=[('V',vc,''),('W',pos,'')]
     noise='float2 p=W.xy; float n=sin(.043*p.x+sin(.034*p.y))*.09+sin(.018*p.y-.011*p.x)*.11; '
     outputs=[(u.MaterialProperty.MP_BASE_COLOR,noise+'''float s=smoothstep(.10,.97,V.r+n);
-        float3 dry=lerp(A,B*float3(.78,.85,.69),s); dry=lerp(dry,F*.85,V.b);
-        return dry*lerp(.96,.58,smoothstep(.20,.85,V.g+n*.5));''',profile+[sets[k+'color'] for k in 'ABF'],3),
+        float silty=saturate(.50+n+.27*sin(.008*p.x+.004*p.y+sin(.013*p.y)));
+        float ag=dot(A,float3(.28,.57,.15)),bg=dot(B,float3(.28,.57,.15));
+        float3 sand=float3(.51,.355,.205)*(.42+1.32*sqrt(max(ag,.001)));
+        float3 gravel=float3(.31,.246,.164)*(.36+1.63*sqrt(max(bg,.001)));
+        float3 dry=lerp(lerp(A*1.27,sand,.68+.27*silty),lerp(B*.89,gravel,.73),s);
+        dry=lerp(dry,F*.85,V.b);
+        return dry*lerp(1.,.58,smoothstep(.20,.85,V.g+n*.5));''',profile+[sets[k+'color'] for k in 'ABF'],3),
         (u.MaterialProperty.MP_NORMAL,'return normalize(lerp(A,B,V.r));',profile[:1]+[sets[k+'normal'] for k in 'AB'],3),
         (u.MaterialProperty.MP_ROUGHNESS,noise+'return lerp(.89,.42,smoothstep(.22,.97,V.g+n));',profile,1)]
     for prop,code,params,n in outputs:
         assert m.connect_material_property(custom(code,params,n),'',prop)
-    m.recompile_material(a);e.set_metadata_tag(a,'cutrevision','alluvial-v2');assert e.save_loaded_asset(a,False)
+    m.recompile_material(a);e.set_metadata_tag(a,'cutrevision','sunbank-v3');assert e.save_loaded_asset(a,False)
     return a
 
 def integrate():
@@ -65,6 +70,7 @@ def integrate():
     qa['ferns']=load('creek_ferns')['run'](bank,ground)
     load('upper_gallery')['run']()
     load('creek_lighting')['main']()
+    qa['villageSurfaces']=load('village_surface_detail')['install']()
     ts=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
     out=Path(os.environ['NATIVE_RIVER_QA'])/('bend-installed-'+ts+'.json')
     with out.open('x',encoding='utf-8') as f:json.dump(qa,f,indent=2)

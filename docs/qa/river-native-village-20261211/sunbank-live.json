@@ -1,0 +1,105 @@
+{
+  "level": "/Game/RiverNative/L_RiverVillage",
+  "mode": "live editor",
+  "protected": 615,
+  "protectedDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21",
+  "newStaticWalls": 10,
+  "hiddenOriginalColliders": 347,
+  "collisionHitsAt3OffsetsPerBankScreen": {
+    "bank-screen-west-mid": 3,
+    "bank-screen-west-north": 3,
+    "bank-screen-east-mid": 3,
+    "bank-screen-east-north": 3
+  },
+  "pieceCentresHit": {
+    "bank-screen-west-mid": 47,
+    "bank-screen-west-north": 58,
+    "bank-screen-east-mid": 46,
+    "bank-screen-east-north": 61
+  },
+  "actualFordTraces": [
+    [
+      -740,
+      -2300,
+      0.0
+    ],
+    [
+      -495,
+      -2300,
+      -9.88
+    ],
+    [
+      -320,
+      -2300,
+      -28.03
+    ],
+    [
+      0,
+      -2300,
+      -36.33
+    ],
+    [
+      320,
+      -2300,
+      -27.97
+    ],
+    [
+      495,
+      -2300,
+      -10.57
+    ],
+    [
+      740,
+      -2300,
+      0.0
+    ],
+    [
+      -740,
+      1500,
+      0.0
+    ],
+    [
+      -495,
+      1500,
+      -12.11
+    ],
+    [
+      -320,
+      1500,
+      -28.2
+    ],
+    [
+      0,
+      1500,
+      -36.33
+    ],
+    [
+      320,
+      1500,
+      -28.15
+    ],
+    [
+      495,
+      1500,
+      -11.86
+    ],
+    [
+      740,
+      1500,
+      0.0
+    ]
+  ],
+  "fordError": null,
+  "ruinUnderlyingFaces": {
+    "M_RuinMasonry_7cc4a09cc9": 178
+  },
+  "palmStemBindings": {
+    "M_PalmBarkScan_v2": 105
+  },
+  "wallPocketFerns": 130,
+  "collisionProbesPassed": true,
+  "sunLux": 68500.0,
+  "skyMaterial": "M_RiverScatteredClouds",
+  "gravelInstances": 1843,
+  "rockyHillsideInstances": 382
+}

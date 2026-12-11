@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261211T100423Z-813130f7a2",
+  "task_id": "river-native-village-20261211",
+  "timestamp_utc": "2026-12-11T10:04:23.358966+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Native Riverfall pass22: clear sunny creek, capped stone walls, limewashed fired brick and scanned palm bark. Fixed engine reference and detail images; 615 protected transforms, 12 live barrier hits and 14 ford hits. Cold-read static wall probes did not reproduce; gameplay/device QA not signed. Editor art checkpoint, no web release. Unrelated private cinematic vault preserved.",
+  "commit_shas": [
+    "ba892c2f888dec872d004c1e7d5ba9c47fbca18b"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

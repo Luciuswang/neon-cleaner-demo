@@ -1,0 +1,127 @@
+{
+  "stage": 22,
+  "bank_masonry": [
+    {
+      "id": "cover--1--13",
+      "triangles": 4204,
+      "protectedPieces": 23,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC00/FittedStoneC00/StaticMeshes/FittedStoneC00.FittedStoneC00"
+    },
+    {
+      "id": "outer-cover--1--13",
+      "triangles": 3756,
+      "protectedPieces": 19,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC01/FittedStoneC01/StaticMeshes/FittedStoneC01.FittedStoneC01"
+    },
+    {
+      "id": "cover--1-8",
+      "triangles": 3636,
+      "protectedPieces": 24,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC02/FittedStoneC02/StaticMeshes/FittedStoneC02.FittedStoneC02"
+    },
+    {
+      "id": "cover-1--13",
+      "triangles": 3948,
+      "protectedPieces": 26,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC03/FittedStoneC03/StaticMeshes/FittedStoneC03.FittedStoneC03"
+    },
+    {
+      "id": "cover-1-8",
+      "triangles": 4308,
+      "protectedPieces": 24,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC04/FittedStoneC04/StaticMeshes/FittedStoneC04.FittedStoneC04"
+    },
+    {
+      "id": "outer-cover-1-8",
+      "triangles": 4196,
+      "protectedPieces": 19,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC05/FittedStoneC05/StaticMeshes/FittedStoneC05.FittedStoneC05"
+    },
+    {
+      "id": "bank-screen-west-mid",
+      "triangles": 9660,
+      "protectedPieces": 47,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC06/FittedStoneC06/StaticMeshes/FittedStoneC06.FittedStoneC06"
+    },
+    {
+      "id": "bank-screen-west-north",
+      "triangles": 14036,
+      "protectedPieces": 58,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC07/FittedStoneC07/StaticMeshes/FittedStoneC07.FittedStoneC07"
+    },
+    {
+      "id": "bank-screen-east-mid",
+      "triangles": 7956,
+      "protectedPieces": 46,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC08/FittedStoneC08/StaticMeshes/FittedStoneC08.FittedStoneC08"
+    },
+    {
+      "id": "bank-screen-east-north",
+      "triangles": 14276,
+      "protectedPieces": 61,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC09/FittedStoneC09/StaticMeshes/FittedStoneC09.FittedStoneC09"
+    }
+  ],
+  "ruin_masonry": {
+    "core": 178,
+    "skin": 140,
+    "front": 38,
+    "end": 102
+  },
+  "palm_bark": {
+    "palm": {
+      "components": 10,
+      "instances": 105,
+      "bound": 0,
+      "already": 10,
+      "custom_kept": 0,
+      "material_created": false
+    },
+    "banana": {
+      "components": 11,
+      "instances": 146,
+      "bound": 0,
+      "already": 11,
+      "custom_kept": 0,
+      "material_created": false
+    }
+  },
+  "wall_pockets": 130,
+  "sky": {
+    "ok": true,
+    "world": "/Game/RiverNative/L_RiverVillage",
+    "errors": [],
+    "stock_material_verified": true,
+    "missing_existing_rig": [],
+    "cloud_actors_before": 1,
+    "mi_created": false,
+    "stock_scalar_params": [
+      "Layout_CloudGlobalScale",
+      "Cloud_GlobalCoverage",
+      "Cloud_GlobalDensity",
+      "StormClouds",
+      "Storm_LightningTexScale"
+    ],
+    "coverage_param": null,
+    "cloud_spawned": false,
+    "sunLux": 68500.0,
+    "cloud_actor": "RF_VolumetricCloud",
+    "layer": {
+      "layer_bottom_altitude": 2.5999999046325684,
+      "layer_height": 1.100000023841858,
+      "tracing_max_distance": 50.0
+    },
+    "material": "/Game/RiverNative/Materials/MI_RF_CumulusCloud.MI_RF_CumulusCloud",
+    "cloud_actors_after": 1
+  },
+  "backdrop": {
+    "cubemap": "/Game/RiverNative/Daylight/T_RiverPartlyCloudy.T_RiverPartlyCloudy",
+    "skyMaterial": "M_RiverScatteredClouds",
+    "shadows": false
+  },
+  "bananaLeafSlots": 22,
+  "sunbankGeology": {
+    "bankPebbles": 1843,
+    "hillOutcrops": 382
+  }
+}

@@ -22,7 +22,7 @@ def _material():
         m = EAL.load_asset(path)
         if not isinstance(m, unreal.Material):
             raise RuntimeError(f"{path} exists and is not a Material")
-        if EAL.get_metadata_tag(m,"RiverBendRevision")=="flow-v2":
+        if EAL.get_metadata_tag(m,"RiverBendRevision")=="sky-flow-v4":
             return m
         L.delete_all_material_expressions(m)
     else:
@@ -61,12 +61,12 @@ def _material():
     nrm = E("Custom", code=HLSL, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3, inputs=ins, description="RiverBendRipples")
     C(pos, nrm, "P")
     C(t, nrm, "T")
-    shore, deep = E("DepthFade", fade_distance_default=6.0), E("DepthFade", fade_distance_default=85.0)
+    shore, deep = E("DepthFade", fade_distance_default=14.0), E("DepthFade", fade_distance_default=85.0)
     col = E("LinearInterpolate")
-    C(E("Constant3Vector", constant=unreal.LinearColor(0.10, 0.125, 0.085, 1)), col, "A")
-    C(E("Constant3Vector", constant=unreal.LinearColor(0.012, 0.04, 0.036, 1)), col, "B")
+    C(E("Constant3Vector", constant=unreal.LinearColor(0.104, 0.150, 0.121, 1)), col, "A")
+    C(E("Constant3Vector", constant=unreal.LinearColor(0.016, 0.075, 0.083, 1)), col, "B")
     C(deep, col, "Alpha")
-    body = E("LinearInterpolate", const_a=0.14, const_b=0.72)
+    body = E("LinearInterpolate", const_a=0.115, const_b=0.59)
     C(deep, body, "Alpha")
     fres = E("Fresnel", exponent=5.0, base_reflect_fraction=0.02)
     C(nrm, fres, "Normal")
@@ -79,10 +79,27 @@ def _material():
     O(col, MP.MP_BASE_COLOR)
     O(nrm, MP.MP_NORMAL)
     O(op, MP.MP_OPACITY)
-    O(E("Constant", r=0.21), MP.MP_ROUGHNESS)
+    sky=EAL.load_asset('/Game/RiverNative/Daylight/T_RiverPartlyCloudy')
+    if sky:
+        def custom(code,src,num):
+            pins=[]
+            for key,node in src:
+                i=unreal.CustomInput();i.set_editor_property('input_name',key);pins.append(i)
+            expr=E('Custom',code=code,inputs=pins,output_type=getattr(unreal.CustomMaterialOutputType,'CMOT_FLOAT'+str(num)))
+            for key,node in src:C(node,expr,key)
+            return expr
+        cam=E('CameraVectorWS')
+        rd=custom('float3 r=reflect(-normalize(V),normalize(N));return normalize(float3(-r.y,r.x,max(.04,r.z*.96+.07)));',[('V',cam),('N',nrm)],3)
+        radiance=E('TextureSample',texture=sky,sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        C(rd,radiance,'UVs')
+        refl=custom('''float f=.032+.79*pow(1.-saturate(dot(normalize(V),normalize(N))),4.5);
+return min(S.rgb,float3(2.4,2.4,2.4))*float3(4900,5600,6900)*f;''',
+            [('V',cam),('N',nrm),('S',radiance)],3)
+        O(refl,MP.MP_EMISSIVE_COLOR)
+    O(E("Constant", r=0.24), MP.MP_ROUGHNESS)
     O(E("Constant", r=0.3), MP.MP_SPECULAR)
     L.recompile_material(m)
-    EAL.set_metadata_tag(m,"RiverBendRevision","flow-v2")
+    EAL.set_metadata_tag(m,"RiverBendRevision","sky-flow-v4" if sky else "clear-day-v3")
     assert EAL.save_loaded_asset(m, False)
     return m
 

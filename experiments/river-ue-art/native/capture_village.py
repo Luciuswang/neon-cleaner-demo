@@ -14,6 +14,8 @@ NAMES = {"hero": "river_native_hero.png", "oblique": "river_native_oblique.png"}
 if globals().get('CREEK_REVIEW'):
     NAMES['bridge'] = 'river_native_bridge_eye.png'
     NAMES['oblique'] = 'river_native_gallery_bank.png'
+if globals().get('DETAIL_VIEWS'):
+    NAMES={k:'detail_'+k+'.png' for k in DETAIL_VIEWS}
 S = {"phase": "wait", "ticks": 0, "t0": time.time(), "ready_t": None, "frames": 0, "caps": {}, "handle": None}
 unreal._river_native_qa = S  # keep Python/UObject refs alive beyond this script's scope
 
@@ -85,6 +87,11 @@ def tick(dt):
             hero = next((a for a in sub(unreal.EditorActorSubsystem).get_all_level_actors()
                          if a.get_actor_label() == HERO), None)
             if not w or not hero: return finish("RIVER_NATIVE_ABORT world changed or %s not found" % HERO, True)
+            if globals().get('DETAIL_VIEWS'):
+                for key,(xyz,aim,fov) in DETAIL_VIEWS.items():
+                    loc=unreal.Vector(*xyz)
+                    spawn(w,key,loc,unreal.MathLibrary.find_look_at_rotation(loc,unreal.Vector(*aim)),fov)
+                S["phase"]="capture";return
             loc, rot = hero.get_actor_location(), hero.get_actor_rotation()
             if os.environ.get('RIVER_REFERENCE_PASS')=='1' or globals().get('REFERENCE_REVIEW'):
                 loc=unreal.Vector(-780,850,750)

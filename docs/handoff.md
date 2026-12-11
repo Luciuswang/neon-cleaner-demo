@@ -1019,3 +1019,7 @@ Reference pass9 saved and visually inspected in UE 5.8.1: native shallow creek, 
 ## Sync note - 2026-12-11T16:19:42.8143583+08:00
 
 Native UE 5.8 Riverfall pass14: replaced straight trough with a continuous meandering creek, kept bridge/ford positions, 615 protected transforms and 14 collision hits verified, new rocky sediment, 153 rooted ferns and upper arcade. Three native frames and fresh-process map readback retained. Visual sample only; distant forest enclosure, village density and gameplay/device tests remain open. Original web games and unrelated private cinematic vault untouched.
+
+## Sync note - 2026-12-11T18:04:22.8913215+08:00
+
+Native Riverfall pass22: clear sunny creek, capped stone walls, limewashed fired brick and scanned palm bark. Fixed engine reference and detail images; 615 protected transforms, 12 live barrier hits and 14 ford hits. Cold-read static wall probes did not reproduce; gameplay/device QA not signed. Editor art checkpoint, no web release. Unrelated private cinematic vault preserved.

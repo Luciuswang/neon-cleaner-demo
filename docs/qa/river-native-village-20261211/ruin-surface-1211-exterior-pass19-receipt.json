@@ -1,0 +1,33 @@
+{
+  "phase": "ruin-surface-1211-exterior-pass19",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 17446,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 21965,
+    "output_tokens_details": {
+      "thinking_tokens": 18424
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 17446
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 1.053076,
+  "utc": "2026-12-11T09:51:05.9974432Z",
+  "result": "success"
+}

@@ -4,7 +4,22 @@ import sys, os, types, unreal as U
 here=Path(__file__).parent; qa=Path(os.environ['NATIVE_RIVER_QA'])
 world=U.get_editor_subsystem(U.UnrealEditorSubsystem).get_editor_world()
 assert world.get_path_name().split('.')[0]=='/Game/RiverNative/L_RiverVillage'
-if PASS_INDEX==10:
+def module(name):
+    p=here/(name+'.py'); scope={'__name__':name,'__file__':str(p)}
+    exec(compile(p.read_bytes(),str(p),'exec'),scope);return scope
+if PASS_INDEX==15:
+    module('detail_views')['inventory'](qa)
+elif PASS_INDEX in (21,23):
+    p=here/'verify_saved_surfaces.py'
+    exec(compile(p.read_bytes(),str(p),'exec'),{'__name__':'live_surface_probes','__file__':str(p),'LIVE_OUTPUT':str(qa/f'surface-live-{PASS_INDEX}.json')})
+elif PASS_INDEX==24:
+    assert module('detail_views')['bookmark'](True)=='RF_SunnyBankReference'
+    assert U.get_editor_subsystem(U.LevelEditorSubsystem).save_current_level()
+elif PASS_INDEX>=16:
+    if PASS_INDEX>=17:
+        module('village_surface_detail')['install'](qa,PASS_INDEX)
+        module('creek_probes')['record'](qa,PASS_INDEX)
+elif PASS_INDEX==10:
     scope={'__name__':'creek_probes'}
     p=here/'creek_probes.py'
     exec(compile(p.read_bytes(),str(p),'exec'),scope)
@@ -32,12 +47,18 @@ else:
     p=here/'polish_village.py'
     if p.is_file():
         exec(compile(p.read_text(encoding='utf-8-sig'),str(p),'exec'),{'__name__':'__main__','__file__':str(p),'PASS_INDEX':PASS_INDEX})
-if PASS_INDEX not in (10,11):
-    U.EditorAssetLibrary.save_directory('/Game/RiverNative',only_if_is_dirty=True,recursive=True)
-    assert U.get_editor_subsystem(U.LevelEditorSubsystem).save_current_level()
+if PASS_INDEX not in (10,11,15,21,23,24):
+    if PASS_INDEX!=16:
+        U.EditorAssetLibrary.save_directory('/Game/RiverNative',only_if_is_dirty=True,recursive=True)
+        assert U.get_editor_subsystem(U.LevelEditorSubsystem).save_current_level()
     mod=types.ModuleType('native_village_evidence_'+str(PASS_INDEX))
     p=here/'capture_village.py';mod.__file__=str(p);mod.EVIDENCE_DIR=str(qa/f'pass{PASS_INDEX}')
     mod.REFERENCE_REVIEW=PASS_INDEX>=5
     mod.CREEK_REVIEW=PASS_INDEX>=11
+    if PASS_INDEX>=16:
+        mod.DETAIL_VIEWS=module('detail_views')['views'](qa)
+        if PASS_INDEX>=19:mod.DETAIL_VIEWS['breach']=((1120,470,366),(1658,-96,191),65)
+        if PASS_INDEX>=19:mod.DETAIL_VIEWS['reference']=((-742,1250,232),(26,-1820,120),83)
+        if PASS_INDEX>=20:mod.DETAIL_VIEWS['reference']=module('detail_views')['REFERENCE']
     sys.modules[mod.__name__]=mod
     exec(compile(p.read_text(encoding='utf-8-sig'),str(p),'exec'),mod.__dict__)
