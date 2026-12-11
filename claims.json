@@ -30,6 +30,17 @@
       ],
       "task_id": "river-ue-art-20261211",
       "updated_at": "2026-12-11T04:14:54.829228+00:00"
+    },
+    "river-ue-art-20261211-offscreen": {
+      "base_commit": "6b39fb521921a7c3e79298036ce99a8f01c487b6",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-11T12:31:39.492429+00:00",
+      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
+      "scopes": [
+        "ue/Render-NeonOffscreen.ps1"
+      ],
+      "task_id": "river-ue-art-20261211-offscreen",
+      "updated_at": "2026-12-11T04:31:39.492429+00:00"
     }
   },
   "schema": 1
