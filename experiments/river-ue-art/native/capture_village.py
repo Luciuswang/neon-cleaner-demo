@@ -11,6 +11,9 @@ MAP, HERO = "/Game/RiverNative/L_RiverVillage", "RF_HeroCamera"
 W, H, WARM_TICKS, WARM_SEC, FRAMES, WORLD_TIMEOUT = 1600, 900, 120, 8.0, 40, 180.0
 OUT = globals().get("EVIDENCE_DIR") or os.environ.get("NATIVE_RIVER_QA", "")
 NAMES = {"hero": "river_native_hero.png", "oblique": "river_native_oblique.png"}
+if globals().get('CREEK_REVIEW'):
+    NAMES['bridge'] = 'river_native_bridge_eye.png'
+    NAMES['oblique'] = 'river_native_gallery_bank.png'
 S = {"phase": "wait", "ticks": 0, "t0": time.time(), "ready_t": None, "frames": 0, "caps": {}, "handle": None}
 unreal._river_native_qa = S  # keep Python/UObject refs alive beyond this script's scope
 
@@ -93,7 +96,15 @@ def tick(dt):
             fov = float(cc.get_editor_property("field_of_view")) if cc else 90.0
             if not cc: unreal.log_warning("[RIVER_NATIVE] %s is not a camera actor; using FOV 90" % HERO)
             S["hero"] = (loc, rot); set_view(loc, rot)
-            spawn(w, "hero", loc, rot, fov); l2, r2 = cam2(loc, rot); spawn(w, "oblique", l2, r2, fov)
+            spawn(w, "hero", loc, rot, fov)
+            l2, r2 = cam2(loc, rot)
+            if 'bridge' in NAMES:
+                l2=unreal.Vector(535,310,350)
+                r2=unreal.MathLibrary.find_look_at_rotation(l2,unreal.Vector(-670,-2110,240))
+                eye=unreal.Vector(-230,-400,169)
+                forward=unreal.MathLibrary.find_look_at_rotation(eye,unreal.Vector(-85,-2020,82))
+                spawn(w,'bridge',eye,forward,78.)
+            spawn(w, "oblique", l2, r2, fov)
             S["phase"] = "capture"
         elif S["phase"] == "capture":
             w = world_ok()

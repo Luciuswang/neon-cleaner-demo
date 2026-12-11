@@ -24,7 +24,11 @@ def work(delta):
         import native_review_queue
         native_review_queue.arm()
         if os.environ.get('RIVER_REFERENCE_PASS')=='1':
-            p=root/'reference_village.py'
+            # On a saved bend level the two outer terrain slabs have already
+            # been trimmed. Don't rerun the legacy straight-bank grove sampler.
+            scene=U.get_editor_subsystem(U.EditorActorSubsystem).get_all_level_actors()
+            bent=any(a.actor_has_tag('RF_CreekBendIntegrated') for a in scene)
+            p=root/('river_bend_pass.py' if bent else 'reference_village.py')
             exec(compile(p.read_text(encoding='utf-8-sig'),str(p),'exec'),{'__name__':'__main__','__file__':str(p)})
         p=root/'capture_village.py'
         # Keep scene capture callbacks/objects alive in a real Python module.
@@ -32,6 +36,7 @@ def work(delta):
         mod=types.ModuleType('native_river_capture')
         sys.modules[mod.__name__]=mod
         mod.__file__=str(p)
+        mod.CREEK_REVIEW=os.environ.get('RIVER_REFERENCE_PASS')=='1'
         exec(compile(p.read_text(encoding='utf-8-sig'),str(p),'exec'),mod.__dict__)
     except Exception:
         detail=traceback.format_exc()

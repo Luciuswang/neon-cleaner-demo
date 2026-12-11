@@ -1,0 +1,19 @@
+{
+  "phase": "meander-canopy-1211",
+  "requested": "claude-fable-5-2",
+  "returned": ["claude-fable-5-2"],
+  "success": true,
+  "result": "success",
+  "utc": "2026-12-11T08:05:02.4332733Z",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5816,
+    "cache_read_input_tokens": 3247,
+    "output_tokens": 10560,
+    "output_tokens_details": {"thinking_tokens": 6831}
+  },
+  "providerReportedCost": 0.4812254,
+  "currency": "USD",
+  "attribution": "Gateway-reported identity, usage and cost; not independently verified upstream.",
+  "deliverable": "Gateway authored the deterministic outside-bank planting module and grouped UE placement code; integration retained the original mesh materials and added validation."
+}

@@ -1,0 +1,113 @@
+{
+  "sectionsAlongRiver": 580,
+  "minWetWidthCm": 503.4,
+  "maxWetWidthCm": 1135.3,
+  "crossingsCm": [
+    -2300,
+    -400,
+    1500
+  ],
+  "terrainTriangles": 22002,
+  "waterTriangles": 1158,
+  "outcropsBySize": [
+    63,
+    228,
+    512
+  ],
+  "fordHitsCm": [
+    [
+      -740,
+      -2300,
+      0.0
+    ],
+    [
+      -495,
+      -2300,
+      -9.88
+    ],
+    [
+      -320,
+      -2300,
+      -28.03
+    ],
+    [
+      0,
+      -2300,
+      -36.33
+    ],
+    [
+      320,
+      -2300,
+      -27.97
+    ],
+    [
+      495,
+      -2300,
+      -10.57
+    ],
+    [
+      740,
+      -2300,
+      0.0
+    ],
+    [
+      -740,
+      1500,
+      0.0
+    ],
+    [
+      -495,
+      1500,
+      -12.11
+    ],
+    [
+      -320,
+      1500,
+      -28.2
+    ],
+    [
+      0,
+      1500,
+      -36.33
+    ],
+    [
+      320,
+      1500,
+      -28.15
+    ],
+    [
+      495,
+      1500,
+      -11.86
+    ],
+    [
+      740,
+      1500,
+      0.0
+    ]
+  ],
+  "vegetation": {
+    "material": "/Game/RiverNative/Materials/M_RiverBendSurface.M_RiverBendSurface",
+    "placed": {
+      "RF4_Sedges": 74,
+      "RF4_Sward": 64,
+      "RF5_BananaMargins": 0
+    },
+    "originalRootsRefit": {
+      "RF4_Sedges": {
+        "adjusted": 0,
+        "total": 313
+      },
+      "RF4_Sward": {
+        "adjusted": 0,
+        "total": 2745
+      },
+      "RF5_BananaMargins": {
+        "adjusted": 0,
+        "total": 42
+      }
+    }
+  },
+  "canopy": 23,
+  "ferns": 153
+}

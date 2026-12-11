@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261211T081943Z-cbad87d100",
+  "task_id": "river-native-village-20261211",
+  "timestamp_utc": "2026-12-11T08:19:43.278329+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Native UE 5.8 Riverfall pass14: replaced straight trough with a continuous meandering creek, kept bridge/ford positions, 615 protected transforms and 14 collision hits verified, new rocky sediment, 153 rooted ferns and upper arcade. Three native frames and fresh-process map readback retained. Visual sample only; distant forest enclosure, village density and gameplay/device tests remain open. Original web games and unrelated private cinematic vault untouched.",
+  "commit_shas": [
+    "d7029467abe7f7c1cb3cb6eaebfad3be9d02dcf7"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

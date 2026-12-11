@@ -1,0 +1,24 @@
+{
+  "map": "/Game/RiverNative/L_RiverVillage",
+  "mode": "independent load, no package saves",
+  "water": [
+    {
+      "actor": "RB_ContinuousCurrent",
+      "sections": 1,
+      "materials": [
+        "M_RiverBendSurface"
+      ],
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    }
+  ],
+  "terrain": [
+    {
+      "actor": "RB_IncisedValley",
+      "sections": 1,
+      "materials": [
+        "M_IncisedRiverSediment"
+      ],
+      "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+    }
+  ]
+}

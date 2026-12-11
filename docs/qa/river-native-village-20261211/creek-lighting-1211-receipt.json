@@ -1,0 +1,19 @@
+{
+  "phase": "creek-lighting-1211",
+  "requested": "claude-fable-5-2",
+  "returned": ["claude-fable-5-2"],
+  "success": true,
+  "result": "success",
+  "utc": "2026-12-11T08:00:35.0778340Z",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5047,
+    "cache_read_input_tokens": 3247,
+    "output_tokens": 5882,
+    "output_tokens_details": {"thinking_tokens": 2872}
+  },
+  "providerReportedCost": 0.2864154,
+  "currency": "USD",
+  "attribution": "Gateway-reported model identity, usage and cost; upstream billing not independently verified.",
+  "deliverable": "Gateway returned the Python lighting sidecar implementation and the DefaultEngine.ini setting. Integrated with input and readback guards. No editor execution."
+}

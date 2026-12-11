@@ -1015,3 +1015,7 @@ Native UE 5.8.1 baseline saved and captured. Tropical heritage, shallow creek an
 ## Sync note - 2026-12-11T15:10:00.8331591+08:00
 
 Reference pass9 saved and visually inspected in UE 5.8.1: native shallow creek, heritage fronts, west drying veranda, grounded outer groves and bridge dressing. See two original images in docs/qa/river-native-village-20261211; art sample only, no gameplay/phone/performance release. Existing web maps and unrelated private assets untouched.
+
+## Sync note - 2026-12-11T16:19:42.8143583+08:00
+
+Native UE 5.8 Riverfall pass14: replaced straight trough with a continuous meandering creek, kept bridge/ford positions, 615 protected transforms and 14 collision hits verified, new rocky sediment, 153 rooted ferns and upper arcade. Three native frames and fresh-process map readback retained. Visual sample only; distant forest enclosure, village density and gameplay/device tests remain open. Original web games and unrelated private cinematic vault untouched.
