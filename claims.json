@@ -14,22 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-concept-native-20261211": {
-      "base_commit": "c3bceff6a5671409079ff7575346bf54f27d4545",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-11T20:36:23.624783+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "experiments/river-ue-art/native/concept",
-        "experiments/river-ue-art/Content/RiverConcept",
-        "docs/tasks/river-concept-native-20261211.md",
-        "docs/qa/river-concept-native-20261211",
-        "ue/Render-NeonOffscreen.ps1",
-        "docs/handoff.md"
-      ],
-      "task_id": "river-concept-native-20261211",
-      "updated_at": "2026-12-11T12:36:23.624783+00:00"
     }
   },
   "schema": 1
