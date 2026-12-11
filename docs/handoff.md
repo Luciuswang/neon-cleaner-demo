@@ -1011,3 +1011,7 @@ UE Riverfall local comparison validated: 127 editable UE pieces, six embedded im
 ## Sync note - 2026-12-11T14:48:01.1266051+08:00
 
 Native UE 5.8.1 baseline saved and captured. Tropical heritage, shallow creek and plant pass is source-ready, pending fresh native render after the visible Save Content dialog; no web map changes, performance or gameplay approval. See docs/tasks/river-native-village-20261211.md. Private cinematic vault unchanged.
+
+## Sync note - 2026-12-11T15:10:00.8331591+08:00
+
+Reference pass9 saved and visually inspected in UE 5.8.1: native shallow creek, heritage fronts, west drying veranda, grounded outer groves and bridge dressing. See two original images in docs/qa/river-native-village-20261211; art sample only, no gameplay/phone/performance release. Existing web maps and unrelated private assets untouched.

@@ -21,8 +21,13 @@
     "palmTriangles": 20714,
     "bananaTriangles": 14135,
     "facadeLayoutOffline": "1892 placements in 7 batches, 16 opening checks",
-    "nativeRepaintRender": "NOT YET VERIFIED: native Save Content modal",
-    "artAcceptance": "REVISE; no final beauty evidence",
+    "nativeRepaintRender": "PASS: UnrealEditor 5.8.1 world saved 07:07:34 UTC, two SceneCapture2D frames exported 07:08:27 UTC; both inspected at 1600x900. Not offline concept art or desktop screenshots.",
+    "run": "reference-20261211-145155-314/pass9",
+    "overview": {"file":"native-river-overview.png","sha256":"5ff35f0d19caa0bc78b59e3ff2f0448deb26a86d4e8ed58e94df3fc85df7db2a","cameraCm":[-780,850,750]},
+    "porch": {"file":"native-west-porch.png","sha256":"a078cee330ced1e69b37a5a1a34f826d8ff6bc67bb65184b0ba8248b16b909d1","cameraCm":[-1190,1830,183]},
+    "savedInstanceCounts": {"outerForest":654,"shoreCoconut":72,"shoreBanana":42,"creekStones":657,"slattedCratesAndBridgeDecorParts":424},
+    "iteration": "Fixed height-fog setter and porch material input; rejected pass8 low-poly umbrella crowns. Pass9 uses complete tree meshes. Interim material graph assembly warnings were observed when rewiring; pass9 reused final water and grass graphs.",
+    "artAcceptance": "CONDITIONAL PASS for a native style sample only. NOT a match for concept-art density or AAA: distant tree silhouettes and ground remain sparse, far channel is straight, and the wood reads too evenly aged.",
     "playthrough": "NOT TESTED",
     "packagedPcAndMobile": "NOT TESTED"
   }

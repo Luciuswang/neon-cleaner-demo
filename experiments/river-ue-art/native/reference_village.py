@@ -35,23 +35,33 @@ def function(m,prop,code,inputs,size=3):
     for name,node,out in inputs:assert M.connect_material_expressions(node,out,c,name),name
     assert M.connect_material_property(c,'',prop)
 def save(m):M.recompile_material(m);assert E.save_loaded_asset(m,False)
+def cached(name,tag):
+    path=base+'/Materials/'+name
+    if not E.does_asset_exist(path):return None
+    m=E.load_asset(path)
+    return m if E.get_metadata_tag(m,'RiverAuthorRevision')==tag else None
 def grass_mat():
+    prev=cached('M_MonsoonLeaf','olive-v1')
+    if prev:return prev
     m=material('M_MonsoonLeaf');m.set_editor_property('two_sided',True)
     pos=inp(m,u.MaterialExpressionWorldPosition); vc=inp(m,u.MaterialExpressionVertexColor)
     function(m,P.MP_BASE_COLOR,'''float v=saturate(dot(C,float3(.2,.7,.1))*3.);
 float patch=.5+.5*sin(W.x*.005+sin(W.y*.012)*1.8)*cos(W.y*.008);
 float tip=saturate(.13+v*.52+.32*patch); return lerp(float3(.014,.027,.009),float3(.12,.155,.036),tip);''',[('C',vc,''),('W',pos,'')])
-    const(m,P.MP_ROUGHNESS,.72);const(m,P.MP_SPECULAR,.26);save(m);return m
+    const(m,P.MP_ROUGHNESS,.72);const(m,P.MP_SPECULAR,.26);E.set_metadata_tag(m,'RiverAuthorRevision','olive-v1');save(m);return m
 def water_mat():
+    prev=cached('M_RiverShallows','fresnel-crossflow-v2')
+    if prev:return prev
     m=material('M_RiverShallows');m.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT)
     m.set_editor_property('translucency_lighting_mode',u.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
     pos=inp(m,u.MaterialExpressionWorldPosition);tm=inp(m,u.MaterialExpressionTime)
     function(m,P.MP_BASE_COLOR,'float depth=1-smoothstep(140,500,abs(W.x)); return lerp(float3(.092,.106,.052),float3(.024,.047,.038),depth);',[('W',pos,'')])
-    function(m,P.MP_NORMAL,'''float2 p=W.xy;float f=sin(p.y*.064+p.x*.019+sin(p.x*.038)-T*2.1);
-float k=sin(p.x*.106-p.y*.072+T*2.8);float s=sin(p.y*.024+sin(p.x*.013)-T*.8);
-return normalize(float3(.048*k+.025*f,.079*f+.044*s,1));''',[('W',pos,''),('T',tm,'')])
-    function(m,P.MP_OPACITY,'return lerp(.33,.71,1-smoothstep(165,530,abs(W.x)));',[('W',pos,'')],1)
-    const(m,P.MP_ROUGHNESS,.185);const(m,P.MP_SPECULAR,.50);save(m);return m
+    function(m,P.MP_NORMAL,'''float2 p=W.xy;float wig=sin(p.x*.033)+sin(p.y*.023-p.x*.012);
+float f=sin(p.y*.108+p.x*.024+wig*2.-T*2.1);float k=sin(p.x*.13-p.y*.075+wig+T*2.8);
+float s=sin(p.y*.033+sin(p.x*.026)*2.-T*.95);return normalize(float3(.075*k+.095*f,.16*f+.09*s,1));''',[('W',pos,''),('T',tm,'')])
+    eye=inp(m,u.MaterialExpressionCameraVectorWS)
+    function(m,P.MP_OPACITY,'float gl=pow(1.-saturate(abs(D.z)),3.);return saturate(lerp(.30,.50,1-smoothstep(165,530,abs(W.x)))+gl*.38);',[('W',pos,''),('D',eye,'')],1)
+    const(m,P.MP_ROUGHNESS,.135);const(m,P.MP_SPECULAR,.52);E.set_metadata_tag(m,'RiverAuthorRevision','fresnel-crossflow-v2');save(m);return m
 def static(name):
     folder=base+'/Hero/'+name
     def candidates():
@@ -105,7 +115,8 @@ for a in actors:
         a.light_component.set_light_color(u.LinearColor(.78,.86,1.,1))
     if n=='RF_Fog':
         f=a.get_component_by_class(u.ExponentialHeightFogComponent)
-        for k,v in dict(fog_density=.025,fog_height_falloff=.17,start_distance=350.,fog_max_opacity=.62,volumetric_fog=True,volumetric_fog_distance=19000.).items():f.set_editor_property(k,v)
+        f.set_volumetric_fog(True)
+        for k,v in dict(fog_density=.016,fog_height_falloff=.17,start_distance=550.,fog_max_opacity=.55,volumetric_fog_distance=19000.).items():f.set_editor_property(k,v)
 assert bound and rock,(bound,rock)
 bed=pool('PebbleBed',E.load_asset('/Engine/BasicShapes/Cube'),E.load_asset(base+'/Materials/M_Gravel'))
 put(bed,0,0,-63,11,278,.18)
@@ -133,9 +144,11 @@ for side in (-1,1):
         for _ in range(r.randint(2,5)):
             sc=r.uniform(.5,1.13);put(bananas,x+r.uniform(-72,72),y+r.uniform(-90,90),-3,sc,sc,sc,r.randrange(360))
 child('heritage_facades.py')
+for dressing in ('grove_depth.py','porch_detail.py','surface_grade.py','landing_props.py'):
+    child(dressing)
 # Stable player-scale camera and overview. Game routes are independent of the camera marks.
 cam=next(a for a in actors if a.get_actor_label()=='RF_HeroCamera')
-loc=V(-870,-1870,425);look=u.MathLibrary.find_look_at_rotation(loc,V(640,420,134))
+loc=V(-780,850,750);look=u.MathLibrary.find_look_at_rotation(loc,V(130,-1780,145))
 cam.set_actor_location_and_rotation(loc,look,False,False);cam.camera_component.set_field_of_view(72.)
 u.get_editor_subsystem(u.UnrealEditorSubsystem).set_level_viewport_camera_info(loc,look)
 E.save_directory(base,only_if_is_dirty=True,recursive=True);assert L.save_current_level()

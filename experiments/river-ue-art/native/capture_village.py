@@ -84,8 +84,8 @@ def tick(dt):
             if not w or not hero: return finish("RIVER_NATIVE_ABORT world changed or %s not found" % HERO, True)
             loc, rot = hero.get_actor_location(), hero.get_actor_rotation()
             if os.environ.get('RIVER_REFERENCE_PASS')=='1' or globals().get('REFERENCE_REVIEW'):
-                loc=unreal.Vector(-870,-1870,425)
-                rot=unreal.MathLibrary.find_look_at_rotation(loc,unreal.Vector(640,420,134))
+                loc=unreal.Vector(-780,850,750)
+                rot=unreal.MathLibrary.find_look_at_rotation(loc,unreal.Vector(130,-1780,145))
             elif globals().get('EVIDENCE_DIR'):
                 loc=unreal.Vector(-960,-520,177)
                 rot=unreal.MathLibrary.find_look_at_rotation(loc,unreal.Vector(1440,-95,152))
