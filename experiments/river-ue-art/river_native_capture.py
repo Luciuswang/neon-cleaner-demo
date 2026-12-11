@@ -41,16 +41,72 @@ for s in (-1, 1): box('SIMPLIFIED_CONTEXT_Bank_%s' % ('W' if s < 0 else 'E'), (s
 box('SIMPLIFIED_CONTEXT_Bed', (0, BED_Y - .25, -4), (10.8, .5, 40), SLATE)
 if WATER: box('SIMPLIFIED_CONTEXT_Water', (0, WATER_Y - .01, -4), (10.8, .02, 40), WATER)
 else: unreal.log_warning('SIMPLIFIED_CONTEXT: no water material found, water plane omitted (bed only)')
+# --- REVIEW LIGHTING (in-memory only; replaces the old sun/sky block; nothing saved, no viewport/focus use) ---
 actors = eas.get_all_level_actors()
-if not any(isinstance(a, unreal.DirectionalLight) for a in actors):  # daylight only if the level has no sun
-    sun = eas.spawn_actor_from_class(unreal.DirectionalLight, V(0, 0, 2000), unreal.Rotator(roll=0, pitch=-50, yaw=35))
-    sun.set_actor_label('SIMPLIFIED_CONTEXT_Sun'); sun.light_component.set_intensity(float(E.get('RIVER_SUN', '6')))
-if not any(isinstance(a, unreal.SkyLight) for a in actors):
-    cube = asset('/Engine/MapTemplates/Sky/DaylightAmbientCubemap', required=False)
-    if cube:
-        sky = eas.spawn_actor_from_class(unreal.SkyLight, V(0, 0, 2500)); sky.set_actor_label('SIMPLIFIED_CONTEXT_Sky')
-        sc = sky.light_component; sc.set_editor_property('source_type', unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
-        sc.set_editor_property('cubemap', cube); sc.set_intensity(1.0); sc.recapture_sky()
+MOVABLE = unreal.ComponentMobility.MOVABLE
+def setp(obj, k, v):  # guarded property set: log instead of aborting if a name differs in this build
+    try: obj.set_editor_property(k, v); return True
+    except Exception as ex: unreal.log_warning('REVIEW_LIGHT: could not set %s=%s (%s)' % (k, v, ex)); return False
+SUN_LUX = float(E.get('RIVER_SUN_LUX', '80000'))        # clear-day direct sun at ~50 deg elevation
+SKY_LUX = SUN_LUX * float(E.get('RIVER_SKY_FRACTION', '0.2'))    # sky dome as a fraction of direct sun
+FILL_LUX = SUN_LUX * float(E.get('RIVER_FILL_FRACTION', '0.25')) # sized to give context even with no skylight
+suns = [a for a in actors if isinstance(a, unreal.DirectionalLight)]
+if not suns:
+    s = eas.spawn_actor_from_class(unreal.DirectionalLight, V(0, 0, 2000), unreal.Rotator(roll=0, pitch=-50, yaw=35))
+    s.set_actor_label('SIMPLIFIED_CONTEXT_Sun'); s.light_component.set_intensity(5.0); suns = [s]
+ref = float(suns[0].light_component.get_editor_property('intensity'))  # authored sun (5.0 in this level)
+if ref <= 0: ref = 5.0
+for s in suns:  # every sun: movable (static/unbuilt contributes nothing), physical lux, authored ratios kept
+    lc = s.light_component; old = float(lc.get_editor_property('intensity')); rot = s.get_actor_rotation()
+    lc.set_mobility(MOVABLE); lc.set_intensity(SUN_LUX * (old / ref if old > 0 else 1.0))
+    if s.get_actor_forward_vector().z > -0.34:  # shallower than 20 deg below horizon: re-aim down, keep yaw
+        s.set_actor_rotation(unreal.Rotator(roll=0, pitch=-50, yaw=rot.yaw), False)
+    unreal.log('REVIEW_LIGHT sun=%s intensity %.2f -> %.0f lux, rot %s -> %s, movable'
+               % (s.get_actor_label(), old, SUN_LUX * (old / ref if old > 0 else 1.0), rot, s.get_actor_rotation()))
+skies = [a for a in actors if isinstance(a, unreal.SkyLight)]
+if not skies:
+    k = eas.spawn_actor_from_class(unreal.SkyLight, V(0, 0, 2500)); k.set_actor_label('SIMPLIFIED_CONTEXT_Sky'); skies = [k]
+cube_path = E.get('RIVER_SKY_CUBEMAP', '/Engine/MapTemplates/Sky/DaylightAmbientCubemap')
+if not cube_path.startswith('/Engine/'): raise RuntimeError('RIVER_SKY_CUBEMAP must be an /Engine/ built-in: ' + cube_path)
+cube = asset(cube_path, required=False)
+for k in skies:
+    sc = k.light_component; sc.set_mobility(MOVABLE)
+    if cube:  # real-time sky capture is time-sliced over ticked frames and cannot converge in a commandlet
+        setp(sc, 'real_time_capture', False)
+        setp(sc, 'source_type', unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP); setp(sc, 'cubemap', cube)
+        sc.set_intensity(SKY_LUX / math.pi)  # ASSUMPTION: cubemap mean luminance ~1 at intensity 1 (unverified)
+        sc.recapture_sky()
+        unreal.log('REVIEW_LIGHT sky=%s specified cubemap %s, ~%.0f lux' % (k.get_actor_label(), cube_path, SKY_LUX))
+    else:
+        unreal.log_warning('REVIEW_LIGHT: %s not found; skylight left as authored, fill light carries ambient' % cube_path)
+QA_EYE, QA_LOOK = ue(-4.5, 1.5, -7), ue(0, 0, -4)  # must match eye/look in the capture section below
+view = unreal.MathLibrary.find_look_at_rotation(QA_EYE, QA_LOOK)
+fill = eas.spawn_actor_from_class(unreal.DirectionalLight, QA_EYE, unreal.Rotator(roll=0, pitch=-45, yaw=view.yaw))
+fill.set_actor_label('RIVER_QA_CameraSideFill'); fc = fill.light_component  # camera yaw, 45 deg down, shadowless
+fc.set_mobility(MOVABLE); fc.set_intensity(FILL_LUX); fc.set_cast_shadows(False)
+setp(fc, 'atmosphere_sun_light', False)  # must not compete with the real sun for the sky atmosphere
+# Exposure: the capture section uses manual exposure with scale 2^bias. Keep the sun-to-exposure ratio that
+# native-01 had (authored sun at bias 0), so the sky keeps its look and only the ground lighting changes.
+bias = math.log2(ref / SUN_LUX)
+if 'RIVER_EXPOSURE_BIAS' in E:
+    unreal.log_warning('REVIEW_LIGHT: RIVER_EXPOSURE_BIAS=%s set by caller; matched value for %.0f lux would be %.2f'
+                       % (E['RIVER_EXPOSURE_BIAS'], SUN_LUX, bias))
+else:
+    E['RIVER_EXPOSURE_BIAS'] = '%.3f' % bias; unreal.log('REVIEW_LIGHT exposure bias set to %.2f' % bias)
+# Async compilation: prime the same view with a throwaway capture so on-demand shader jobs get queued, then block.
+# Waiting on texture streaming in a tickless commandlet may hang indefinitely.
+finish = None
+prt = unreal.RenderingLibrary.create_render_target2d(world, 64, 36, unreal.TextureRenderTargetFormat.RTF_RGBA8)
+if prt is None: raise RuntimeError('priming render target creation failed (null RHI? need -AllowCommandletRendering)')
+prime = eas.spawn_actor_from_class(unreal.SceneCapture2D, QA_EYE, view); pc = prime.capture_component2d
+for k, v in (('texture_target', prt), ('capture_every_frame', False), ('capture_on_movement', False)): pc.set_editor_property(k, v)
+for _ in range(3):
+    pc.capture_scene(); unreal.RenderingLibrary.read_render_target_pixel(world, prt, 0, 0)  # readback flushes rendering
+    if finish: finish()  # finishes shader compiles, flushes async loading, forces texture streaming
+if not finish:
+    E.setdefault('RIVER_WARMUP', '32')
+    unreal.log_warning('REVIEW_LIGHT: AutomationLibrary.finish_loading_before_screenshot unavailable; warm-up raised to 32')
+eas.destroy_actor(prime); unreal.RenderingLibrary.release_render_target2d(prt)
 fmt = getattr(unreal.TextureRenderTargetFormat, 'RTF_RGBA8_SRGB', None)
 src = getattr(unreal.SceneCaptureSource, 'SCS_FINAL_COLOR_LDR', None)
 if fmt is None or src is None: raise RuntimeError('RTF_RGBA8_SRGB / SCS_FINAL_COLOR_LDR enum not present in this build')
@@ -76,6 +132,15 @@ cc.capture_scene()
 px = {(c.r, c.g, c.b) for c in (unreal.RenderingLibrary.read_render_target_pixel(world, rt, x, y)
                                 for x in range(40, W, 150) for y in range(40, H, 150))}
 if len(px) < 6: raise RuntimeError('capture is flat/blank (%d distinct samples); not exporting' % len(px))
+# The sky/horizon alone can pass a distinct-colour check. At bridge height the
+# right-hand timber and left-hand bank must also be distinguishable horizontally.
+foreground = []
+for y in range(H // 2, H - 40, 48):
+    row = [unreal.RenderingLibrary.read_render_target_pixel(world, rt, x, y) for x in range(100, W - 100, 90)]
+    lum = sorted((.2126*c.r + .7152*c.g + .0722*c.b) for c in row)
+    foreground.append(lum[-2] - lum[1])
+if sum(v > 10 for v in foreground) < 2:
+    raise RuntimeError('native capture rejected: no readable bridge/bank foreground; row contrasts %r' % foreground)
 if os.path.exists(target): raise RuntimeError('target appeared during run; refusing to overwrite ' + target)
 unreal.RenderingLibrary.export_render_target(world, rt, out_dir, name)
 with open(target, 'rb') as f: head = f.read(24)

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261211T044234Z-f3eef90a65",
+  "task_id": "river-ue-art-20261211",
+  "timestamp_utc": "2026-12-11T04:42:34.685212+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "UE Riverfall local comparison validated: 127 editable UE pieces, six embedded images, read-only artist re-export, 17 browser batches and matched reference captures. Original and 4v4 invite preserved; optional internal candidate only, no production cutover/SeaTalk. Next: darken pale deck, validate native foreground and a full PC + physical-phone round.",
+  "commit_shas": [
+    "9532c6eb55dc11969659f9bd4d2e8f105f99f7d9"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

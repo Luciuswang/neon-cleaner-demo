@@ -4,6 +4,7 @@
   "Category": "Environment Art",
   "Description": "Editable Riverfall environment sample; no game or private cinematic dependencies.",
   "Plugins": [
+    { "Name": "AndroidFileServer", "Enabled": false },
     { "Name": "PythonScriptPlugin", "Enabled": true },
     { "Name": "EditorScriptingUtilities", "Enabled": true },
     { "Name": "GLTFExporter", "Enabled": true }

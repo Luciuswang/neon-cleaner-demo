@@ -1003,3 +1003,7 @@ Tencent Riverfall 1e42e8287f42 is live. Optional riverbed failure no longer bloc
 ## Sync note - 2026-12-11T12:35:02.7703776+08:00
 
 Riverfall isolated UE 5.8.1 bridge/bank/shutter art and map toolkit: optional browser layer, original default, local dual-client QA. Initial visual differences subtle; public cutover and hardware performance not approved. See docs/tasks/river-ue-art-20261211.md.
+
+## Sync note - 2026-12-11T12:42:34.2753764+08:00
+
+UE Riverfall local comparison validated: 127 editable UE pieces, six embedded images, read-only artist re-export, 17 browser batches and matched reference captures. Original and 4v4 invite preserved; optional internal candidate only, no production cutover/SeaTalk. Next: darken pale deck, validate native foreground and a full PC + physical-phone round.
