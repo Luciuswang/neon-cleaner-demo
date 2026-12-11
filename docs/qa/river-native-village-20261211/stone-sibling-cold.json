@@ -1,0 +1,12 @@
+{
+  "sibling": "/Game/RiverNative/L_RiverVillage_Fieldstone",
+  "matchedBindings": 11,
+  "changedLabels": [
+    "RB_FracturedOutcrops",
+    "RN_Fitted_bank-screen-east-mid",
+    "RN_Fitted_cover--1-8",
+    "RN_Fitted_cover-1--13"
+  ],
+  "mode": "cold verify",
+  "sourceNotSaved": true
+}

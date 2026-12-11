@@ -18,6 +18,9 @@ def install(qa=None,stage='rebuild'):
         data['backdrop']=load('daylight_backdrop')['run']()
         data['bananaLeafSlots']=load('banana_lamina')['run']()
         data['sunbankGeology']=load('sunbank_geology')['run']()
+        if stage=='rebuild':
+            # Gravel/hills must bind the original rock before stream-only replacement.
+            data['streamstone']=load('fractured_streamstone')['apply']()
         data['referenceCamera']=load('detail_views')['bookmark']()
         scene={a.get_actor_label():a for a in u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors()}
         for label,mat in [('RB_IncisedValley',load('river_bend_pass')['ground_material']()),

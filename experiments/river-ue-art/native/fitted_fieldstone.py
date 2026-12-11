@@ -1,10 +1,13 @@
 """Seeded fieldstone cutting. Gateway authored the cell/stone construction;
 integration supplies bedding anisotropy, seam tint identifiers and closed skyline."""
-def build_wall(length, depth, height, seed):
+def build_wall(length, depth, height, seed, style='baseline'):
     # Returns 0-based triangle indices (add 1 when writing OBJ f-lines).
     import math, random
     R = random.Random(seed); U = R.uniform
-    L, D, H = length / 2.0, depth / 2.0, float(height)-15.
+    if style not in ('baseline', 'fitted', 'rubble'):
+        raise ValueError(style)
+    sample, rubble = style != 'baseline', style == 'rubble'
+    L, D, H = length / 2.0, depth / 2.0, float(height)-(0. if rubble else 15.)
     V, T, tones = [], [], []
 
     def clip(P, mx, mz, nx, nz):  # keep the side where (p-m).n <= 0
@@ -19,7 +22,7 @@ def build_wall(length, depth, height, seed):
             if db <= 0: o.append(b)
         return o
 
-    def stone(P, prof):  # CCW (x,z) outline; individual cut stone
+    def baseline_stone(P, prof):  # keep cached C wall reproductions intact
         m = len(P); b0 = len(V)
         tone=R.random()
         cx = sum(p[0] for p in P) / m; cz = sum(p[1] for p in P) / m
@@ -38,14 +41,54 @@ def build_wall(length, depth, height, seed):
             i2 = (i + 1) % m
             T.extend([(c0, b0 + i, b0 + i2), (c0 + 1, e + i2, e + i)])
 
-    # Sites: irregular rows, Poisson-like spacing, a few tall joint-spanning stones
-    n = max(2, int(round(H / 27.0)))
+    def stone(P, prof):  # Fable: split faces, tight arrises; see reference-fieldstone-stone-sample-1211
+        m = len(P); n = len(prof); tone = R.random()
+        cx = sum(p[0] for p in P) / m; cz = sum(p[1] for p in P) / m
+        dx = U(-1, 1); dz = U(-1, 1)
+        s = [(p[0] - cx) * dx + (p[1] - cz) * dz for p in P]
+        lo = min(s); w = (max(s) - lo) or 1.0
+        f = R.randrange(m); g = R.randrange(m)
+        G = []
+        for r, (y, k, j) in enumerate(prof):
+            q = min(1.0, k * (1 + U(-.025, .025))) if k < 1 else 1.0
+            a = U(.3, 1); fl = R.random() < .5; c = 0.0
+            if n > 1 and r in (0, n - 1) and R.random() < .6:
+                c = U(.15, .4) * ((prof[1][0] if r == 0 else prof[-2][0]) - y)
+            ci = f if r == 0 else g
+            ring = []
+            for i, p in enumerate(P):
+                t = (s[i] - lo) / w
+                if fl: t = 1 - t
+                ring.append((cx + (p[0] - cx) * q, y + j * a * t + (c if i == ci else 0.0), cz + (p[1] - cz) * q))
+            t = -lo / w
+            if fl: t = 1 - t
+            G.append((ring, (cx, y + j * a * t, cz)))
+        def E(*vs):
+            b = len(V); V.extend(vs); tones.extend([tone] * len(vs)); return b
+        for r in range(n - 1):
+            A = G[r][0]; B = G[r + 1][0]
+            for i in range(m):
+                i2 = (i + 1) % m
+                b = E(A[i], B[i], B[i2], A[i2])
+                T.extend([(b, b + 1, b + 2), (b, b + 2, b + 3)])
+        A, h = G[0]; B, h2 = G[-1]
+        for i in range(m):
+            i2 = (i + 1) % m
+            b = E(h, A[i], A[i2], h2, B[i2], B[i])
+            T.extend([(b, b + 1, b + 2), (b + 3, b + 4, b + 5)])
+
+    if not sample: stone = baseline_stone
+    # Fable's sample dimensions in cm: 34 cm coursing for the fitted wall;
+    # 15 cm rubble with two-course long/short quoins through the ends.
+    n = max(2, int(round(H / (15. if rubble else 34. if sample else 27.))))
     w = [U(.7, 1.4) for _ in range(n)]; sw = sum(w)
     S = []; z = 0.0; rh = H
     for r in range(n):
         rh = H * w[r] / sw; x = -L - U(0, .5) * rh
         while x < L:
-            st = rh * min(3.7, 1.05 + R.expovariate(1.15))
+            st = rh * (U(1.8, 2.4) if style == 'fitted' else
+                       min(2.45, .85 + R.expovariate(1.75)) if rubble else
+                       min(3.7, 1.05 + R.expovariate(1.15)))
             big = r < n - 1 and R.random() < .13
             S.append((x + st / 2 + U(-.1, .1) * st,
                       z + rh if big else z + rh * U(.3, .7), st, rh, big))
@@ -55,17 +98,24 @@ def build_wall(length, depth, height, seed):
     S = [s for s in S if s[4] or not any(
         b[4] and abs(s[0] - b[0]) < b[2] * .55 and abs(s[1] - b[1]) < b[3] * 1.3
         for b in S)]
+    if rubble:
+        S = [s for s in S if abs(s[0]) < L-30.]
+        courses = max(2, round(H / 30.))
+        for side in (-1, 1):
+            for row in range(courses):
+                width = 45. if (row + (side > 0)) % 2 else 25.
+                S.append((side*(L-width/2), (row+.5)*H/courses, width, H/courses, True))
 
     for s in S:
         P = [(-L, 0.0), (L, 0.0), (L, H), (-L, H)]
         for q in S:
             if q is not s and P:
-                P = clip(P, (s[0] + q[0]) / 2, (s[1] + q[1]) / 2, q[0] - s[0], 4.4*(q[1] - s[1]))
+                P = clip(P, (s[0] + q[0]) / 2, (s[1] + q[1]) / 2, q[0] - s[0], (1.8 if rubble else 4.4)*(q[1] - s[1]))
         if not P: continue
         top = max(p[1] for p in P) > H - .5
         if top:
-            if R.random() < .04: continue          # occasional lost coping stone
-            P = clip(P, 0, H - U(0, .45) * s[3], 0, 1)  # broken skyline
+            if not sample and R.random() < .04: continue
+            P = clip(P, 0, H - U(0, .3 if rubble else .05 if sample else .45) * s[3], 0, 1)
         end = any(abs(p[0]) > L - .5 for p in P)
         Q = []
         for p in P:
@@ -74,7 +124,7 @@ def build_wall(length, depth, height, seed):
         if m < 3: continue
         if sum(Q[i - 1][0] * Q[i][1] - Q[i][0] * Q[i - 1][1] for i in range(m)) < 160:
             continue
-        sm = U(.5, 1.1); I = []                    # narrow fitted seam inset
+        sm = U(.32, .72) if sample else U(.5, 1.1); I = []
         for i in range(m):
             a, p, c = Q[i - 1], Q[i], Q[(i + 1) % m]
             l1 = math.dist(a, p); l2 = math.dist(p, c)
@@ -124,14 +174,14 @@ def build_wall(length, depth, height, seed):
     V=[weather(*p) for p in V]
     # Irregular long capstones bear across the wall, like the near parapet in the reference.
     x=-L;first=len(T)
-    while x<L-3:
-        width=min(U(51,94),L-x);a=x+.7;b=x+width-.7
+    while not rubble and x<L-3:
+        width=min(U(38,89) if sample else U(51,94),L-x);a=x+.7;b=x+width-.7
         if b-a<4:break
         def top(t):return weather(t,0,H)[2]
         za,zb=top(a)-U(4,8),top(b)-U(4,8)
         outline=[(a,za+3),(a+4,za),(b-3,zb),(b,zb+3),(b-1,zb+U(11,15)),(b-6,zb+16),
                  (a+5,za+U(15,18)),(a+1,za+12)]
-        stone(outline,[(-D+1,.90,1),(-D+3,.98,1),(-D+5,1,0),(D-5,1,0),(D-2,.96,0),(D-1,.87,-1)])
+        stone(outline,[(-D+1,.93 if sample else .90,1),(-D+3,.98,1),(-D+5,1,0),(D-5,1,0),(D-2,.96,0),(D-1,.93 if sample else .87,-1)])
         x+=width
     G+=['stone']*(len(T)-first)
     uvs = [((x + .5 * y) / 110.0, (z + .5 * y) / 110.0) for x, y, z in V]

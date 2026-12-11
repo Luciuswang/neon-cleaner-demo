@@ -1023,3 +1023,7 @@ Native UE 5.8 Riverfall pass14: replaced straight trough with a continuous meand
 ## Sync note - 2026-12-11T18:04:22.8913215+08:00
 
 Native Riverfall pass22: clear sunny creek, capped stone walls, limewashed fired brick and scanned palm bark. Fixed engine reference and detail images; 615 protected transforms, 12 live barrier hits and 14 ford hits. Cold-read static wall probes did not reproduce; gameplay/device QA not signed. Editor art checkpoint, no web release. Unrelated private cinematic vault preserved.
+
+## Sync note - 2026-12-11T18:39:53.5090364+08:00
+
+Riverfall Fieldstone sibling saved and independently reloaded in UE 5.8.1; original map and user edits unsaved/untouched. Same-camera wall and stream comparisons, 615 protected anchors verified after reopening; live visual sample 12/12 wall and 14/14 ford probes. Gray-brown fieldstones still have regular seams; no web, packaged gameplay or mobile release. Unrelated private cinematic vault preserved.

@@ -38,14 +38,15 @@ def glb(path,name,shape):
     path.write_bytes(b'glTF'+struct.pack('<IIII',2,28+len(js)+len(binary),len(js),0x4e4f534a)+js+
                      struct.pack('<II',len(binary),0x004e4942)+binary)
 
-def get(index,shape,length):
+def get(index,shape,length,revision='C'):
     import unreal as u
-    e=u.EditorAssetLibrary;name='FittedStoneC%02d'%index;d='/Game/RiverNative/BankMasonry/'+name
+    assert revision in ('C','Split01')
+    e=u.EditorAssetLibrary;name='FittedStone%s%02d'%(revision,index);d='/Game/RiverNative/BankMasonry/'+name
     def meshes():
         return [m for p in e.list_assets(d,True,False) if isinstance((m:=e.load_asset(p)),u.StaticMesh)] if e.does_directory_exist(d) else []
     items=meshes()
     if not items:
-        root=Path(os.environ['NATIVE_RIVER_QA'])/'bank-bakes';root.mkdir(exist_ok=True)
+        root=Path(os.environ.get('NATIVE_RIVER_QA') or u.Paths.project_saved_dir())/'bank-bakes';root.mkdir(exist_ok=True)
         src=root/(name+'.glb');glb(src,name,shape)
         t=u.AssetImportTask()
         for k,v in dict(filename=str(src),destination_path=d,automated=True,replace_existing=False,save=True).items():t.set_editor_property(k,v)

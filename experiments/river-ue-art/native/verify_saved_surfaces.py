@@ -23,7 +23,8 @@ for a in old:
 for a in skins:
     c=a.static_mesh_component
     assert c.static_mesh and c.is_visible() and c.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION
-    assert c.get_material(0).get_name()=='M_FittedBankLimestone'
+    split=c.static_mesh.get_name().startswith('FittedStoneSplit')
+    assert c.get_material(0).get_name()==('M_SplitFieldstoneDamp' if split else 'M_FittedBankLimestone')
 hits={};centreHits={}
 for w in layout['bankScreens']:
     px,py=w['x']*100,w['z']*100

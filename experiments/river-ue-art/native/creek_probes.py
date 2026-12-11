@@ -5,9 +5,8 @@ from pathlib import Path
 import unreal as u
 
 
-def snapshot():
+def snapshot(level='/Game/RiverNative/L_RiverVillage'):
     world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
-    level = '/Game/RiverNative/L_RiverVillage'
     assert world.get_path_name().split('.')[0] == level
     actors = u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors()
     protected = []

@@ -2,13 +2,14 @@
 from pathlib import Path
 import os, time, traceback, unreal, types, sys
 state={}
-def arm():
+STONE_TICKETS=True
+def arm(first=1):
     if 'cb' in state:return
     base=Path(__file__).parent; qa=Path(os.environ['NATIVE_RIVER_QA'])
     def tick(delta):
         if time.monotonic()<state.get('next',0):return
         state['next']=time.monotonic()+1
-        for i in range(1,25):
+        for i in range(first,41):
             mark=qa/f'review-pass-{i}.flag'
             if i in state or not mark.is_file():continue
             state[i]=True

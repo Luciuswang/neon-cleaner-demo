@@ -1,0 +1,219 @@
+{
+  "mode": "preview",
+  "success": true,
+  "dirtyAtStart": [
+    "/Game/RiverNative/L_RiverVillage",
+    "/Game/RiverNative/Materials/M_FracturedStreamstone"
+  ],
+  "before": {
+    "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21",
+    "protectedActorCount": 615
+  },
+  "beforeAssets": {
+    "RB_FracturedOutcrops": [
+      {
+        "mesh": "/Game/RiverNative/Hero/WeatheredStone/WeatheredStone/StaticMeshes/WeatheredStone.WeatheredStone",
+        "material": "M_ExposedRiverbed",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover--1--13": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC00/FittedStoneC00/StaticMeshes/FittedStoneC00.FittedStoneC00",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_outer-cover--1--13": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC01/FittedStoneC01/StaticMeshes/FittedStoneC01.FittedStoneC01",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover--1-8": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC02/FittedStoneC02/StaticMeshes/FittedStoneC02.FittedStoneC02",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover-1--13": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC03/FittedStoneC03/StaticMeshes/FittedStoneC03.FittedStoneC03",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover-1-8": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC04/FittedStoneC04/StaticMeshes/FittedStoneC04.FittedStoneC04",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_outer-cover-1-8": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC05/FittedStoneC05/StaticMeshes/FittedStoneC05.FittedStoneC05",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-west-mid": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC06/FittedStoneC06/StaticMeshes/FittedStoneC06.FittedStoneC06",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-west-north": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC07/FittedStoneC07/StaticMeshes/FittedStoneC07.FittedStoneC07",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-east-mid": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC08/FittedStoneC08/StaticMeshes/FittedStoneC08.FittedStoneC08",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-east-north": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC09/FittedStoneC09/StaticMeshes/FittedStoneC09.FittedStoneC09",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ]
+  },
+  "surroundingsBefore": {
+    "actors": 1088,
+    "sha256": "4a6287bd4b71d90fff5bb3b0c3b5443317e4ff5c1dfd60e99cafc8387456c3ca"
+  },
+  "walls": [
+    {
+      "id": "cover--1-8",
+      "style": "fitted",
+      "triangles": 2316,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneSplit0102/FittedStoneSplit0102/StaticMeshes/FittedStoneSplit0102.FittedStoneSplit0102",
+      "material": "M_SplitFieldstoneDamp",
+      "changed": true
+    },
+    {
+      "id": "cover-1--13",
+      "style": "rubble",
+      "triangles": 18116,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneSplit0103/FittedStoneSplit0103/StaticMeshes/FittedStoneSplit0103.FittedStoneSplit0103",
+      "material": "M_SplitFieldstoneDamp",
+      "changed": true
+    },
+    {
+      "id": "bank-screen-east-mid",
+      "style": "rubble",
+      "triangles": 35548,
+      "mesh": "/Game/RiverNative/BankMasonry/FittedStoneSplit0108/FittedStoneSplit0108/StaticMeshes/FittedStoneSplit0108.FittedStoneSplit0108",
+      "material": "M_SplitFieldstoneDamp",
+      "changed": true
+    }
+  ],
+  "outcrops": {
+    "instances": 803,
+    "transformDigest": "b3b5c9ff67c9b752cf0e8fdfd40c5a9724a9c9ffb598ce54c14a12e660ed70a1",
+    "mesh": "/Game/RiverNative/StreamGeology/StreamFractureA/StreamFractureA/StaticMeshes/StreamFractureA.StreamFractureA",
+    "material": "M_FracturedStreamstone"
+  },
+  "after": {
+    "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21",
+    "protectedActorCount": 615
+  },
+  "afterAssets": {
+    "RB_FracturedOutcrops": [
+      {
+        "mesh": "/Game/RiverNative/StreamGeology/StreamFractureA/StreamFractureA/StaticMeshes/StreamFractureA.StreamFractureA",
+        "material": "M_FracturedStreamstone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover--1--13": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC00/FittedStoneC00/StaticMeshes/FittedStoneC00.FittedStoneC00",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_outer-cover--1--13": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC01/FittedStoneC01/StaticMeshes/FittedStoneC01.FittedStoneC01",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover--1-8": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneSplit0102/FittedStoneSplit0102/StaticMeshes/FittedStoneSplit0102.FittedStoneSplit0102",
+        "material": "M_SplitFieldstoneDamp",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover-1--13": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneSplit0103/FittedStoneSplit0103/StaticMeshes/FittedStoneSplit0103.FittedStoneSplit0103",
+        "material": "M_SplitFieldstoneDamp",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_cover-1-8": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC04/FittedStoneC04/StaticMeshes/FittedStoneC04.FittedStoneC04",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_outer-cover-1-8": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC05/FittedStoneC05/StaticMeshes/FittedStoneC05.FittedStoneC05",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-west-mid": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC06/FittedStoneC06/StaticMeshes/FittedStoneC06.FittedStoneC06",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-west-north": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC07/FittedStoneC07/StaticMeshes/FittedStoneC07.FittedStoneC07",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-east-mid": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneSplit0108/FittedStoneSplit0108/StaticMeshes/FittedStoneSplit0108.FittedStoneSplit0108",
+        "material": "M_SplitFieldstoneDamp",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ],
+    "RN_Fitted_bank-screen-east-north": [
+      {
+        "mesh": "/Game/RiverNative/BankMasonry/FittedStoneC09/FittedStoneC09/StaticMeshes/FittedStoneC09.FittedStoneC09",
+        "material": "M_FittedBankLimestone",
+        "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+      }
+    ]
+  },
+  "dirtyBeforeSave": [
+    "/Game/RiverNative/L_RiverVillage"
+  ],
+  "surroundingsAfter": {
+    "actors": 1088,
+    "sha256": "4a6287bd4b71d90fff5bb3b0c3b5443317e4ff5c1dfd60e99cafc8387456c3ca"
+  },
+  "mapSaved": false,
+  "captureQueued": true
+}

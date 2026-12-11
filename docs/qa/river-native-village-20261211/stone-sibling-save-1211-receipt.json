@@ -1,0 +1,33 @@
+{
+  "phase": "stone-sibling-save-1211",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5027,
+    "cache_read_input_tokens": 3247,
+    "output_tokens": 1442,
+    "output_tokens_details": {
+      "thinking_tokens": 610
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5027
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 0.1086154,
+  "utc": "2026-12-11T10:33:22.5741503Z",
+  "result": "success"
+}
