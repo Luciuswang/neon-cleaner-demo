@@ -1,0 +1,33 @@
+{
+  "phase": "concept1211-renderboot",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4751,
+    "cache_read_input_tokens": 3247,
+    "output_tokens": 2464,
+    "output_tokens_details": {
+      "thinking_tokens": 1330
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 4751
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 0.14673540000000002,
+  "utc": "2026-12-11T12:40:03.0107562Z",
+  "result": "success"
+}

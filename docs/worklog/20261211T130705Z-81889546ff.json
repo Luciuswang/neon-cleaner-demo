@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261211T130705Z-81889546ff",
+  "task_id": "river-concept-native-20261211",
+  "timestamp_utc": "2026-12-11T13:07:05.340111+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "RiverConcept native sibling, 615 unchanged anchors, 12 wall and 14 ford probes on cold reload. River art conditional; docs/tasks/river-concept-native-20261211.md. No web release. Unrelated private cinematic vault preserved.",
+  "commit_shas": [
+    "c3bceff6a5671409079ff7575346bf54f27d4545"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

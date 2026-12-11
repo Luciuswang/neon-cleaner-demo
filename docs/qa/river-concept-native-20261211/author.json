@@ -1,0 +1,889 @@
+{
+ "verify": false,
+ "source": "/Game/RiverNative/L_RiverVillage_Fieldstone",
+ "map": "/Game/RiverConcept/L_RiverVillage_Concept",
+ "build": {
+  "source": "/Game/RiverNative/L_RiverVillage_Fieldstone",
+  "destination": "/Game/RiverConcept/L_RiverVillage_Concept",
+  "passes": [
+   {
+    "pass": "concept_sky",
+    "report": {
+     "cubemap": "/Game/RiverConcept/Sky/T_Clouds4096.T_Clouds4096",
+     "skyMaterial": "M_ConceptSky",
+     "shadows": false,
+     "skyTexture": "/Game/RiverConcept/Sky/T_Clouds4096",
+     "skyMaterialPath": "/Game/RiverConcept/Sky/M_ConceptSky",
+     "azimuthDeg": 25
+    }
+   },
+   {
+    "pass": "concept_silt",
+    "report": {
+     "map": "/Game/RiverConcept/L_RiverVillage_Concept",
+     "bound": {
+      "RB_IncisedValley": {
+       "components": 1,
+       "material": "/Game/RiverConcept/Materials/M_ConceptDampSediment.M_ConceptDampSediment"
+      },
+      "RB_ContinuousCurrent": {
+       "components": 1,
+       "material": "/Game/RiverConcept/Materials/M_ConceptOliveCurrent.M_ConceptOliveCurrent"
+      }
+     },
+     "levelSaved": false
+    }
+   },
+   {
+    "pass": "concept_bars",
+    "report": 647
+   },
+   {
+    "pass": "concept_roots",
+    "report": {
+     "bank_tris": 528,
+     "root_strands": 51,
+     "root_tris": 1040,
+     "sections": 3
+    }
+   },
+   {
+    "pass": "concept_wakes",
+    "report": {
+     "boulders": 10,
+     "verts": 1442,
+     "tris": 1236
+    }
+   },
+   {
+    "pass": "concept_walls",
+    "report": {
+     "ok": true,
+     "world": "/Game/RiverConcept/L_RiverVillage_Concept",
+     "shells": 6,
+     "changed": 6,
+     "actors": {
+      "RN_Fitted_cover--1-8": {
+       "seed": 1211,
+       "mesh": "/Game/RiverConcept/WallStone/SM_ConceptWall_1211_c6ac7ede34be/SM_ConceptWall_1211/StaticMeshes/SM_ConceptWall_1211.SM_ConceptWall_1211",
+       "created": true,
+       "nominal_cm": [
+        360,
+        65,
+        130
+       ],
+       "stone_triangles": 2490,
+       "chock_triangles": 834,
+       "footstone_triangles": 384,
+       "bounds": [
+        [
+         -179.8588104248047,
+         179.2608184814453
+        ],
+        [
+         -32.45956039428711,
+         32.48432159423828
+        ],
+        [
+         0.0,
+         130.0
+        ]
+       ],
+       "changed": true,
+       "material": "/Game/RiverNative/Materials/M_SplitFieldstoneDamp.M_SplitFieldstoneDamp"
+      },
+      "RN_Fitted_cover-1-8": {
+       "seed": 1212,
+       "mesh": "/Game/RiverConcept/WallStone/SM_ConceptWall_1212_15816be2e38d/SM_ConceptWall_1212/StaticMeshes/SM_ConceptWall_1212.SM_ConceptWall_1212",
+       "created": true,
+       "nominal_cm": [
+        360,
+        65,
+        130
+       ],
+       "stone_triangles": 2346,
+       "chock_triangles": 696,
+       "footstone_triangles": 330,
+       "bounds": [
+        [
+         -179.59376525878906,
+         179.86062622070312
+        ],
+        [
+         -32.45444107055664,
+         32.47581100463867
+        ],
+        [
+         0.0,
+         130.0
+        ]
+       ],
+       "changed": true,
+       "material": "/Game/RiverNative/Materials/M_FittedBankLimestone.M_FittedBankLimestone"
+      },
+      "RN_Fitted_bank-screen-west-mid": {
+       "seed": 1213,
+       "mesh": "/Game/RiverConcept/WallStone/SM_ConceptWall_1213_d4d34ef12b99/SM_ConceptWall_1213/StaticMeshes/SM_ConceptWall_1213.SM_ConceptWall_1213",
+       "created": true,
+       "nominal_cm": [
+        470,
+        85,
+        200
+       ],
+       "stone_triangles": 4764,
+       "chock_triangles": 1938,
+       "footstone_triangles": 480,
+       "bounds": [
+        [
+         -234.99998474121094,
+         234.99998474121094
+        ],
+        [
+         -42.48200225830078,
+         42.48921203613281
+        ],
+        [
+         0.0,
+         200.0
+        ]
+       ],
+       "changed": true,
+       "material": "/Game/RiverNative/Materials/M_FittedBankLimestone.M_FittedBankLimestone"
+      },
+      "RN_Fitted_bank-screen-east-mid": {
+       "seed": 1214,
+       "mesh": "/Game/RiverConcept/WallStone/SM_ConceptWall_1214_0ba207288257/SM_ConceptWall_1214/StaticMeshes/SM_ConceptWall_1214.SM_ConceptWall_1214",
+       "created": true,
+       "nominal_cm": [
+        470,
+        85,
+        200
+       ],
+       "stone_triangles": 4770,
+       "chock_triangles": 1800,
+       "footstone_triangles": 504,
+       "bounds": [
+        [
+         -232.10691833496094,
+         234.99998474121094
+        ],
+        [
+         -42.4737548828125,
+         42.48676300048828
+        ],
+        [
+         0.0,
+         200.0
+        ]
+       ],
+       "changed": true,
+       "material": "/Game/RiverNative/Materials/M_SplitFieldstoneDamp.M_SplitFieldstoneDamp"
+      },
+      "RN_Fitted_bank-screen-west-north": {
+       "seed": 1215,
+       "mesh": "/Game/RiverConcept/WallStone/SM_ConceptWall_1215_e619923d1eed/SM_ConceptWall_1215/StaticMeshes/SM_ConceptWall_1215.SM_ConceptWall_1215",
+       "created": true,
+       "nominal_cm": [
+        660,
+        85,
+        200
+       ],
+       "stone_triangles": 6240,
+       "chock_triangles": 2040,
+       "footstone_triangles": 702,
+       "bounds": [
+        [
+         -329.86083984375,
+         330.0
+        ],
+        [
+         -42.473487854003906,
+         42.4850959777832
+        ],
+        [
+         0.0,
+         200.0
+        ]
+       ],
+       "changed": true,
+       "material": "/Game/RiverNative/Materials/M_FittedBankLimestone.M_FittedBankLimestone"
+      },
+      "RN_Fitted_bank-screen-east-north": {
+       "seed": 1216,
+       "mesh": "/Game/RiverConcept/WallStone/SM_ConceptWall_1216_f7b665c3568a/SM_ConceptWall_1216/StaticMeshes/SM_ConceptWall_1216.SM_ConceptWall_1216",
+       "created": true,
+       "nominal_cm": [
+        660,
+        85,
+        200
+       ],
+       "stone_triangles": 7032,
+       "chock_triangles": 2694,
+       "footstone_triangles": 702,
+       "bounds": [
+        [
+         -328.39422607421875,
+         330.0
+        ],
+        [
+         -42.490379333496094,
+         42.48466491699219
+        ],
+        [
+         0.0,
+         200.0
+        ]
+       ],
+       "changed": true,
+       "material": "/Game/RiverNative/Materials/M_FittedBankLimestone.M_FittedBankLimestone"
+      }
+     },
+     "collision": "unchanged",
+     "map_saved": false
+    }
+   },
+   {
+    "pass": "concept_canopy",
+    "report": {
+     "per_ridge": {
+      "RVDeco_RidgeFar#0": {
+       "crest": 26,
+       "slope": 130
+      },
+      "RVDeco_RidgeFar#1": {
+       "crest": 25,
+       "slope": 131
+      },
+      "RVDeco_RidgeFar#2": {
+       "crest": 25,
+       "slope": 119
+      },
+      "RVDeco_RidgeFar#3": {
+       "crest": 24,
+       "slope": 132
+      },
+      "RVDeco_RidgeFar#4": {
+       "crest": 26,
+       "slope": 119
+      },
+      "RVDeco_RidgeFar#5": {
+       "crest": 21,
+       "slope": 106
+      },
+      "RVDeco_RidgeFar#6": {
+       "crest": 28,
+       "slope": 119
+      },
+      "RVDeco_RidgeFar#7": {
+       "crest": 23,
+       "slope": 114
+      },
+      "RVDeco_RidgeMid#0": {
+       "crest": 27,
+       "slope": 77
+      },
+      "RVDeco_RidgeMid#1": {
+       "crest": 25,
+       "slope": 67
+      },
+      "RVDeco_RidgeMid#2": {
+       "crest": 26,
+       "slope": 79
+      },
+      "RVDeco_RidgeMid#3": {
+       "crest": 24,
+       "slope": 68
+      },
+      "RVDeco_RidgeMid#4": {
+       "crest": 27,
+       "slope": 59
+      },
+      "RVDeco_RidgeMid#5": {
+       "crest": 31,
+       "slope": 45
+      },
+      "RVDeco_RidgeMid#6": {
+       "crest": 25,
+       "slope": 56
+      },
+      "RVDeco_RidgeMid#7": {
+       "crest": 30,
+       "slope": 60
+      },
+      "grove_west": {
+       "grove": 124
+      },
+      "grove_east": {
+       "grove": 137
+      },
+      "legacy_west_south": {
+       "legacy": 117
+      },
+      "legacy_west_north": {
+       "legacy": 77
+      },
+      "legacy_east_south": {
+       "legacy": 74
+      },
+      "legacy_east_north": {
+       "legacy": 147
+      }
+     },
+     "crest_clusters": {
+      "RVDeco_RidgeFar#0": 12,
+      "RVDeco_RidgeFar#1": 12,
+      "RVDeco_RidgeFar#2": 12,
+      "RVDeco_RidgeFar#3": 12,
+      "RVDeco_RidgeFar#4": 12,
+      "RVDeco_RidgeFar#5": 12,
+      "RVDeco_RidgeFar#6": 12,
+      "RVDeco_RidgeFar#7": 12,
+      "RVDeco_RidgeMid#0": 12,
+      "RVDeco_RidgeMid#1": 12,
+      "RVDeco_RidgeMid#2": 12,
+      "RVDeco_RidgeMid#3": 12,
+      "RVDeco_RidgeMid#4": 12,
+      "RVDeco_RidgeMid#5": 12,
+      "RVDeco_RidgeMid#6": 12,
+      "RVDeco_RidgeMid#7": 12
+     },
+     "rejected": {
+      "below_crest": 48,
+      "unsupported_or_steep": 83,
+      "too_close": 75,
+      "clearance": 272
+     },
+     "legacy_sites": {
+      "existing_cover": 212,
+      "kept_clear_or_unsupported": 92,
+      "new_safe_crown": 415
+     },
+     "slope_bindings": {
+      "RVDeco_RidgeMid": 8,
+      "RVDeco_RidgeFar": 8
+     },
+     "ok": true,
+     "map": "/Game/RiverConcept/L_RiverVillage_Concept",
+     "tag": "RC_ConceptCanopy",
+     "planted": 2570,
+     "hosts": 8,
+     "readback": {
+      "RVDeco_RidgeFar/column": 415,
+      "RVDeco_RidgeFar/island": 288,
+      "RVDeco_RidgeFar/small": 249,
+      "RVDeco_RidgeFar/spreading": 216,
+      "RVDeco_RidgeMid/column": 271,
+      "RVDeco_RidgeMid/island": 173,
+      "RVDeco_RidgeMid/small": 155,
+      "RVDeco_RidgeMid/spreading": 127,
+      "grove_east/banana": 43,
+      "grove_east/column": 23,
+      "grove_east/island": 30,
+      "grove_east/palm": 5,
+      "grove_east/small": 25,
+      "grove_east/spreading": 11,
+      "grove_west/banana": 38,
+      "grove_west/column": 30,
+      "grove_west/island": 13,
+      "grove_west/palm": 5,
+      "grove_west/small": 16,
+      "grove_west/spreading": 22,
+      "legacy_east_north/column": 33,
+      "legacy_east_north/island": 35,
+      "legacy_east_north/small": 34,
+      "legacy_east_north/spreading": 45,
+      "legacy_east_south/column": 16,
+      "legacy_east_south/island": 14,
+      "legacy_east_south/small": 21,
+      "legacy_east_south/spreading": 23,
+      "legacy_west_north/column": 23,
+      "legacy_west_north/island": 20,
+      "legacy_west_north/small": 15,
+      "legacy_west_north/spreading": 19,
+      "legacy_west_south/column": 26,
+      "legacy_west_south/island": 43,
+      "legacy_west_south/small": 24,
+      "legacy_west_south/spreading": 24
+     },
+     "opaque_trees": 2479,
+     "legacy_twig_pools_muted": 22,
+     "mesh_assets": {
+      "island": "/Game/RiverConcept/Canopy/SM_LeafStand_1221_741b22f59727/SM_LeafStand_1221/StaticMeshes/SM_LeafStand_1221.SM_LeafStand_1221",
+      "small": "/Game/RiverConcept/Canopy/SM_LeafStand_1222_d45742317801/SM_LeafStand_1222/StaticMeshes/SM_LeafStand_1222.SM_LeafStand_1222",
+      "spreading": "/Game/RiverConcept/Canopy/SM_LeafStand_1223_58711bdcbab1/SM_LeafStand_1223/StaticMeshes/SM_LeafStand_1223.SM_LeafStand_1223",
+      "column": "/Game/RiverConcept/Canopy/SM_LeafStand_1224_2c8976b6a354/SM_LeafStand_1224/StaticMeshes/SM_LeafStand_1224.SM_LeafStand_1224"
+     },
+     "materials": [
+      "/Game/RiverConcept/Canopy/M_ForestCrown_5d77c1e05c58.M_ForestCrown_5d77c1e05c58",
+      "/Game/RiverConcept/Canopy/M_ForestKarst_756fd9378e5c.M_ForestKarst_756fd9378e5c"
+     ],
+     "checksum": "523af66e1068f892afc635f809042b1099a41f5587e6b9930d962ddb0253d9e8",
+     "saved": false
+    }
+   }
+  ],
+  "protection": {
+   "before": {
+    "map": "/Game/RiverNative/L_RiverVillage_Fieldstone",
+    "protectedActorCount": 615,
+    "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21",
+    "terrainSources": [
+     [
+      "Ground_BankE",
+      [
+       457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_BankW",
+      [
+       -457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_TerrainE",
+      [
+       6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_TerrainW",
+      [
+       -6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_VergeE",
+      [
+       6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_VergeW",
+      [
+       -6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_WetMudE",
+      [
+       435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "Ground_WetMudW",
+      [
+       -435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "RF4_Sedges",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_Sward",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF5_BananaMargins",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "Water_River",
+      [
+       0.0,
+       0.0,
+       -23.0,
+       10.7,
+       280.0,
+       0.1
+      ]
+     ]
+    ]
+   },
+   "after": {
+    "map": "/Game/RiverConcept/L_RiverVillage_Concept",
+    "protectedActorCount": 615,
+    "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21",
+    "terrainSources": [
+     [
+      "Ground_BankE",
+      [
+       457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_BankW",
+      [
+       -457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_TerrainE",
+      [
+       6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_TerrainW",
+      [
+       -6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_VergeE",
+      [
+       6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_VergeW",
+      [
+       -6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_WetMudE",
+      [
+       435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "Ground_WetMudW",
+      [
+       -435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "RF4_Sedges",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_Sward",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF5_BananaMargins",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "Water_River",
+      [
+       0.0,
+       0.0,
+       -23.0,
+       10.7,
+       280.0,
+       0.1
+      ]
+     ]
+    ]
+   },
+   "terrainSourcesChanged": false
+  }
+ },
+ "layout": {
+  "protectedActorCount": 615,
+  "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21"
+ },
+ "fords": [
+  [
+   -740,
+   -2300,
+   0.0
+  ],
+  [
+   -495,
+   -2300,
+   -9.88
+  ],
+  [
+   -320,
+   -2300,
+   -28.03
+  ],
+  [
+   0,
+   -2300,
+   -36.33
+  ],
+  [
+   320,
+   -2300,
+   -27.97
+  ],
+  [
+   495,
+   -2300,
+   -10.57
+  ],
+  [
+   740,
+   -2300,
+   0.0
+  ],
+  [
+   -740,
+   1500,
+   0.0
+  ],
+  [
+   -495,
+   1500,
+   -12.11
+  ],
+  [
+   -320,
+   1500,
+   -28.2
+  ],
+  [
+   0,
+   1500,
+   -36.33
+  ],
+  [
+   320,
+   1500,
+   -28.15
+  ],
+  [
+   495,
+   1500,
+   -11.86
+  ],
+  [
+   740,
+   1500,
+   0.0
+  ]
+ ],
+ "wallHits": [
+  [
+   -750,
+   -990,
+   true
+  ],
+  [
+   -750,
+   -900,
+   true
+  ],
+  [
+   -750,
+   -810,
+   true
+  ],
+  [
+   -750,
+   1930,
+   true
+  ],
+  [
+   -750,
+   2020,
+   true
+  ],
+  [
+   -750,
+   2110,
+   true
+  ],
+  [
+   750,
+   -990,
+   true
+  ],
+  [
+   750,
+   -900,
+   true
+  ],
+  [
+   750,
+   -810,
+   true
+  ],
+  [
+   750,
+   1930,
+   true
+  ],
+  [
+   750,
+   2020,
+   true
+  ],
+  [
+   750,
+   2110,
+   true
+  ]
+ ]
+}

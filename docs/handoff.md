@@ -1027,3 +1027,7 @@ Native Riverfall pass22: clear sunny creek, capped stone walls, limewashed fired
 ## Sync note - 2026-12-11T18:39:53.5090364+08:00
 
 Riverfall Fieldstone sibling saved and independently reloaded in UE 5.8.1; original map and user edits unsaved/untouched. Same-camera wall and stream comparisons, 615 protected anchors verified after reopening; live visual sample 12/12 wall and 14/14 ford probes. Gray-brown fieldstones still have regular seams; no web, packaged gameplay or mobile release. Unrelated private cinematic vault preserved.
+
+## Sync note - 2026-12-11T21:07:04.8644728+08:00
+
+RiverConcept native sibling, 615 unchanged anchors, 12 wall and 14 ford probes on cold reload. River art conditional; docs/tasks/river-concept-native-20261211.md. No web release. Unrelated private cinematic vault preserved.

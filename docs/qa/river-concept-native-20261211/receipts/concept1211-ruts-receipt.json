@@ -1,0 +1,33 @@
+{
+  "phase": "concept1211-ruts",
+  "requested": "claude-fable-5-2",
+  "returned": [
+    "claude-fable-5-2"
+  ],
+  "success": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4601,
+    "cache_read_input_tokens": 3247,
+    "output_tokens": 2644,
+    "output_tokens_details": {
+      "thinking_tokens": 1401
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 4601
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "providerReportedCost": 0.1524354,
+  "utc": "2026-12-11T12:42:42.9713010Z",
+  "result": "success"
+}

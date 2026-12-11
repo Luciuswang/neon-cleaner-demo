@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage')]
+    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept')]
     [string]$View = 'Side',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
@@ -12,10 +12,37 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if (-not $UEPath) { $UEPath = 'C:\Program Files\Epic Games\UE_5.8' }
-if (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue) { throw 'UE work is serialized; finish the existing UE process first.' }
+if ($View -ne 'RiverConcept' -and (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue)) { throw 'UE work is serialized; finish the existing UE process first.' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'A fresh evidence directory is required; existing evidence is never overwritten.' }
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
+if ($View -eq 'RiverConcept') {
+    $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+    $scratch = Join-Path $root '.local\concept-1211-isolated\RiverArt.uproject'
+    $primary = Join-Path $root 'experiments\river-ue-art\RiverArt.uproject'
+    $boot = (Join-Path $root 'experiments\river-ue-art\native\concept\concept_boot.py').Replace('\','/')
+    $engine = Join-Path $UEPath 'Engine/Binaries/Win64/UnrealEditor.exe'
+    foreach ($file in $engine,$scratch,$boot) {
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing concept input: $file" }
+    }
+    $mutex = [Threading.Mutex]::new($false,'Local\NeonRiverConcept1211')
+    if (-not $mutex.WaitOne(0)) { throw 'A concept render is running.' }
+    try {
+        foreach ($proc in Get-CimInstance Win32_Process -Filter "Name LIKE 'UnrealEditor%'") {
+            $cl = "$($proc.CommandLine)".Replace('/','\')
+            if ($cl -notlike "*`"$primary`"*") { throw "Unknown/scratch UE process $($proc.ProcessId); refusing to launch." }
+        }
+        $env:NATIVE_RIVER_QA = $OutputDirectory
+        $argv = @("`"$scratch`"",'/Game/RiverNative/L_RiverVillage_Fieldstone','-RenderOffscreen','-ResX=640','-ResY=400',
+            '-nosound','-nosplash','-nop4','-NoRestoreOpenAssetTabs','-SCCProvider=None','-unattended',
+            "-abslog=`"$(Join-Path $OutputDirectory 'runtime.log')`"","-ExecCmds=`"py $boot`"")
+        $p=Start-Process -FilePath $engine -ArgumentList $argv -WindowStyle Hidden -PassThru
+        $null=$p.Handle
+        if (-not $p.WaitForExit(900000)) { throw "Isolated editor timeout (PID $($p.Id)); inspect log." }
+        if ($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath (Join-Path $OutputDirectory 'complete.json'))) { throw "No successful concept capture: $OutputDirectory" }
+    } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
+    return
+}
 if ($View -eq 'RiverVillage') {
     $river = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../experiments/river-ue-art'))
     $engine = Join-Path $UEPath 'Engine/Binaries/Win64/UnrealEditor.exe'
