@@ -6,7 +6,7 @@ public class RiverCombat : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         bUseUnity = false;
-        PrivateDependencyModuleNames.Add("Chaos");
+        PrivateDependencyModuleNames.AddRange(new[] { "Chaos", "Sockets", "Networking", "ApplicationCore" });
         PublicDependencyModuleNames.AddRange(new[] {
             "Core", "CoreUObject", "Engine", "InputCore", "NetCore", "PhysicsCore",
             "AIModule", "NavigationSystem", "EnhancedInput", "ProceduralMeshComponent",

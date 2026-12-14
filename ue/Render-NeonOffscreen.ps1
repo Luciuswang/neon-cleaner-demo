@@ -3,6 +3,7 @@ param(
     [string]$View = 'Side',
     [ValidateSet('Build','Verify','Compare','Motion','Play')][string]$RiverPass = 'Build',
     [ValidateSet('Off','Baseline','Check','Sequence','Roster')][string]$CombatFX = 'Off',
+    [switch]$RiverTouchPreview,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
     [ValidateRange(1,1800)][int]$Frames = 360,
@@ -13,6 +14,7 @@ param(
     [string]$UEPath = $env:NEON_UE_ROOT
 )
 $ErrorActionPreference = 'Stop'
+if ($RiverTouchPreview -and ($View -ne 'RiverCombat' -or $CombatFX -ne 'Roster')) { throw 'RiverTouchPreview requires the RiverCombat roster pass.' }
 if ($View -ne 'RiverCombat' -and $CombatFX -ne 'Off') { throw 'CombatFX requires -View RiverCombat.' }
 if (-not $UEPath) { $UEPath = 'C:\Program Files\Epic Games\UE_5.8' }
 if ($View -notin 'RiverConcept','RiverAstra','RiverCombat' -and (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue)) { throw 'UE work is serialized; finish the existing UE process first.' }
@@ -36,7 +38,10 @@ if ($View -eq 'RiverCombat') {
         $argv=@("`"$game`"",'/Game/RiverAstra/L_RiverVillage_Astra','-game','-RenderOffscreen','-ResX=1600','-ResY=900','-ForceRes',
             '-nosound','-nosplash','-nop4','-unattended','-NoLiveCoding','-RiverCheck','-RiverReady','-UseFixedTimeStep','-FPS=30','-seconds=38',
             "-RiverFrames=`"$OutputDirectory`"","-abslog=`"$(Join-Path $OutputDirectory 'runtime.log')`"")
-        if ($CombatFX -eq 'Roster') { $argv+='-RiverWardrobe' }
+        if ($CombatFX -eq 'Roster') {
+            $argv+='-RiverWardrobe'
+            if ($RiverTouchPreview) { $argv+='-RiverTouch' }
+        }
         elseif ($CombatFX -ne 'Off') {
             $argv=@($argv | Where-Object {$_ -ne '-RiverReady'}) + @('-RiverFeedback')
             if ($CombatFX -eq 'Sequence') { $argv+='-FeedbackSequence' }

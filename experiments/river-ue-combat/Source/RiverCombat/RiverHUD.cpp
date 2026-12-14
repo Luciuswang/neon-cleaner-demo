@@ -1,4 +1,7 @@
 #include "RiverGame.h"
+#include "RiverLobby.h"
+#include "RiverRooms.h"
+#include "RiverTouch.h"
 
 #include "CanvasItem.h"
 #include "CollisionQueryParams.h"
@@ -37,16 +40,18 @@ namespace RiverHUD
     {
         ARiverHUD& Hud;
         UCanvas& Target;
+        FRiverLobby& UI;
         TSharedRef<FSlateFontMeasure> Measure;
-        float Scale, Left, Top;
+        float Scale, Left, Top, Footer;
         ARiverFighter* Seats[8] = {};
         ARiverFighter* Local;
         ARiverFighter* View;
 
-        FFrame(ARiverHUD& InHud, UCanvas& Surface, APlayerController& PC)
-            : Hud(InHud), Target(Surface), Measure(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()),
-              Scale(FMath::Min(Surface.ClipX / 1280.f, Surface.ClipY / 720.f)),
+        FFrame(ARiverHUD& InHud, UCanvas& Surface, ARiverController& PC)
+            : Hud(InHud), Target(Surface), UI(PC.Lobby), Measure(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()),
+              Scale(FRiverTouch::HudScale(FVector2D(Surface.ClipX, Surface.ClipY))),
               Left(Surface.ClipX * 0.5f - 640.f * Scale), Top(Surface.ClipY * 0.5f - 360.f * Scale),
+              Footer(556.f + (FRiverTouch::IsEnabled() ? 0.f : Top / Scale)),
               Local(Cast<ARiverFighter>(PC.GetPawn())), View(Cast<ARiverFighter>(PC.GetViewTarget()))
         {
             for (TActorIterator<ARiverFighter> It(PC.GetWorld()); It; ++It)
@@ -87,73 +92,206 @@ namespace RiverHUD
             Target.DrawItem(Item);
         }
 
-        void AvatarLobby(int32 Count, int32 Humans, bool bHost) const
+        using A = ERiverAction;
+
+        void Button(A Action, const FString& Text, float X, float Y, float W, float H,
+            bool bPrimary = false, int32 Value = 0, const FString& Address = FString()) const
         {
-            const FLinearColor Tint = TeamColor[Local->Seat % 2];
-            const int32 Selected = Local->Appearance;
-            Box(194, 560, 892, 106, Ink);
-            Box(194, 560, 249, 3, TeamColor[0]);
-            Box(445, 560, 390, 3, Tint);
-            Box(837, 560, 249, 3, TeamColor[1]);
-            Box(443, 580, 1, 67, Glass);
-            Box(836, 580, 1, 67, Glass);
-            Label(TEXT("RIVERFALL"), 319, 600, 36, White, 211);
-            Label(TEXT("4v4   /   FIRST TO 5"), 319, 635, 17, Mist, 206);
+            FRiverLobby::FButton& B = UI.Buttons.AddDefaulted_GetRef();
+            B.Action = Action;
+            B.Value = Value;
+            B.Address = Address;
+            B.Min = FVector2D(Left + X * Scale, Top + Y * Scale);
+            B.Max = B.Min + FVector2D(W * Scale, H * Scale);
+            const bool bHover = B.Contains(UI.Pointer);
+            const FLinearColor Accent = HasSeat(Local) ? TeamColor[Local->Seat % 2] : TeamColor[0];
+            const FLinearColor Fill = bPrimary ? (bHover ? White : Accent)
+                : bHover ? FLinearColor(.09f, .19f, .24f) : FLinearColor(.032f, .073f, .102f, .98f);
+            Box(X, Y, W, H, Fill);
+            if (bHover && !bPrimary) Box(X, Y + H - 3, W, 3, Accent);
+            Label(Text, X + W * .5f, Y + H * .5f, H >= 60 ? 25 : 21,
+                bPrimary ? FLinearColor(.003f, .012f, .018f) : White, W - 15);
+        }
 
-            const FString Title = Selected >= 0 && Selected < Count
-                ? FString::Printf(TEXT("AVATAR   %02d  /  %02d"), Selected + 1, Count)
-                : FString(TEXT("SELECT AVATAR"));
-            Label(Title, 640, 584, 20, Tint, 296);
-            for (int32 Id = 0; Id < Count; ++Id)
+        void TeamPanel(float X) const
+        {
+            int32 People[2] = {};
+            for (const ARiverFighter* F : Seats)
+                if (HasSeat(F) && !F->bBot) ++People[F->Seat % 2];
+            Box(X, 42, 352, 488, Ink);
+            Box(X, 42, 176, 4, TeamColor[0]);
+            Box(X + 176, 42, 176, 4, TeamColor[1]);
+            Label(TEXT("RIVERFALL"), X + 176, 88, 44, White, 304);
+            Label(TEXT("4v4     /     FIRST TO 5"), X + 176, 127, 19, Mist, 298);
+            Box(X + 16, 155, 320, 40, Glass);
+            Label(FString::Printf(TEXT("%d / 8   PLAYERS"), People[0] + People[1]), X + 176, 175, 21, White, 290);
+            for (int32 T = 0; T < 2; ++T)
             {
-                const float X = 640.f + (Id - (Count - 1) * 0.5f) * 42.f;
-                const bool bSelected = Selected == Id;
-                Box(X - 18, 600, 36, 29, bSelected ? Tint : Glass);
-                Label(FString::FromInt(Id + 1), X, 614, 20, bSelected ? Ink : White, 30);
+                const float Col = X + 16 + T * 164;
+                const FLinearColor Tint = TeamColor[T];
+                Label(FString::Printf(TEXT("%s   %d/4"), TeamName[T], People[T]), Col + 78, 224, 21, Tint, 148);
+                for (int32 Row = 0; Row < 4; ++Row)
+                {
+                    const int32 Seat = Row * 2 + T;
+                    const ARiverFighter* F = Seats[Seat];
+                    const bool bJoined = F && !F->bBot;
+                    const bool bYou = bJoined && F == Local;
+                    const float Y = 248 + Row * 51;
+                    Box(Col, Y, 156, 46, bYou ? Tint.CopyWithNewOpacity(.22f) : Glass);
+                    if (bYou) Box(Col, Y, 3, 46, Tint);
+                    Label(ID(Seat), Col + 28, Y + 23, 20, Tint, 41);
+                    Label(!bJoined ? TEXT("OPEN") : bYou ? TEXT("YOU") : Seat == 0 ? TEXT("HOST") : TEXT("PLAYER"),
+                        Col + 100, Y + 23, bYou ? 21 : 18, bYou ? Tint : bJoined ? White : Mist, 94);
+                }
             }
-            Label(FString::Printf(TEXT("A / D   OR   LEFT / RIGHT      |      1-%d   SELECT"), Count),
-                640, 647, 16, Mist, 354);
+            Label(TEXT("Bots fill open seats at start"), X + 176, UI.bTouch ? 490 : 478, 19, Mist, 306);
+            if (!UI.bTouch) Label(TEXT("Hold TAB for details"), X + 176, 505, 16, Mist, 306);
+        }
 
-            Label(FString::Printf(TEXT("%d / 8  PLAYERS    /    TAB  ROSTER"), Humans), 961, 591, 16, Mist, 220);
-            if (bHost)
+        void Keypad(float X) const
+        {
+            Label(TEXT("JOIN BY ADDRESS"), X + 160, 74, 23, White, 306);
+            Box(X, 100, 320, 50, Glass);
+            Label(UI.Address.IsEmpty() ? FString(TEXT("IPv4 or IPv4:port")) : UI.Address + TEXT("_"),
+                X + 160, 125, 24, UI.Address.IsEmpty() ? Mist : TeamColor[0], 302);
+            for (int32 I = 0; I < 9; ++I)
+                Button(A::Digit, FString::FromInt(I + 1), X + 82 * (I % 3), 160 + 56 * (I / 3), 74, 50, false, I + 1);
+            Button(A::Erase, TEXT("DEL"), X + 246, 160, 74, 50);
+            Button(A::Clear, TEXT("CLR"), X + 246, 216, 74, 50);
+            Button(A::Port, TEXT(":"), X + 246, 272, 74, 50);
+            Button(A::Dot, TEXT("."), X, 328, 74, 52);
+            Button(A::Digit, TEXT("0"), X + 82, 328, 156, 52);
+            Button(A::Back, TEXT("BACK"), X + 246, 328, 74, 52);
+            Button(A::Join, TEXT("JOIN ROOM"), X, 392, 320, 58, true);
+        }
+
+        void NetworkPanel(float X, const URiverRooms* Rooms, bool bHost) const
+        {
+            Box(X - 16, 42, 352, 488, Ink);
+            Box(X - 16, 42, 352, 4, TeamColor[0]);
+            const bool bHome = Hud.GetNetMode() == NM_Standalone;
+            const FString Message = Rooms ? Rooms->Status() : FString(TEXT("LAN unavailable"));
+            if (Rooms && Rooms->IsConnecting())
             {
-                Box(862, 612, 82, 30, Tint);
-                Label(TEXT("ENTER"), 903, 627, 20, Ink, 70);
-                Label(TEXT("TO START"), 1007, 627, 21, White, 108);
+                Label(TEXT("CONNECTING"), X + 160, 212, 29, White, 300);
+                Button(A::Leave, TEXT("CANCEL"), X, 274, 320, 62);
             }
-            else Label(TEXT("WAITING FOR HOST"), 961, 627, 21, White, 218);
+            else if (bHome && UI.bManual)
+            {
+                Keypad(X);
+            }
+            else if (bHome)
+            {
+                Label(TEXT("LOCAL NETWORK"), X + 160, 77, 24, White, 310);
+                Button(A::Host, UI.bTouch ? TEXT("HOST LAN") : TEXT("HOST LAN    [H]"), X, 106, 320, 60);
+                Button(A::Manual, UI.bTouch ? TEXT("JOIN BY IP") : TEXT("JOIN BY IP    [J]"), X, 174, 320, 60);
+                const TArray<FString> Nearby = Rooms ? Rooms->Nearby() : TArray<FString>();
+                const int32 Pages = FMath::Max(1, (Nearby.Num() + 2) / 3);
+                UI.Page = FMath::Clamp(UI.Page, 0, Pages - 1);
+                if (Pages > 1)
+                {
+                    Button(A::Page, TEXT("<"), X, 244, 56, 46, false, -1);
+                    Button(A::Page, TEXT(">"), X + 264, 244, 56, 46, false, 1);
+                }
+                const FString RoomTitle = Pages > 1 ? FString::Printf(TEXT("ROOMS  %d / %d"), UI.Page + 1, Pages)
+                    : FString::Printf(TEXT("NEARBY ROOMS   /   %d"), Nearby.Num());
+                Label(RoomTitle, X + 160, 267, 19, Mist, 200);
+                if (Nearby.IsEmpty())
+                {
+                    Label(TEXT("No rooms found yet"), X + 160, 338, 22, White, 300);
+                    Label(TEXT("Join the same Wi-Fi or enter an IP"), X + 160, 375, 18, Mist, 310);
+                }
+                for (int32 Row = 0; Row < 3 && UI.Page * 3 + Row < Nearby.Num(); ++Row)
+                {
+                    const FString& Endpoint = Nearby[UI.Page * 3 + Row];
+                    const TCHAR* const Prefix[] = { TEXT("[Z]   JOIN   "), TEXT("[X]   JOIN   "), TEXT("[C]   JOIN   ") };
+                    Button(A::Nearby, (UI.bTouch ? TEXT("JOIN   ") : Prefix[Row]) + Endpoint,
+                        X, 296 + 54 * Row, 320, 48, false, Row, Endpoint);
+                }
+            }
+            else
+            {
+                Label(bHost ? TEXT("LAN HOST") : TEXT("LAN ROOM"), X + 160, 94, 30, TeamColor[0], 302);
+                const auto& URL = Hud.GetWorld()->URL;
+                const FString Endpoint = bHost && Rooms ? Rooms->LocalAddress() :
+                    FString::Printf(TEXT("%s:%d"), *URL.Host, URL.Port);
+                Label(bHost ? TEXT("Share this address") : TEXT("Connected to"), X + 160, 155, 19, Mist, 294);
+                Box(X, 179, 320, 57, Glass);
+                Label(Endpoint, X + 160, 207, 24, White, 304);
+                if (!bHost)
+                {
+                    const int32 Team = HasSeat(Local) ? Local->Seat % 2 : 0;
+                    bool bFree = false;
+                    for (int32 I = 1 - Team; I < 8; I += 2) bFree |= I != 0 && (!Seats[I] || Seats[I]->bBot);
+                    if (bFree) Button(A::Switch, UI.bTouch ? TEXT("SWITCH SIDE") : TEXT("SWITCH SIDE    [T]"), X, 281, 320, 62);
+                    else Label(TEXT("Other side full"), X + 160, 312, 21, Mist, 290);
+                }
+                else Label(TEXT("Host stays in seat W1"), X + 160, 312, 20, Mist, 296);
+                Button(A::Leave, bHost ? TEXT("CLOSE ROOM") : TEXT("LEAVE ROOM"), X, 378, 320, 62);
+            }
+            if (!Message.IsEmpty() && (!Rooms || !Rooms->IsConnecting()))
+                Label(Message, X + 160, 489, 18, Mist, 316);
         }
 
         void Lobby(int32 Count) const
         {
-            int32 Humans = 0;
-            for (const ARiverFighter* F : Seats)
+            const bool bReady = HasSeat(Local) && !Local->bBot;
+            const bool bHost = bReady && Local->Seat == 0;
+            const auto* Rooms = Hud.GetWorld()->GetGameInstance<URiverRooms>();
+            const bool bBusy = Rooms && Rooms->IsConnecting();
+            const bool bLocked = bBusy || UI.bManual;
+            TeamPanel(44);
+            NetworkPanel(900, Rooms, bHost);
+            Box(44, Footer, 1192, 120, Ink);
+            Box(44, Footer, 1192, 3, bReady ? TeamColor[Local->Seat % 2] : Mist);
+            if (bLocked)
             {
-                if (F && !F->bBot) ++Humans;
+                Label(bBusy ? TEXT("You can cancel while connecting") : TEXT("Enter the host IP and optional port"),
+                    480, Footer + 60, 22, White, 738);
             }
-            const bool bHost = HasSeat(Local) && Local->Seat == 0 && !Local->bBot;
-            if (Count > 0 && HasSeat(Local) && !Local->bBot)
+            else if (Count > 0 && bReady)
             {
-                AvatarLobby(Count, Humans, bHost);
-                return;
+                const int32 Selected = Local->Appearance;
+                Label(Selected >= 0 && Selected < Count ? FString::Printf(TEXT("AVATAR   %02d"), Selected + 1)
+                    : FString(TEXT("AVATAR")), 171, Footer + 45, 26, White, 220);
+                Label(UI.bTouch ? TEXT("Tap to select") : FString::Printf(TEXT("A / D    or    1 - %d"), Count),
+                    171, Footer + 79, 18, Mist, 214);
+                for (int32 I = 0; I < Count; ++I)
+                {
+                    const float X = 620.f + (I - (Count - 1) * .5f) * 78.f;
+                    Button(A::Avatar, FString::FromInt(I + 1), X - 35, Footer + 25, 70, 70, Selected == I, I);
+                }
             }
-            Box(350, 548, 580, 108, Ink);
-            Box(350, 548, 288, 3, TeamColor[0]);
-            Box(642, 548, 288, 3, TeamColor[1]);
-            Box(639, 571, 1, 64, Glass);
-            Label(TEXT("RIVERFALL"), 494, 590, 43, White, 250);
-            Label(TEXT("4v4   /   FIRST TO 5"), 494, 628, 17, Mist, 248);
-            Label(FString::Printf(TEXT("%d / 8  PLAYERS     /     TAB  ROSTER"), Humans), 785, 582, 16, Mist, 252);
-            if (bHost)
+            else Label(bReady ? TEXT("STANDARD AVATARS") : TEXT("FINDING YOUR SEAT"), 480, Footer + 60, 23, Mist, 600);
+            if (bHost && !bLocked)
             {
-                Box(686, 603, 82, 30, TeamColor[0]);
-                Label(TEXT("ENTER"), 727, 618, 20, Ink, 70);
-                Label(TEXT("TO START"), 831, 618, 21, White, 112);
+                Button(A::Start, UI.bTouch ? TEXT("START MATCH") : TEXT("START    [ENTER]"), 960, Footer + 24, 253, 72, true);
             }
-            else
+            else Label(bBusy ? TEXT("CONNECTING") : UI.bManual ? TEXT("ENTER ADDRESS") : TEXT("WAITING FOR HOST"),
+                1086, Footer + 60, 21, Mist, 240);
+        }
+
+        void MatchActions(bool bMatchOver) const
+        {
+            if (bMatchOver)
             {
-                Label(TEXT("WAITING FOR HOST"), 785, 618, 21, White, 248);
+                Box(386, 527, 508, 95, Ink);
+                Button(A::Leave, TEXT("HOME"), 401, 542, 177, 65);
+                if (HasSeat(Local) && Local->Seat == 0)
+                    Button(A::Start, UI.bTouch ? TEXT("PLAY AGAIN") : TEXT("PLAY AGAIN   [ENTER]"), 590, 542, 289, 65, true);
+                else Label(TEXT("WAITING FOR HOST"), 734, 574, 21, Mist, 265);
             }
+            else if (UI.bMenu)
+            {
+                Box(397, 240, 486, 228, Ink);
+                Label(TEXT("MATCH MENU"), 640, 287, 30, White, 450);
+                Label(Hud.GetNetMode() == NM_ListenServer ? TEXT("Going home closes the room for everyone.")
+                    : TEXT("The match continues while this menu is open."), 640, 334, 19, Mist, 446);
+                Button(A::Leave, TEXT("HOME"), 419, 377, 211, 66);
+                Button(A::Back, TEXT("RESUME"), 650, 377, 211, 66, true);
+            }
+            else if (UI.bTouch) Button(A::Menu, TEXT("MENU"), 60, 28, 122, 60);
+            else Label(TEXT("ESC   MENU"), 113, 48, 17, White, 138);
         }
 
         void Header(const ARiverState& State) const
@@ -357,9 +495,7 @@ namespace RiverHUD
             Box(454, Y - 43, 372, 86, Ink);
             Box(454, Y - 43, 372, 3, Tint);
             Label(Title, 640, Y - 11, 35, Tint, 340);
-            const bool bHost = HasSeat(Local) && Local->Seat == 0;
-            Label(bMatch ? (bHost ? TEXT("MATCH OVER     /     ENTER  PLAY AGAIN") :
-                TEXT("MATCH OVER     /     WAITING FOR HOST")) : TEXT("ROUND OVER"),
+            Label(bMatch ? TEXT("MATCH OVER") : TEXT("ROUND OVER"),
                 640, Y + 20, 17, White, 342);
         }
     };
@@ -368,27 +504,35 @@ namespace RiverHUD
 void ARiverHUD::DrawHUD()
 {
     Super::DrawHUD();
-    APlayerController* PC = GetOwningPlayerController();
+    auto* PC = Cast<ARiverController>(GetOwningPlayerController());
     if (!PC || !Canvas || Canvas->ClipX <= 0.f || Canvas->ClipY <= 0.f || !GetWorld()) return;
     const ARiverState* State = GetWorld()->GetGameState<ARiverState>();
     if (!State || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().GetRenderer()) return;
 
+    PC->Lobby.BeginDraw(uint8(State->Phase));
+    PC->Lobby.bTouch |= FRiverTouch::IsEnabled();
     RiverHUD::FFrame Frame(*this, *Canvas, *PC);
     const bool bBoard = PC->IsInputKeyDown(EKeys::Tab);
     const bool bWaiting = State->Phase == ERiverPhase::Waiting;
     const int32 Count = (bBoard || bWaiting) ? State->AvailableAppearances() : 0;
-    if (bBoard) Frame.Roster(bWaiting, Count);
     if (bWaiting)
     {
         Frame.Lobby(Count);
+        if (bBoard && !PC->Lobby.bManual)
+        {
+            Frame.Roster(true, Count);
+            PC->Lobby.Buttons.Reset();
+        }
         return;
     }
+    if (bBoard) Frame.Roster(false, Count);
     const bool bLive = State->Phase == ERiverPhase::Live;
     const bool bWarmup = State->Phase == ERiverPhase::Warmup;
     Frame.Header(*State);
     if (!bWarmup && !bLive)
     {
         Frame.Outcome(*State, bBoard);
+        Frame.MatchActions(State->Phase == ERiverPhase::Finished);
         return;
     }
     if (!RiverHUD::HasSeat(Frame.Local)) return;
@@ -404,10 +548,13 @@ void ARiverHUD::DrawHUD()
             if (bAlive) Frame.Reticle(*Frame.Local, GetWorld()->GetTimeSeconds());
         }
     }
+    if (bLive && bAlive && !bBoard && !PC->Lobby.bMenu) PC->Touch.Draw(PC, Canvas);
+    Frame.MatchActions(false);
     if (bWarmup)
     {
         Frame.Box(326, 635, 628, 36, RiverHUD::Ink);
-        Frame.Label(TEXT("WASD  Move     SHIFT  Sprint     LMB  Fire     R  Reload     TAB  Scores"),
+        Frame.Label(PC->Lobby.bTouch ? TEXT("Left thumb to move     /     Swipe right side to aim") :
+            TEXT("WASD  Move     SHIFT  Sprint     LMB  Fire     R  Reload     TAB  Scores"),
             640, 653, 18, RiverHUD::White, 602);
     }
     else if (!bAlive)

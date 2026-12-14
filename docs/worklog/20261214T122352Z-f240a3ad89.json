@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261214T122352Z-f240a3ad89",
+  "task_id": "river-ue-rooms-20261214",
+  "timestamp_utc": "2026-12-14T12:23:52.719993+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "feat: add native Riverfall LAN 4v4 rooms, touch controls and private Win64 and Android packaging",
+  "commit_shas": [
+    "b8bd69bf59edd52f688001c8808375ab4397f2cf"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

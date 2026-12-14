@@ -1051,3 +1051,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## Riverfall native roster - 2026-12-14
 
 [Local roster](tasks/river-ue-roster-20261214.md) adds three optional local avatars to the UE development game. Use Play-Riverfall.cmd, select with A/D or number keys, then Enter. Solo match and two-process loopback passed. Private meshes, textures, manifests and visuals remain local. Do not overwrite independent vault edits. Next check two PCs with the same authorized roster, finger contact and garment motion.
+
+## Riverfall rooms - 2026-12-14
+
+[Riverfall UE rooms](tasks/river-ue-rooms-20261214.md) ships private Win64 and Android Development builds. Packaged eight-process loopback, direct and discovery checks passed. Android package verified, physical Wi-Fi and touch pending. iOS deferred. Keep licensed content and builds local.

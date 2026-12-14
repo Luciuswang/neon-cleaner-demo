@@ -8,7 +8,9 @@
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "Math/RandomStream.h"
+#include "RiverLobby.h"
 #include "RiverSurface.h"
+#include "RiverTouch.h"
 #include "RiverGame.generated.h"
 
 class UCameraComponent;
@@ -100,11 +102,15 @@ class RIVERCOMBAT_API ARiverController : public APlayerController
     GENERATED_BODY()
 
 public:
+    FRiverTouch Touch;
+    FRiverLobby Lobby;
+    UFUNCTION(Server, Reliable) void ServerSwitchTeam();
     virtual void PlayerTick(float DeltaTime) override;
     virtual void PawnLeavingGame() override;
 
 private:
     friend class ARiverMode;
+    friend struct FRiverRoomProbe;
     UFUNCTION(Server, Reliable) void ServerRequestStart();
     UFUNCTION(Server, Reliable) void ServerSelectAppearance(int32 Choice, int32 Available);
     void PollAppearance(int32 Available);
@@ -132,11 +138,13 @@ public:
     virtual void Logout(AController* Exiting) override;
     virtual void RestartPlayer(AController* NewPlayer) override;
     void RequestStart(ARiverController* Requester);
+    void RequestSwitchTeam(ARiverController* Requester);
 
 private:
     TSharedPtr<FRiverSurfaceIndex> SurfaceIndex;
     UPROPERTY() TArray<TObjectPtr<ARiverFighter>> Fighters;
     TWeakObjectPtr<APlayerController> Humans[8];
+    int32 FindSeat(const ARiverController* PC) const;
     FRandomStream RosterRandom;
     int32 PickAppearance(int32 Index);
     bool bStarted = false;

@@ -7,6 +7,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameSession.h"
@@ -27,6 +28,14 @@ namespace
     constexpr int32 MaxShield = 25;
     constexpr int32 FullAmmo = 30;
     constexpr double ShotInterval = 0.105;
+
+    // Only the server's primary local player owns the room, regardless of join order.
+    bool IsRoomHost(const ARiverController* PC)
+    {
+        if (!IsValid(PC) || !PC->HasAuthority() || !PC->IsLocalController()) return false;
+        const UGameInstance* Instance = PC->GetGameInstance();
+        return Instance && PC->GetLocalPlayer() && PC->GetLocalPlayer() == Instance->GetFirstGamePlayer();
+    }
 
     // Interleaved west/east pairs. Face the original first route point.
     constexpr double Opening[SeatCount][4] = {
@@ -112,7 +121,9 @@ void ARiverMode::InitGameState()
     RosterRandom.Initialize(static_cast<int32>(FPlatformTime::Cycles()));
     GetGameState<ARiverState>()->RosterSize = RiverRoster::Count();
     UE_LOG(LogRiverMatch, Log, TEXT("Local roster choices=%d"), RiverRoster::Count());
-    if (FParse::Param(FCommandLine::Get(), TEXT("RiverReady")))
+    const TCHAR* Cmd = FCommandLine::Get();
+    const bool bAutoProbe = FParse::Param(Cmd, TEXT("RiverCheck")) || FParse::Param(Cmd, TEXT("RiverFeedback"));
+    if (!bAutoProbe || FParse::Param(Cmd, TEXT("RiverReady")))
     {
         SetPhase(ERiverPhase::Waiting, 0.f);
     }
@@ -123,9 +134,10 @@ void ARiverMode::PreLogin(const FString& Options, const FString& Address,
 {
     Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
     if (!ErrorMessage.IsEmpty()) return;
-    for (const auto& Human : Humans)
+    // Remote connections can only take one of the seven visitor seats.
+    for (int32 Index = 1; Index < SeatCount; ++Index)
     {
-        if (!Human.IsValid()) return;
+        if (Humans[Index].IsExplicitlyNull()) return;
     }
     ErrorMessage = TEXT("Riverfall match full");
 }
@@ -191,7 +203,7 @@ bool ARiverMode::CreateSeat(int32 Index)
 
 void ARiverMode::StartFirstMatch()
 {
-    if (bStarted || !Humans[0].IsValid()) return;
+    if (bStarted || !IsRoomHost(Cast<ARiverController>(Humans[0].Get()))) return;
     for (int32 Index = 0; Index < SeatCount; ++Index)
     {
         if (!CreateSeat(Index)) return;
@@ -226,6 +238,25 @@ void ARiverMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPl
     RestartPlayer(NewPlayer);
 }
 
+int32 ARiverMode::FindSeat(const ARiverController* PC) const
+{
+    if (IsRoomHost(PC))
+        return Humans[0].IsExplicitlyNull() || Humans[0].Get() == PC ? 0 : INDEX_NONE;
+
+    // Count the host reservation even if the primary player has not spawned yet.
+    int32 Counts[2] = {1, 0};
+    int32 Free[2] = {INDEX_NONE, INDEX_NONE};
+    for (int32 Index = 1; Index < SeatCount; ++Index)
+    {
+        if (Humans[Index].Get() == PC) return Index;
+        const int32 Team = Index % 2;
+        if (!Humans[Index].IsExplicitlyNull()) ++Counts[Team];
+        else if (Free[Team] < 0) Free[Team] = Index;
+    }
+    const int32 Preferred = Counts[0] <= Counts[1] ? 0 : 1;
+    return Free[Preferred] >= 0 ? Free[Preferred] : Free[1 - Preferred];
+}
+
 void ARiverMode::RestartPlayer(AController* NewPlayer)
 {
     ARiverController* PC = Cast<ARiverController>(NewPlayer);
@@ -233,16 +264,7 @@ void ARiverMode::RestartPlayer(AController* NewPlayer)
     // While waiting, empty seats have no actor, controller, collision or visual.
     if (Fighters.IsEmpty()) Fighters.SetNum(SeatCount);
 
-    int32 Counts[2] = {};
-    int32 Free[2] = {-1, -1};
-    for (int32 Index = 0; Index < SeatCount; ++Index)
-    {
-        const int32 Team = Index % 2;
-        if (Humans[Index].IsValid()) ++Counts[Team];
-        else if (Free[Team] < 0) Free[Team] = Index;
-    }
-    const int32 Preferred = Counts[0] <= Counts[1] ? 0 : 1;
-    const int32 Index = Free[Preferred] >= 0 ? Free[Preferred] : Free[1 - Preferred];
+    const int32 Index = FindSeat(PC);
     if (Index < 0)
     {
         // Two connections may have passed PreLogin before either was seated.
@@ -252,6 +274,7 @@ void ARiverMode::RestartPlayer(AController* NewPlayer)
 
     if (!CreateSeat(Index)) return;
     ARiverFighter* Fighter = Fighters[Index];
+    if (Fighter->Seat != Index || Cast<APlayerController>(Fighter->GetController())) return;
     if (AAIController* AI = Cast<AAIController>(Fighter->GetController()))
     {
         AI->UnPossess();
@@ -260,8 +283,9 @@ void ARiverMode::RestartPlayer(AController* NewPlayer)
     Fighter->ClearControls();
     Fighter->bBot = false;
     PC->Possess(Fighter);
-    if (PC->GetPawn() != Fighter)
+    if (PC->GetPawn() != Fighter || Fighter->GetController() != PC)
     {
+        Humans[Index].Reset();
         UE_LOG(LogRiverMatch, Error, TEXT("Possession failed for seat %d"), Index);
         if (bStarted) FillBot(Fighter);
         else
@@ -344,10 +368,43 @@ void ARiverMode::BeginRound(bool bNewMatch)
     for (ARiverFighter* Fighter : Fighters) Fighter->ResetForRound(bNewMatch);
 }
 
+void ARiverController::ServerSwitchTeam_Implementation()
+{
+    if (ARiverMode* Mode = GetWorld()->GetAuthGameMode<ARiverMode>())
+        Mode->RequestSwitchTeam(this);
+}
+
+void ARiverMode::RequestSwitchTeam(ARiverController* Requester)
+{
+    const ARiverState* State = GetGameState<ARiverState>();
+    if (bStarted || !State || State->Phase != ERiverPhase::Waiting || !IsValid(Requester)) return;
+    ARiverFighter* Fighter = Cast<ARiverFighter>(Requester->GetPawn());
+    if (!IsValid(Fighter) || Fighter->bBot || Fighter->GetController() != Requester) return;
+    const int32 From = Fighter->Seat;
+    if (From <= 0 || !Fighters.IsValidIndex(From) || Fighters[From] != Fighter ||
+        Humans[From].Get() != Requester) return;
+
+    // Move the existing pawn so possession, the preview and the chosen appearance survive.
+    for (int32 To = (From % 2 == 0 ? 1 : 2); To < SeatCount; To += 2)
+    {
+        if (!Humans[To].IsExplicitlyNull() || IsValid(Fighters[To])) continue;
+        Fighters[To] = Fighter;
+        Humans[To] = Requester;
+        Fighters[From] = nullptr;
+        Humans[From].Reset();
+        Fighter->Seat = To;
+        Fighter->ResetForRound(false);
+        if (!Requester->IsLocalController()) Requester->ClientSeatView(To, Requester->GetControlRotation());
+        UE_LOG(LogRiverMatch, Log, TEXT("Visitor switched seat=%d to=%d"), From, To);
+        return;
+    }
+}
+
 void ARiverMode::RequestStart(ARiverController* Requester)
 {
-    if (!IsValid(Requester) || Humans[0].Get() != Requester || !Fighters.IsValidIndex(0) ||
-        !IsValid(Fighters[0]) || Requester->GetPawn() != Fighters[0].Get()) return;
+    if (!IsRoomHost(Requester) || Humans[0].Get() != Requester || !Fighters.IsValidIndex(0) ||
+        !IsValid(Fighters[0]) || Requester->GetPawn() != Fighters[0].Get() ||
+        Fighters[0]->GetController() != Requester || Fighters[0]->Seat != 0 || Fighters[0]->bBot) return;
     const ERiverPhase Phase = GetGameState<ARiverState>()->Phase;
     if (!bStarted && Phase == ERiverPhase::Waiting) StartFirstMatch();
     else if (bStarted && Phase == ERiverPhase::Finished) BeginRound(true);

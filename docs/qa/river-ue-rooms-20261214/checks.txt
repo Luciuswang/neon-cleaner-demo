@@ -1,0 +1,24 @@
+Full
+guest1.log  CROWD guest READY seat=1 / CROWD guest WAITING seat=1 mask=255 humans=8 bots=0 / CROWD guest PASS LIVE seat=1 mask=255 humans=8 bots=0
+guest2.log  CROWD guest READY seat=2 / CROWD guest WAITING seat=2 mask=255 humans=8 bots=0 / CROWD guest PASS LIVE seat=2 mask=255 humans=8 bots=0
+guest3.log  CROWD guest READY seat=3 / CROWD guest WAITING seat=3 mask=255 humans=8 bots=0 / CROWD guest PASS LIVE seat=3 mask=255 humans=8 bots=0
+guest4.log  CROWD guest READY seat=4 / CROWD guest WAITING seat=4 mask=255 humans=8 bots=0 / CROWD guest PASS LIVE seat=4 mask=255 humans=8 bots=0
+guest5.log  CROWD guest READY seat=5 / CROWD guest WAITING seat=5 mask=255 humans=8 bots=0 / CROWD guest PASS LIVE seat=5 mask=255 humans=8 bots=0
+guest6.log  CROWD guest READY seat=6 / CROWD guest WAITING seat=6 mask=255 humans=8 bots=0 / CROWD guest PASS LIVE seat=6 mask=255 humans=8 bots=0
+guest7.log  CROWD guest READY seat=7 / CROWD guest WAITING seat=7 mask=255 humans=8 bots=0 / CROWD guest PASS LIVE seat=7 mask=255 humans=8 bots=0
+host.log  CROWD host READY seat=0 / CROWD host WAITING seat=0 mask=255 humans=8 bots=0 / CROWD host START stableMs=2049 / CROWD host PASS LIVE seat=0 mask=255 humans=8 bots=0
+PASS FullRoom | 8 unique human seats in waiting and Live | stable >=2s | host start | 0 bots | 8 clean exits
+Discover
+guest.log  ROOM guest DISCOVERY waiting / ROOM guest DISCOVERY address=127.0.0.1:17965 matched=1 / ROOM guest STANDALONE Join / ROOM guest JOINED waiting=1 people=2 bots=0 / ROOM guest REQUEST_START_AS_VISITOR / ROOM guest SWITCHED startDenied=1 hostSeat=0 / ROOM guest SWITCH_BACK / ROOM LOOKS host=1 guest=0 / ROOM guest LIVE seats=8 people=2 bots=6 / ROOM guest RETURNED / ROOM guest PASS
+host.log  ROOM host STANDALONE Host / ROOM host READY waiting=1 people=1 bots=0 / ROOM host JOINED waiting=1 people=2 bots=0 / ROOM host SWITCHED startDenied=1 hostSeat=0 / ROOM host MANUAL_START / ROOM LOOKS host=1 guest=0 / ROOM host LIVE seats=8 people=2 bots=6 / ROOM host REFILL people=1 bots=7 / ROOM host PASS
+PASS Rooms | standalone Host/Join (Nearby 127.0.0.1:17965 before Join) | waiting without bots | host seat 0 | visitor start denied and switched twice | distinct replicated appearances | manual start 2+6 | Leave to lobby | refill 1+7
+Direct
+guest.log  ROOM guest STANDALONE Join / ROOM guest JOINED waiting=1 people=2 bots=0 / ROOM guest REQUEST_START_AS_VISITOR / ROOM guest SWITCHED startDenied=1 hostSeat=0 / ROOM guest SWITCH_BACK / ROOM LOOKS host=1 guest=0 / ROOM guest LIVE seats=8 people=2 bots=6 / ROOM guest RETURNED / ROOM guest PASS
+host.log  ROOM host STANDALONE Host / ROOM host READY waiting=1 people=1 bots=0 / ROOM host JOINED waiting=1 people=2 bots=0 / ROOM host SWITCHED startDenied=1 hostSeat=0 / ROOM host MANUAL_START / ROOM LOOKS host=1 guest=0 / ROOM host LIVE seats=8 people=2 bots=6 / ROOM host REFILL people=1 bots=7 / ROOM host PASS
+PASS Rooms | standalone Host/Join (direct) | waiting without bots | host seat 0 | visitor start denied and switched twice | distinct replicated appearances | manual start 2+6 | Leave to lobby | refill 1+7
+Match
+END seat=0 t=183.65 count=8 mask=255 people=1 travel=1882.5 rise=86.7 fired=1 shots=8 reloading=1 loaded=1 spectate=0 restart=1 peer=0 refill=0 mouse=1 frames=0
+Network
+END seat=1 t=14.38 count=8 mask=255 people=2 travel=2077.0 rise=86.6 fired=1 shots=8 reloading=1 loaded=1 spectate=0 restart=0 peer=1 refill=0 mouse=1 frames=0
+END seat=0 t=24.67 count=8 mask=255 people=1 travel=1883.2 rise=86.7 fired=1 shots=8 reloading=1 loaded=1 spectate=0 restart=0 peer=1 refill=1 mouse=1 frames=0
+WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2

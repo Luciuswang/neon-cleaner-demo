@@ -6,6 +6,11 @@
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
 #include "RiverRoster.h"
+#include "RiverLobby.h"
+#include "RiverTouch.h"
+#if !UE_BUILD_SHIPPING
+#include "RiverRoomCheck.h"
+#endif
 
 namespace
 {
@@ -101,11 +106,19 @@ void ARiverController::UpdateSpectating(ARiverFighter* Fighter)
 void ARiverController::PlayerTick(float DeltaTime)
 {
     Super::PlayerTick(DeltaTime);
+#if !UE_BUILD_SHIPPING
+    if (IsLocalController()) RiverRoomCheck::Tick(this);
+#endif
     if (!IsLocalController() || !PlayerInput) return;
     ARiverFighter* Fighter = Cast<ARiverFighter>(GetPawn());
     const ARiverState* State = GetWorld()->GetGameState<ARiverState>();
-    if (!Fighter || !State || Fighter->Seat < 0 || Fighter->GetController() != this) return;
-    if (!HasAuthority() && AcknowledgedPawn != Fighter) return;
+    if (!Fighter || !State || Fighter->Seat < 0 || Fighter->GetController() != this ||
+        (!HasAuthority() && AcknowledgedPawn != Fighter))
+    {
+        Touch.Poll(this, false);
+        bHeldFire = bHeldSprint = false;
+        return;
+    }
     if (PendingViewSeat == Fighter->Seat)
     {
         SetControlRotation(PendingView);
@@ -114,40 +127,54 @@ void ARiverController::PlayerTick(float DeltaTime)
     }
 
     const bool bWaiting = State->Phase == ERiverPhase::Waiting;
-    const int32 Available = bWaiting ? State->AvailableAppearances() : 0;
-    if (Available > 0) PollAppearance(Available);
-    if (Fighter->Seat == 0 && (bWaiting || State->Phase == ERiverPhase::Finished)
-        && WasInputKeyJustPressed(EKeys::Enter))
-        ServerRequestStart();
-    if (Available > 0) return; // Leave the lobby camera and movement entirely untouched.
+    const bool bEditing = Lobby.bManual;
+    const auto Choice = Lobby.Poll(*this, *State, *Fighter);
+    const bool bActive = Fighter->CanAct() && !Lobby.BlocksPlay();
+    Touch.Poll(this, bActive);
+    if (bWaiting || State->Phase == ERiverPhase::Finished)
+    {
+        bHeldFire = bHeldSprint = false;
+        if (bWaiting && GetViewTarget() != Fighter) SetViewTarget(Fighter);
+        const int32 Available = bWaiting ? State->AvailableAppearances() : 0;
+        if (Choice.Action == ERiverAction::Start) ServerRequestStart();
+        else if (Available > 0 && !bEditing && !Lobby.bManual)
+        {
+            if (Choice.Action == ERiverAction::Avatar && Choice.Value >= 0 && Choice.Value < Available)
+                ServerSelectAppearance(Choice.Value, Available);
+            else PollAppearance(Available);
+        }
+        return;
+    }
 
     UpdateSpectating(Fighter);
-    const bool bActive = Fighter->CanAct();
-    const bool bZoom = bActive && IsInputKeyDown(EKeys::RightMouseButton);
+    // Touch.Poll owns pointer input on devices and in desktop touch preview.
+    const bool bMouse = !FRiverTouch::IsEnabled();
+    const bool bZoom = bActive && (Touch.bZoom || (bMouse && IsInputKeyDown(EKeys::RightMouseButton)));
     Fighter->Camera->SetFieldOfView(FMath::FInterpTo(Fighter->Camera->FieldOfView,
         bZoom ? 58.f : 90.f, DeltaTime, 16.f));
 
-    if (Fighter->IsAlive() && (bActive || bWaiting || State->Phase == ERiverPhase::Warmup))
+    if (Fighter->IsAlive() && !Lobby.BlocksPlay() && (bActive || State->Phase == ERiverPhase::Warmup))
     {
         // Raw deltas already integrate mouse movement across this frame. UE inverts screen Y.
-        const double DegreesPerCount = bZoom ? 0.075 : 0.13;
+        const double DegreesPerCount = bMouse ? (bZoom ? 0.075 : 0.13) : 0.;
         FRotator View = GetControlRotation().GetNormalized();
-        View.Yaw = FRotator::NormalizeAxis(View.Yaw + PlayerInput->GetRawKeyValue(EKeys::MouseX) * DegreesPerCount);
-        View.Pitch = FMath::Clamp(View.Pitch + PlayerInput->GetRawKeyValue(EKeys::MouseY) * DegreesPerCount,
+        View.Yaw = FRotator::NormalizeAxis(View.Yaw + PlayerInput->GetRawKeyValue(EKeys::MouseX) * DegreesPerCount
+            + Touch.Look.X);
+        View.Pitch = FMath::Clamp(View.Pitch + PlayerInput->GetRawKeyValue(EKeys::MouseY) * DegreesPerCount + Touch.Look.Y,
             -85.94, 85.94);
         View.Roll = 0.;
         SetControlRotation(View);
         Fighter->FaceRotation(View, DeltaTime);
     }
 
-    const bool bSprint = bActive && (IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift));
+    const bool bSprint = bActive && (Touch.bSprint || IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift));
     if (bSprint != bHeldSprint)
     {
         bHeldSprint = bSprint;
         Fighter->SetSprint(bSprint);
     }
-    const bool bFire = bActive && IsInputKeyDown(EKeys::LeftMouseButton);
-    if (bActive && !bHeldFire && WasInputKeyJustPressed(EKeys::LeftMouseButton))
+    const bool bFire = bActive && (Touch.bFire || (bMouse && IsInputKeyDown(EKeys::LeftMouseButton)));
+    if (bActive && bMouse && !bHeldFire && WasInputKeyJustPressed(EKeys::LeftMouseButton))
     {
         Fighter->SetFire(true);
         bHeldFire = true;
@@ -157,13 +184,18 @@ void ARiverController::PlayerTick(float DeltaTime)
         bHeldFire = bFire;
         Fighter->SetFire(bFire);
     }
-    if (!bActive) return;
+    if (!bActive)
+    {
+        if (Lobby.BlocksPlay() || Touch.bJumpReleased) Fighter->StopJumping();
+        return;
+    }
 
-    const float Forward = IsInputKeyDown(EKeys::W) - IsInputKeyDown(EKeys::S);
-    const float Right = IsInputKeyDown(EKeys::D) - IsInputKeyDown(EKeys::A);
+    const double Forward = IsInputKeyDown(EKeys::W) - IsInputKeyDown(EKeys::S) + Touch.Move.Y;
+    const double Right = IsInputKeyDown(EKeys::D) - IsInputKeyDown(EKeys::A) + Touch.Move.X;
     const FVector Direction = FRotator(0., GetControlRotation().Yaw, 0.).RotateVector(FVector(Forward, Right, 0.));
-    if (!Direction.IsNearlyZero()) Fighter->AddMovementInput(Direction.GetSafeNormal());
-    if (WasInputKeyJustPressed(EKeys::SpaceBar)) Fighter->Jump();
-    if (WasInputKeyJustReleased(EKeys::SpaceBar)) Fighter->StopJumping();
-    if (WasInputKeyJustPressed(EKeys::R)) Fighter->TryReload();
+    if (!Direction.IsNearlyZero())
+        Fighter->AddMovementInput(Direction.GetSafeNormal(), float(FMath::Min(1., Direction.Size())));
+    if (Touch.bJumpPressed || WasInputKeyJustPressed(EKeys::SpaceBar)) Fighter->Jump();
+    if (Touch.bJumpReleased || WasInputKeyJustReleased(EKeys::SpaceBar)) Fighter->StopJumping();
+    if (Touch.bReloadPressed || WasInputKeyJustPressed(EKeys::R)) Fighter->TryReload();
 }
