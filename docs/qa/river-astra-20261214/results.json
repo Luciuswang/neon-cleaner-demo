@@ -1,0 +1,96 @@
+{
+ "gate": "offscreen-cinematic-v1",
+ "scope": "UE environment only",
+ "nativeMap": "PASS",
+ "art": "CONDITIONAL PASS",
+ "fullGame": "not tested",
+ "input": "not tested",
+ "performance": "sample only",
+ "verifiedPackages": 54,
+ "protected": {
+  "protectedActorCount": 615,
+  "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21"
+ },
+ "traverseSamples": 291,
+ "singleRayDeltaCm": {
+  "-2300": 6.76,
+  "-400": 58.66,
+  "1500": 6.14
+ },
+ "capsuleSweeps": {
+  "-2300": {
+   "maxRiseOrDropCm": 6.19,
+   "standing": 97,
+   "unblockedHorizontalSweeps": 96
+  },
+  "-400": {
+   "maxRiseOrDropCm": 2.8,
+   "standing": 97,
+   "unblockedHorizontalSweeps": 96
+  },
+  "1500": {
+   "maxRiseOrDropCm": 6.14,
+   "standing": 97,
+   "unblockedHorizontalSweeps": 96
+  }
+ },
+ "capsuleRadiusCm": 32,
+ "capsuleHalfHeightCm": 88,
+ "stepSpacingCm": 25,
+ "clearanceCm": 6,
+ "standalone": {
+  "inputTested": false,
+  "map": "/Game/RiverAstra/L_RiverVillage_Astra",
+  "exitCode": 0,
+  "mode": "Play",
+  "seconds": 18
+ },
+ "timing": {
+  "adapter": "RTX 5070",
+  "screen": [
+   1600,
+   900
+  ],
+  "mode": "UnrealEditor -game -RenderOffscreen, stationary, 100% requested",
+  "rawFrames": 220,
+  "omitStartup": 60,
+  "analyzed": 160,
+  "milliseconds": {
+   "FrameTime": {
+    "p50": 8.697,
+    "p95": 9.7963,
+    "mean": 8.725,
+    "maximum": 10.5333
+   },
+   "GPUTime": {
+    "p50": 8.1287,
+    "p95": 8.6783,
+    "mean": 8.214,
+    "maximum": 9.1695
+   },
+   "GameThreadTime": {
+    "p50": 1.5253,
+    "p95": 1.91,
+    "mean": 1.57,
+    "maximum": 3.8259
+   },
+   "RenderThreadTime": {
+    "p50": 8.6929,
+    "p95": 9.8033,
+    "mean": 8.723,
+    "maximum": 10.5375
+   }
+  },
+  "sourceSHA256": "06a5f14cf69ce044da7d2666bbe8c71374e4d22147916b6446a47d40a2ed1891"
+ },
+ "motionFrameCount": 216,
+ "timingColumns": [
+  "frame",
+  "UE seconds",
+  "elapsed wall seconds",
+  "X cm",
+  "Y cm",
+  "Z cm"
+ ],
+ "visualReview": "Selected frames only. Numeric checks cover all encoded frames."
+}

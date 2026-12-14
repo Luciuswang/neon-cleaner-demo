@@ -1,0 +1,72 @@
+{
+ "map": "/Game/RiverAstra/L_RiverVillage_Astra",
+ "mode": "Verify",
+ "frames": {
+  "bend.png": {
+   "size": [
+    4096,
+    2730
+   ],
+   "pngSHA256": "67d8f33904a4252508060571ebd1af10a022f601048a729bac59c8394b0ad19f",
+   "rawSHA256": "6435e0adfd7ba270fd1844c6fc441ded93edb64d3c925f5ea99b6c054a8ba370"
+  },
+  "eye.png": {
+   "size": [
+    3840,
+    2160
+   ],
+   "pngSHA256": "c9169d39d69d37e26e3101562c783db35cc559a0d3d15e18e2a4e114cde2bcf0",
+   "rawSHA256": "811e4724fa0f5655929b25310ab25abde4081ad00980ddfeaf75f0639af9d64a"
+  },
+  "reverse.png": {
+   "size": [
+    3840,
+    2160
+   ],
+   "pngSHA256": "be1b2c21e262cf773933931030aec2318118b35088ddbe64c7f7f6052cef9be0",
+   "rawSHA256": "dd459ecaa2a3e69d82b1ea9786e6ce6befbcbb31d3ee0c7c4d9d502de99e50ce"
+  },
+  "veranda.png": {
+   "size": [
+    3840,
+    2160
+   ],
+   "pngSHA256": "9586471cba9f67c4b9114ed697303e0143f388fc0140c8694963b35f8dc9ea6a",
+   "rawSHA256": "fa50d9122bb9283a52a72cc255f3804e6578af081d53715cda324d426df87997"
+  },
+  "ford.png": {
+   "size": [
+    3840,
+    2160
+   ],
+   "pngSHA256": "d4df8c98bcc015e60db119634be6402dc9046b66351a2b493be6c3078e247e17",
+   "rawSHA256": "339c044cdbcf04c84514bfc270160a22ff194c0cf0cab212bc092d47a52dc3f6"
+  },
+  "passage.png": {
+   "size": [
+    3840,
+    2160
+   ],
+   "pngSHA256": "824bd0d1b617d3f377804331307144eaf6a093062d4b1ac032dbd8fca48953a8",
+   "rawSHA256": "78beb03467cd370783a0ea91b6d7b4133bbdd030b4ed3c522c8bad1e52ed157f"
+  },
+  "elevated.png": {
+   "size": [
+    4096,
+    2730
+   ],
+   "pngSHA256": "2c9b261fcfcd5b6aa39445c6b0eff4f029139ae88640f686ea54eb6643cc55ce",
+   "rawSHA256": "ce9f1cc93facb7fb9b76708425534bd77c3cce78dfdb10e06db68e229fe21fd3"
+  },
+  "bank.png": {
+   "size": [
+    3840,
+    2160
+   ],
+   "pngSHA256": "5b9aa4b230db8e2cd697efc6caf7f16a22fd1f439c74deb3c58568ed50319e80",
+   "rawSHA256": "bbcc3926ce9d49b433445683698a91c7e5cf3e34aa6f18998820e2006866c9dd"
+  }
+ },
+ "time": [],
+ "kind": "offscreen-cinematic-v1"
+}

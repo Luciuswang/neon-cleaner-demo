@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261214T052137Z-c3ca1b6e90",
+  "task_id": "river-astra-20261214",
+  "timestamp_utc": "2026-12-14T05:21:37.482579+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Build native UE5 Astra river village with 4K multi-view, motion and route checks",
+  "commit_shas": [
+    "fa5e3a723e9bce53da39cb7188dce42d6c20e2bd"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

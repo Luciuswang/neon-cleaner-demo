@@ -1,6 +1,7 @@
 param(
-    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept')]
+    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept','RiverAstra')]
     [string]$View = 'Side',
+    [ValidateSet('Build','Verify','Compare','Motion','Play')][string]$RiverPass = 'Build',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
     [ValidateRange(1,1800)][int]$Frames = 360,
@@ -12,16 +13,49 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if (-not $UEPath) { $UEPath = 'C:\Program Files\Epic Games\UE_5.8' }
-if ($View -ne 'RiverConcept' -and (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue)) { throw 'UE work is serialized; finish the existing UE process first.' }
+if ($View -notin 'RiverConcept','RiverAstra' -and (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue)) { throw 'UE work is serialized; finish the existing UE process first.' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'A fresh evidence directory is required; existing evidence is never overwritten.' }
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
-if ($View -eq 'RiverConcept') {
+if ($View -in 'RiverConcept','RiverAstra') {
     $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
     $scratch = Join-Path $root '.local\concept-1211-isolated\RiverArt.uproject'
     $primary = Join-Path $root 'experiments\river-ue-art\RiverArt.uproject'
     $boot = (Join-Path $root 'experiments\river-ue-art\native\concept\concept_boot.py').Replace('\','/')
     $engine = Join-Path $UEPath 'Engine/Binaries/Win64/UnrealEditor.exe'
+    if ($View -eq 'RiverAstra') {
+        $boot = (Join-Path $root 'experiments\river-ue-art\native\astra\astra_boot.py').Replace('\','/')
+        $stage = Join-Path $OutputDirectory 'session'
+        $scratch = Join-Path $stage 'RiverArt.uproject'
+        $baseDir = Split-Path $primary
+        New-Item -ItemType Directory -Path "$stage\Config","$stage\Content" | Out-Null
+        Copy-Item -LiteralPath $primary -Destination $scratch
+        Copy-Item -LiteralPath "$baseDir\Config\DefaultEngine.ini" -Destination "$stage\Config"
+        $folders = @('RiverArt','RiverNative','RiverConcept')
+        if ($RiverPass -in 'Verify','Motion','Play') { $folders += 'RiverAstra' }
+        foreach ($dir in $folders) {
+            Copy-Item -LiteralPath "$baseDir\Content\$dir" -Recurse -Destination "$stage\Content"
+        }
+        $env:ASTRA_PASS = $RiverPass
+        if ($RiverPass -eq 'Build') {
+            & node (Join-Path $baseDir 'native/layout.mjs') (Join-Path $OutputDirectory 'layout.json')
+            if ($LASTEXITCODE -ne 0) { throw 'Could not read the protected web layout.' }
+        }
+        if ($RiverPass -eq 'Build' -and $env:ASTRA_CACHE) {
+            if ($env:ASTRA_CACHE -notmatch '^[a-z0-9]+$') {throw 'Invalid asset cache name'}
+            $library = Join-Path $root ".local\astra-$env:ASTRA_CACHE\session\Content\RiverAstra"
+            foreach ($dir in 'AS_Stone','AF_Forest','Atmosphere') {
+                $dst = "$stage\Content\RiverAstra\$dir"
+                New-Item -ItemType Directory -Path $dst | Out-Null
+                if ($dir -eq 'Atmosphere') {
+                    Copy-Item -LiteralPath "$library\$dir\T_ValleyClouds.uasset" -Destination $dst
+                } else {
+                    Get-ChildItem -LiteralPath "$library\$dir" -Directory | Copy-Item -Destination $dst -Recurse
+                }
+            }
+        }
+        $env:ASTRA_FRAMES = "$Frames"
+    }
     foreach ($file in $engine,$scratch,$boot) {
         if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing concept input: $file" }
     }
@@ -36,9 +70,28 @@ if ($View -eq 'RiverConcept') {
         $argv = @("`"$scratch`"",'/Game/RiverNative/L_RiverVillage_Fieldstone','-RenderOffscreen','-ResX=640','-ResY=400',
             '-nosound','-nosplash','-nop4','-NoRestoreOpenAssetTabs','-SCCProvider=None','-unattended',
             "-abslog=`"$(Join-Path $OutputDirectory 'runtime.log')`"","-ExecCmds=`"py $boot`"")
+        if ($View -eq 'RiverAstra') {
+            $argv[1] = if ($RiverPass -in 'Verify','Motion','Play') { '/Game/RiverAstra/L_RiverVillage_Astra' } else { '/Game/RiverConcept/L_RiverVillage_Concept' }
+            if ($RiverPass -eq 'Motion') { $argv += @('-UseFixedTimeStep','-FPS=24') }
+            if ($RiverPass -eq 'Play') {
+                # Standalone game uses no Python editor commands, simulated input or desktop capture.
+                $argv = @($argv[0], $argv[1], '-game','-RenderOffscreen','-ResX=1600','-ResY=900','-ForceRes',
+                    '-nosound','-nosplash','-nop4','-unattended','-seconds=18','-csvCaptureFrames=220','-csvGpuStats',
+                    "-abslog=`"$(Join-Path $OutputDirectory 'runtime.log')`"",
+                    '-ExecCmds="r.ScreenPercentage 100,r.DynamicRes.OperationMode 0,t.MaxFPS 0"')
+            }
+        }
         $p=Start-Process -FilePath $engine -ArgumentList $argv -WindowStyle Hidden -PassThru
         $null=$p.Handle
         if (-not $p.WaitForExit(900000)) { throw "Isolated editor timeout (PID $($p.Id)); inspect log." }
+        if ($View -eq 'RiverAstra' -and $RiverPass -eq 'Play') {
+            $gameLog = Get-Content -LiteralPath (Join-Path $OutputDirectory 'runtime.log') -Raw
+            if ($p.ExitCode -ne 0 -or $gameLog -match 'Fatal error:|Assertion failed:|Failed to compile Material|TravelFailure' -or
+                $gameLog -notmatch 'Bringing World /Game/RiverAstra/L_RiverVillage_Astra.*up for play' -or
+                $gameLog -notmatch 'FEngineLoop::Tick.Benchmarking') { throw "Standalone game smoke did not complete. Inspect $OutputDirectory" }
+            @{mode='Play';map=$argv[1];exitCode=$p.ExitCode;seconds=18;inputTested=$false} | ConvertTo-Json |
+                Set-Content -LiteralPath (Join-Path $OutputDirectory 'complete.json') -Encoding utf8
+        }
         if ($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath (Join-Path $OutputDirectory 'complete.json'))) { throw "No successful concept capture: $OutputDirectory" }
     } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
     return

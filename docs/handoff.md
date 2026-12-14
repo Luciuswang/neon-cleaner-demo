@@ -1031,3 +1031,7 @@ Riverfall Fieldstone sibling saved and independently reloaded in UE 5.8.1; origi
 ## Sync note - 2026-12-11T21:07:04.8644728+08:00
 
 RiverConcept native sibling, 615 unchanged anchors, 12 wall and 14 ford probes on cold reload. River art conditional; docs/tasks/river-concept-native-20261211.md. No web release. Unrelated private cinematic vault preserved.
+
+## River Astra - 2026-12-14
+
+Open the new sibling using experiments/river-ue-art/Open-Astra.ps1. The [task and QA](tasks/river-astra-20261214.md) cover cold 4K, travel video, standalone boot and three capsule routes. Native map checks passed. Art remains conditional on reverse-view forest detail and weathering. No web changes. The unrelated private cinematic vault has pending edits and was preserved.

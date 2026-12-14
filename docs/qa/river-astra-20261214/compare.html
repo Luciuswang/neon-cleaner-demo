@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨霁河村 · UE5 镜头对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101719;color:#eef0e8;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(94%,1450px);margin:auto;padding:24px 0}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font:600 26px/1.35 Georgia,"Songti SC",serif;letter-spacing:.14em;margin:0}
+small{color:#adc0b3;letter-spacing:.12em;font-size:11px}
+nav{gap:5px;margin:16px 0}
+button,a{display:inline-block;border:1px solid #3a4848;padding:.45em .9em;color:inherit;text-decoration:none;border-radius:4px;background:transparent;font:inherit;cursor:pointer}
+button:hover,a:hover,button[aria-pressed=true]{color:#142123;background:#e6cc91;border-color:#e6cc91}
+figure{position:relative;margin:0;aspect-ratio:3/2;background:#080d0e;overflow:hidden;max-width:111vh;margin-inline:auto;--pos:38%}
+figure img{width:100%;height:100%;object-fit:contain;position:absolute;display:block;user-select:none;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#bar{position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:#f8ebcb;pointer-events:none}
+#bar:after{content:"↔";position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);width:40px;line-height:40px;border-radius:50%;color:#101719;background:#f8ebcb;text-align:center;font-size:22px}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid #e6cc91}
+b{position:absolute;top:12px;left:12px;pointer-events:none;background:#101719cf;padding:6px 10px;font-size:12px;font-weight:500}
+#right{right:12px;left:auto}
+footer{margin:16px 0;color:#b5c5bc;font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<header><div><small>RIVER ASTRA　/　UNREAL ENGINE 5.8.1</small><h1>雨霁河村</h1></div>
+<div><a href="bend.png" target="_blank">4K 原图 ↗</a> <a href="river-4k.mp4">播放 4K 运镜</a></div></header>
+<nav aria-label="机位"></nav>
+<figure>
+<img id="now" src="preview.png" alt="新关卡">
+<img id="old" alt="原关卡" hidden>
+<b id="left" hidden>原版 · Concept</b><b id="right">新版 · Astra</b>
+<div id="bar" hidden></div>
+<input hidden type="range" min="0" max="100" value="38" aria-label="调整原版占比">
+</figure>
+<footer><span id="note"></span><span>UE 原生离屏渲染　·　预览 1536 × 1024</span></footer>
+</main>
+<script>
+const shots=[
+ ['preview','河湾全景','看木屋、碎石墙与木桥在河湾中的位置。'],
+ ['village','村口对比','拖动分隔线，对照山脊、屋顶、林冠和河床。'],
+ ['eye','人眼高度','拖动分隔线，检查站在岸边时的视野。'],
+ ['reverse','桥头反看','拖动分隔线，对照石墙顶面、接缝和背光面。'],
+ ['ford','浅滩','拖动分隔线，观察水下卵石、迎流石与泡沫。'],
+ ['veranda','木屋','拖动分隔线，检查檐廊、支撑、窗框与陶罐。'],
+ ['passage','残墙','观察灰泥剥落、砖层与门窗过梁。'],
+ ['bank','石岸','沿岸观察近景草甸与水线。'],
+ ['elevated','俯看','从侧上方检查河流弯折和两岸间距。']
+];
+const q=s=>document.querySelector(s), nav=q('nav'), slider=q('input');
+function choose(i){
+ const [key,label,note]=shots[i], compare=i>0&&i<6;
+ q('#now').src=key+'.png';q('#now').alt='新版 · '+label;
+ for(const s of ['#old','#bar','#left','input']) q(s).hidden=!compare;
+ if(compare)q('#old').src='original-'+key+'.png';
+ q('#note').textContent=note;
+ [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+slider.oninput=()=>q('figure').style.setProperty('--pos',slider.value+'%');
+shots.forEach(([key,label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>choose(i);nav.appendChild(b)});
+choose(0);
+</script></body></html>

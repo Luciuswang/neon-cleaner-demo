@@ -1,0 +1,1099 @@
+{
+ "mode": "Build",
+ "source": "/Game/RiverConcept/L_RiverVillage_Concept",
+ "level": "/Game/RiverAstra/L_RiverVillage_Astra",
+ "build": {
+  "source": "/Game/RiverConcept/L_RiverVillage_Concept",
+  "destination": "/Game/RiverAstra/L_RiverVillage_Astra",
+  "passes": [
+   {
+    "pass": "light",
+    "report": {
+     "skySource": "kloofendal_48d_partly_cloudy_puresky_8k.hdr",
+     "sha256": "30ff6bb1eec58c11b52254e89b5dc39aaf756dd332c9a14a4976d68f23feaa71",
+     "sky": "/Game/RiverAstra/Atmosphere/T_ValleyClouds.T_ValleyClouds",
+     "sunLux": 78400.0,
+     "skyIntensity": 9950.0,
+     "fog": 0.026000000536441803,
+     "mistVolumes": 60
+    }
+   },
+   {
+    "pass": "ground",
+    "report": {
+     "sward": 6501,
+     "sedge": 2034,
+     "chips": 7617,
+     "bed": "/Game/RiverAstra/Verge/M_TroddenFloodplain.M_TroddenFloodplain"
+    }
+   },
+   {
+    "pass": "stone",
+    "report": {
+     "ok": true,
+     "world": "/Game/RiverAstra/L_RiverVillage_Astra",
+     "map_saved": false,
+     "material": "/Game/RiverAstra/AS_Stone/AS_M_Schist_4b7451400d23.AS_M_Schist_4b7451400d23",
+     "walls": 10,
+     "actors": 11,
+     "mesh_batches": 15,
+     "large_outcrops": 254,
+     "retained_small": 549,
+     "muted_sources": [
+      "RB_FracturedOutcrops",
+      "RN_Fitted_cover--1--13",
+      "RN_Fitted_outer-cover--1--13",
+      "RN_Fitted_cover--1-8",
+      "RN_Fitted_cover-1--13",
+      "RN_Fitted_cover-1-8",
+      "RN_Fitted_outer-cover-1-8",
+      "RN_Fitted_bank-screen-west-mid",
+      "RN_Fitted_bank-screen-west-north",
+      "RN_Fitted_bank-screen-east-mid",
+      "RN_Fitted_bank-screen-east-north"
+     ],
+     "assets": {
+      "RN_Fitted_cover--1-8": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1211_1cf11347bf2c/AS_Wall_1211/StaticMeshes/AS_Wall_1211.AS_Wall_1211",
+       "triangles": 15528,
+       "pieces": {
+        "header": 6,
+        "course": 50,
+        "pin": 22,
+        "cap": 3,
+        "cap_wedge": 6,
+        "talus": 2,
+        "grit": 80,
+        "hearting": 26
+       }
+      },
+      "RN_Fitted_cover-1-8": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1212_8b49236c8b32/AS_Wall_1212/StaticMeshes/AS_Wall_1212.AS_Wall_1212",
+       "triangles": 14632,
+       "pieces": {
+        "header": 10,
+        "pin": 18,
+        "course": 37,
+        "cap_wedge": 8,
+        "cap": 2,
+        "talus": 2,
+        "grit": 88,
+        "hearting": 27
+       }
+      },
+      "RN_Fitted_bank-screen-west-mid": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1213_77b5b3377d43/AS_Wall_1213/StaticMeshes/AS_Wall_1213.AS_Wall_1213",
+       "triangles": 26448,
+       "pieces": {
+        "header": 9,
+        "course": 108,
+        "pin": 42,
+        "cap_wedge": 8,
+        "cap": 4,
+        "talus": 2,
+        "grit": 106,
+        "hearting": 50
+       }
+      },
+      "RN_Fitted_bank-screen-east-mid": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1214_51800ff90920/AS_Wall_1214/StaticMeshes/AS_Wall_1214.AS_Wall_1214",
+       "triangles": 24120,
+       "pieces": {
+        "header": 10,
+        "course": 93,
+        "pin": 33,
+        "cap": 4,
+        "cap_wedge": 8,
+        "talus": 2,
+        "grit": 107,
+        "hearting": 48
+       }
+      },
+      "RN_Fitted_bank-screen-west-north": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1215_386fd1799cbe/AS_Wall_1215/StaticMeshes/AS_Wall_1215.AS_Wall_1215",
+       "triangles": 34040,
+       "pieces": {
+        "header": 19,
+        "course": 127,
+        "pin": 54,
+        "cap": 5,
+        "cap_wedge": 12,
+        "talus": 2,
+        "grit": 149,
+        "hearting": 71
+       }
+      },
+      "RN_Fitted_bank-screen-east-north": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1216_39b72c1858cc/AS_Wall_1216/StaticMeshes/AS_Wall_1216.AS_Wall_1216",
+       "triangles": 35480,
+       "pieces": {
+        "header": 14,
+        "course": 142,
+        "pin": 59,
+        "cap_wedge": 12,
+        "cap": 5,
+        "talus": 2,
+        "grit": 156,
+        "hearting": 72
+       }
+      },
+      "RN_Fitted_cover--1--13": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1217_9fe0c805940f/AS_Wall_1217/StaticMeshes/AS_Wall_1217.AS_Wall_1217",
+       "triangles": 14040,
+       "pieces": {
+        "header": 8,
+        "course": 44,
+        "pin": 16,
+        "cap_wedge": 6,
+        "cap": 3,
+        "talus": 2,
+        "grit": 79,
+        "hearting": 25
+       }
+      },
+      "RN_Fitted_cover-1--13": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1218_10667a637cea/AS_Wall_1218/StaticMeshes/AS_Wall_1218.AS_Wall_1218",
+       "triangles": 13856,
+       "pieces": {
+        "header": 5,
+        "course": 42,
+        "pin": 18,
+        "cap": 4,
+        "cap_wedge": 4,
+        "talus": 2,
+        "grit": 81,
+        "hearting": 23
+       }
+      },
+      "RN_Fitted_outer-cover--1--13": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1219_b81521750a0c/AS_Wall_1219/StaticMeshes/AS_Wall_1219.AS_Wall_1219",
+       "triangles": 10248,
+       "pieces": {
+        "header": 9,
+        "course": 24,
+        "pin": 10,
+        "cap": 2,
+        "cap_wedge": 4,
+        "talus": 2,
+        "grit": 65,
+        "hearting": 17
+       }
+      },
+      "RN_Fitted_outer-cover-1-8": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Wall_1220_f3e1ae8589b4/AS_Wall_1220/StaticMeshes/AS_Wall_1220.AS_Wall_1220",
+       "triangles": 10656,
+       "pieces": {
+        "header": 7,
+        "course": 28,
+        "pin": 12,
+        "cap_wedge": 4,
+        "cap": 2,
+        "talus": 2,
+        "grit": 66,
+        "hearting": 17
+       }
+      },
+      "AS_Outcrop_0": {
+       "mesh": "/Game/RiverNative/StreamGeology/StreamFractureA/StreamFractureA/StaticMeshes/StreamFractureA.StreamFractureA",
+       "retained_small_stone": true,
+       "instances": 549
+      },
+      "AS_Outcrop_1": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Outcrop_1_0bca1281985a/AS_Outcrop_1/StaticMeshes/AS_Outcrop_1.AS_Outcrop_1",
+       "triangles": 1152,
+       "pieces": {
+        "outcrop": 3
+       },
+       "instances": 68
+      },
+      "AS_Outcrop_2": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Outcrop_2_79777ab0b46e/AS_Outcrop_2/StaticMeshes/AS_Outcrop_2.AS_Outcrop_2",
+       "triangles": 768,
+       "pieces": {
+        "outcrop": 2
+       },
+       "instances": 76
+      },
+      "AS_Outcrop_3": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Outcrop_3_f99399b784d3/AS_Outcrop_3/StaticMeshes/AS_Outcrop_3.AS_Outcrop_3",
+       "triangles": 1152,
+       "pieces": {
+        "outcrop": 3
+       },
+       "instances": 72
+      },
+      "AS_Outcrop_4": {
+       "mesh": "/Game/RiverAstra/AS_Stone/AS_Outcrop_4_5b31d0af84cf/AS_Outcrop_4/StaticMeshes/AS_Outcrop_4.AS_Outcrop_4",
+       "triangles": 1152,
+       "pieces": {
+        "outcrop": 3
+       },
+       "instances": 38
+      }
+     }
+    }
+   },
+   {
+    "pass": "village",
+    "report": {
+     "ok": true,
+     "material": "/Game/RiverAstra/AV_Village/AV_Finishes_a7106c5e25e6.AV_Finishes_a7106c5e25e6",
+     "walls": 212,
+     "deck": 40,
+     "hidden_tile_batches": 2,
+     "triangles": {
+      "Limewash": 16096,
+      "Crossing": 3224,
+      "TilesWest": 16432,
+      "HutWest": 10356,
+      "TilesEast": 15144,
+      "HutEast": 8544,
+      "UpperBend": 7962,
+      "LowerBend": 3394
+     },
+     "total": 81152,
+     "batches": 8,
+     "prior_batches": 0,
+     "background_houses": 10,
+     "background_centres_cm": [
+      [
+       -2060,
+       -4040
+      ],
+      [
+       -1250,
+       -4710
+      ],
+      [
+       -1700,
+       -5640
+      ],
+      [
+       1780,
+       -5280
+      ],
+      [
+       1320,
+       -6250
+      ],
+      [
+       529,
+       -7400
+      ],
+      [
+       1780,
+       -7340
+      ],
+      [
+       -225,
+       4960
+      ],
+      [
+       -1360,
+       5320
+      ],
+      [
+       1180,
+       6850
+      ]
+     ]
+    }
+   },
+   {
+    "pass": "forest",
+    "report": {
+     "ok": true,
+     "map": "/Game/RiverAstra/L_RiverVillage_Astra",
+     "map_saved": false,
+     "tag": "AF_AstraForest",
+     "replaced": {
+      "1224": 837,
+      "1221": 616,
+      "1222": 539,
+      "1223": 487,
+      "VillageBanana": 227,
+      "VillagePalm": 115
+     },
+     "source_components": 56,
+     "infill": 868,
+     "crest_trees": 5605,
+     "nanite_ridges": 16,
+     "hosts": 3,
+     "instances": {
+      "Highlands/1224": 762,
+      "Highlands/1221": 551,
+      "Highlands/1222": 495,
+      "Highlands/1223": 356,
+      "Valley/1224": 252,
+      "Valley/1221": 232,
+      "Valley/1222": 225,
+      "Valley/1223": 131,
+      "Valley/VillageBanana": 200,
+      "Valley/VillagePalm": 104,
+      "Highlands/VillagePalm": 11,
+      "Highlands/VillageBanana": 27,
+      "Highlands/scrub": 113,
+      "Highlands/leader": 5625,
+      "Valley/scrub": 205,
+      "Valley/leader": 5,
+      "Valley/flush": 104,
+      "Highlands/flush": 11,
+      "Watershed/range": 1
+     },
+     "mesh_paths": {
+      "1224_Outer": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1224_Outer_9326e903e77d/AF_SM_Evergreen_1224_Outer/StaticMeshes/AF_SM_Evergreen_1224_Outer.AF_SM_Evergreen_1224_Outer",
+      "1221_Outer": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1221_Outer_d418837a40cf/AF_SM_Evergreen_1221_Outer/StaticMeshes/AF_SM_Evergreen_1221_Outer.AF_SM_Evergreen_1221_Outer",
+      "1222_Outer": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1222_Outer_17e18be25b2a/AF_SM_Evergreen_1222_Outer/StaticMeshes/AF_SM_Evergreen_1222_Outer.AF_SM_Evergreen_1222_Outer",
+      "1223_Outer": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1223_Outer_a468461cde1d/AF_SM_Evergreen_1223_Outer/StaticMeshes/AF_SM_Evergreen_1223_Outer.AF_SM_Evergreen_1223_Outer",
+      "1224": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1224_014620a7377e/AF_SM_Evergreen_1224/StaticMeshes/AF_SM_Evergreen_1224.AF_SM_Evergreen_1224",
+      "1221": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1221_263b5f1e088e/AF_SM_Evergreen_1221/StaticMeshes/AF_SM_Evergreen_1221.AF_SM_Evergreen_1221",
+      "1222": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1222_fd8d81387e87/AF_SM_Evergreen_1222/StaticMeshes/AF_SM_Evergreen_1222.AF_SM_Evergreen_1222",
+      "1223": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1223_6c83fbe6bcde/AF_SM_Evergreen_1223/StaticMeshes/AF_SM_Evergreen_1223.AF_SM_Evergreen_1223",
+      "scrub": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_scrub_1178c50c5460/AF_SM_Evergreen_scrub/StaticMeshes/AF_SM_Evergreen_scrub.AF_SM_Evergreen_scrub",
+      "leader": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_leader_3bc43102e9f9/AF_SM_Evergreen_leader/StaticMeshes/AF_SM_Evergreen_leader.AF_SM_Evergreen_leader",
+      "flush": "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_flush_6255a936a077/AF_SM_Evergreen_flush/StaticMeshes/AF_SM_Evergreen_flush.AF_SM_Evergreen_flush",
+      "range": "/Game/RiverAstra/AF_Forest/AF_SM_Watershed_6a810155a5d7/AF_SM_Watershed/StaticMeshes/AF_SM_Watershed.AF_SM_Watershed"
+     },
+     "triangles_per_mesh": {
+      "1224_Outer": 2180,
+      "1221_Outer": 2354,
+      "1222_Outer": 2006,
+      "1223_Outer": 2528,
+      "1224": 7092,
+      "1221": 7670,
+      "1222": 6514,
+      "1223": 8248,
+      "scrub": 576,
+      "leader": 288,
+      "flush": 5376,
+      "range": 189696
+     },
+     "new_triangles_before_culling": 13576458,
+     "palm_bark_scan": true,
+     "materials": {
+      "tree": "/Game/RiverAstra/AF_Forest/AF_M_Canopy_aaadfbfdf31d.AF_M_Canopy_aaadfbfdf31d",
+      "range": "/Game/RiverAstra/AF_Forest/AF_M_Range_d62202ab7679.AF_M_Range_d62202ab7679",
+      "bark": "/Game/RiverAstra/AF_Forest/AF_M_PalmBark_53f4ead709a0.AF_M_PalmBark_53f4ead709a0",
+      "rib": "/Game/RiverAstra/AF_Forest/AF_M_Rachis_213e9f5ba447.AF_M_Rachis_213e9f5ba447",
+      "PalmMature": "/Game/RiverAstra/AF_Forest/AF_M_PalmMature_c1c4c118eee7.AF_M_PalmMature_c1c4c118eee7",
+      "PalmYoung": "/Game/RiverAstra/AF_Forest/AF_M_PalmYoung_8bac5f1a8196.AF_M_PalmYoung_8bac5f1a8196",
+      "BananaMature": "/Game/RiverAstra/AF_Forest/AF_M_BananaMature_8735f23f27c4.AF_M_BananaMature_8735f23f27c4",
+      "BananaYoung": "/Game/RiverAstra/AF_Forest/AF_M_BananaYoung_8c6331489e68.AF_M_BananaYoung_8c6331489e68"
+     }
+    }
+   },
+   {
+    "pass": "water",
+    "report": {
+     "rocks": 212,
+     "spray": 569,
+     "surfaceVertices": 48626,
+     "triangles": 99352,
+     "crestCm": 6.9,
+     "ok": true,
+     "actor": "AW_LiveCreek",
+     "material": "/Game/RiverAstra/Materials/AW_ShoalWater_03_2d67ffd6.AW_ShoalWater_03_2d67ffd6",
+     "replaced": [
+      "RB_ContinuousCurrent",
+      "RB_FoamWakes"
+     ],
+     "levelSaved": false
+    }
+   },
+   {
+    "pass": "understory",
+    "report": {
+     "AF_Understory_0": {
+      "instances": 2835,
+      "triangles": 378
+     },
+     "AF_Understory_1": {
+      "instances": 2271,
+      "triangles": 396
+     },
+     "AF_Understory_2": {
+      "instances": 4557,
+      "triangles": 990
+     },
+     "AF_Understory_3": {
+      "instances": 136,
+      "triangles": 45564
+     }
+    }
+   },
+   {
+    "pass": "joinery",
+    "report": {
+     "plankSlots": 6,
+     "source": {
+      "weathered_brown_planks_diff_1k.jpg": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "weathered_brown_planks_nor_gl_1k.png": "17e74f7e4742f6b7f385b1ca57637fd448247bb1dcfcee3dbd58f4de8d32b1b2",
+      "weathered_brown_planks_rough_1k.jpg": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9"
+     },
+     "renderedWalls": 179,
+     "sheaths": 227
+    }
+   },
+   {
+    "pass": "scarp",
+    "report": {
+     "ledges": 6,
+     "strands": 407,
+     "triangles": 18800
+    }
+   },
+   {
+    "pass": "cameras",
+    "report": {
+     "bend": [
+      [
+       -231,
+       3890,
+       536
+      ],
+      [
+       -482,
+       -320,
+       -47
+      ],
+      85
+     ],
+     "bend2": [
+      [
+       -148,
+       3700,
+       480
+      ],
+      [
+       -629,
+       -320,
+       31
+      ],
+      91
+     ],
+     "village": [
+      [
+       -414,
+       3950,
+       553
+      ],
+      [
+       -254,
+       -140,
+       -78
+      ],
+      81
+     ],
+     "eye": [
+      [
+       -585,
+       1240,
+       170
+      ],
+      [
+       -94,
+       -1820,
+       24
+      ],
+      82
+     ],
+     "reverse": [
+      [
+       610,
+       -1630,
+       190
+      ],
+      [
+       -156,
+       1430,
+       148
+      ],
+      83
+     ],
+     "elevated": [
+      [
+       -735,
+       3490,
+       585
+      ],
+      [
+       -170,
+       -2200,
+       85
+      ],
+      83
+     ],
+     "veranda": [
+      [
+       -920,
+       1530,
+       168
+      ],
+      [
+       -2450,
+       925,
+       216
+      ],
+      78
+     ],
+     "ford": [
+      [
+       218,
+       1270,
+       108
+      ],
+      [
+       -212,
+       -250,
+       33
+      ],
+      74
+     ],
+     "passage": [
+      [
+       1850,
+       760,
+       168
+      ],
+      [
+       865,
+       -686,
+       147
+      ],
+      80
+     ],
+     "bank": [
+      [
+       -690,
+       1640,
+       390
+      ],
+      [
+       -45,
+       -1450,
+       34
+      ],
+      75
+     ]
+    }
+   }
+  ],
+  "protection": {
+   "before": {
+    "map": "/Game/RiverConcept/L_RiverVillage_Concept",
+    "protectedActorCount": 615,
+    "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21",
+    "terrainSources": [
+     [
+      "Ground_BankE",
+      [
+       457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_BankW",
+      [
+       -457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_TerrainE",
+      [
+       6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_TerrainW",
+      [
+       -6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_VergeE",
+      [
+       6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_VergeW",
+      [
+       -6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_WetMudE",
+      [
+       435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "Ground_WetMudW",
+      [
+       -435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "RF4_Sedges",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_Sward",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF5_BananaMargins",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "Water_River",
+      [
+       0.0,
+       0.0,
+       -23.0,
+       10.7,
+       280.0,
+       0.1
+      ]
+     ]
+    ]
+   },
+   "after": {
+    "map": "/Game/RiverAstra/L_RiverVillage_Astra",
+    "protectedActorCount": 615,
+    "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21",
+    "terrainSources": [
+     [
+      "Ground_BankE",
+      [
+       457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_BankW",
+      [
+       -457.5,
+       0.0,
+       -47.5,
+       1.81246,
+       280.0,
+       0.2
+      ]
+     ],
+     [
+      "Ground_TerrainE",
+      [
+       6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_TerrainW",
+      [
+       -6000.0,
+       0.0,
+       -25.0,
+       70.0,
+       280.0,
+       0.5
+      ]
+     ],
+     [
+      "Ground_VergeE",
+      [
+       6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_VergeW",
+      [
+       -6498.4,
+       0.0,
+       -23.0,
+       60.032,
+       280.0,
+       0.51
+      ]
+     ],
+     [
+      "Ground_WetMudE",
+      [
+       435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "Ground_WetMudW",
+      [
+       -435.0,
+       0.0,
+       -73.0,
+       2.0,
+       280.0,
+       0.08
+      ]
+     ],
+     [
+      "RF4_Sedges",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_Sward",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF4_WetShore",
+      [
+       0.0,
+       0.0,
+       2.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "RF5_BananaMargins",
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     [
+      "Water_River",
+      [
+       0.0,
+       0.0,
+       -23.0,
+       10.7,
+       280.0,
+       0.1
+      ]
+     ]
+    ]
+   },
+   "terrainSourcesChanged": false
+  }
+ },
+ "layout": {
+  "protectedActorCount": 615,
+  "transformCollisionDigest": "6b0b1e0ae23ac9ac8cd9f9df8f07ac1727edc687417aaf61bc3784bd25b6ee21"
+ },
+ "fords": [
+  [
+   -740,
+   -2300,
+   0.0
+  ],
+  [
+   -495,
+   -2300,
+   -9.88
+  ],
+  [
+   -320,
+   -2300,
+   -28.03
+  ],
+  [
+   0,
+   -2300,
+   -36.33
+  ],
+  [
+   320,
+   -2300,
+   -27.97
+  ],
+  [
+   495,
+   -2300,
+   -10.57
+  ],
+  [
+   740,
+   -2300,
+   0.0
+  ],
+  [
+   -740,
+   1500,
+   0.0
+  ],
+  [
+   -495,
+   1500,
+   -12.11
+  ],
+  [
+   -320,
+   1500,
+   -28.2
+  ],
+  [
+   0,
+   1500,
+   -36.33
+  ],
+  [
+   320,
+   1500,
+   -28.15
+  ],
+  [
+   495,
+   1500,
+   -11.86
+  ],
+  [
+   740,
+   1500,
+   0.0
+  ]
+ ],
+ "wallHits": [
+  [
+   -750,
+   -990,
+   true
+  ],
+  [
+   -750,
+   -900,
+   true
+  ],
+  [
+   -750,
+   -810,
+   true
+  ],
+  [
+   -750,
+   1930,
+   true
+  ],
+  [
+   -750,
+   2020,
+   true
+  ],
+  [
+   -750,
+   2110,
+   true
+  ],
+  [
+   750,
+   -990,
+   true
+  ],
+  [
+   750,
+   -900,
+   true
+  ],
+  [
+   750,
+   -810,
+   true
+  ],
+  [
+   750,
+   1930,
+   true
+  ],
+  [
+   750,
+   2020,
+   true
+  ],
+  [
+   750,
+   2110,
+   true
+  ]
+ ],
+ "actors": 1208,
+ "meshes": [
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1221_263b5f1e088e/AF_SM_Evergreen_1221/StaticMeshes/AF_SM_Evergreen_1221",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1221_Outer_d418837a40cf/AF_SM_Evergreen_1221_Outer/StaticMeshes/AF_SM_Evergreen_1221_Outer",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1222_Outer_17e18be25b2a/AF_SM_Evergreen_1222_Outer/StaticMeshes/AF_SM_Evergreen_1222_Outer",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1222_fd8d81387e87/AF_SM_Evergreen_1222/StaticMeshes/AF_SM_Evergreen_1222",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1223_6c83fbe6bcde/AF_SM_Evergreen_1223/StaticMeshes/AF_SM_Evergreen_1223",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1223_Outer_a468461cde1d/AF_SM_Evergreen_1223_Outer/StaticMeshes/AF_SM_Evergreen_1223_Outer",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1224_014620a7377e/AF_SM_Evergreen_1224/StaticMeshes/AF_SM_Evergreen_1224",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_1224_Outer_9326e903e77d/AF_SM_Evergreen_1224_Outer/StaticMeshes/AF_SM_Evergreen_1224_Outer",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_flush_6255a936a077/AF_SM_Evergreen_flush/StaticMeshes/AF_SM_Evergreen_flush",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_leader_3bc43102e9f9/AF_SM_Evergreen_leader/StaticMeshes/AF_SM_Evergreen_leader",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Evergreen_scrub_1178c50c5460/AF_SM_Evergreen_scrub/StaticMeshes/AF_SM_Evergreen_scrub",
+  "/Game/RiverAstra/AF_Forest/AF_SM_Watershed_6a810155a5d7/AF_SM_Watershed/StaticMeshes/AF_SM_Watershed",
+  "/Game/RiverAstra/AF_Forest/AF_Understory_0_70813d63e38a/AF_Understory_0/StaticMeshes/AF_Understory_0",
+  "/Game/RiverAstra/AF_Forest/AF_Understory_1_ffccad3f33d7/AF_Understory_1/StaticMeshes/AF_Understory_1",
+  "/Game/RiverAstra/AF_Forest/AF_Understory_2_145ba81553e2/AF_Understory_2/StaticMeshes/AF_Understory_2",
+  "/Game/RiverAstra/AF_Forest/AF_Understory_3_d23fef4035af/AF_Understory_3/StaticMeshes/AF_Understory_3",
+  "/Game/RiverAstra/AS_Stone/AS_Outcrop_1_0bca1281985a/AS_Outcrop_1/StaticMeshes/AS_Outcrop_1",
+  "/Game/RiverAstra/AS_Stone/AS_Outcrop_2_79777ab0b46e/AS_Outcrop_2/StaticMeshes/AS_Outcrop_2",
+  "/Game/RiverAstra/AS_Stone/AS_Outcrop_3_f99399b784d3/AS_Outcrop_3/StaticMeshes/AS_Outcrop_3",
+  "/Game/RiverAstra/AS_Stone/AS_Outcrop_4_5b31d0af84cf/AS_Outcrop_4/StaticMeshes/AS_Outcrop_4",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1211_1cf11347bf2c/AS_Wall_1211/StaticMeshes/AS_Wall_1211",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1212_8b49236c8b32/AS_Wall_1212/StaticMeshes/AS_Wall_1212",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1213_77b5b3377d43/AS_Wall_1213/StaticMeshes/AS_Wall_1213",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1214_51800ff90920/AS_Wall_1214/StaticMeshes/AS_Wall_1214",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1215_386fd1799cbe/AS_Wall_1215/StaticMeshes/AS_Wall_1215",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1216_39b72c1858cc/AS_Wall_1216/StaticMeshes/AS_Wall_1216",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1217_9fe0c805940f/AS_Wall_1217/StaticMeshes/AS_Wall_1217",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1218_10667a637cea/AS_Wall_1218/StaticMeshes/AS_Wall_1218",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1219_b81521750a0c/AS_Wall_1219/StaticMeshes/AS_Wall_1219",
+  "/Game/RiverAstra/AS_Stone/AS_Wall_1220_f3e1ae8589b4/AS_Wall_1220/StaticMeshes/AS_Wall_1220"
+ ],
+ "newMaterials": [
+  "/Game/RiverAstra/AF_Forest/AF_M_BananaMature_8735f23f27c4.AF_M_BananaMature_8735f23f27c4",
+  "/Game/RiverAstra/AF_Forest/AF_M_BananaYoung_8c6331489e68.AF_M_BananaYoung_8c6331489e68",
+  "/Game/RiverAstra/AF_Forest/AF_M_Canopy_aaadfbfdf31d.AF_M_Canopy_aaadfbfdf31d",
+  "/Game/RiverAstra/AF_Forest/AF_M_PalmBark_53f4ead709a0.AF_M_PalmBark_53f4ead709a0",
+  "/Game/RiverAstra/AF_Forest/AF_M_PalmMature_c1c4c118eee7.AF_M_PalmMature_c1c4c118eee7",
+  "/Game/RiverAstra/AF_Forest/AF_M_PalmYoung_8bac5f1a8196.AF_M_PalmYoung_8bac5f1a8196",
+  "/Game/RiverAstra/AF_Forest/AF_M_Rachis_213e9f5ba447.AF_M_Rachis_213e9f5ba447",
+  "/Game/RiverAstra/AF_Forest/AF_M_Range_d62202ab7679.AF_M_Range_d62202ab7679",
+  "/Game/RiverAstra/AS_Stone/AS_M_Schist_4b7451400d23.AS_M_Schist_4b7451400d23",
+  "/Game/RiverAstra/AV_Village/AV_Finishes_a7106c5e25e6.AV_Finishes_a7106c5e25e6",
+  "/Game/RiverAstra/Atmosphere/M_ValleySky.M_ValleySky",
+  "/Game/RiverAstra/Carpentry/M_AgedLimeTrim.M_AgedLimeTrim",
+  "/Game/RiverAstra/Carpentry/M_HighWaterMark.M_HighWaterMark",
+  "/Game/RiverAstra/Carpentry/M_LeafSheath.M_LeafSheath",
+  "/Game/RiverAstra/Carpentry/M_RuinMasonry_4d19e40470.M_RuinMasonry_4d19e40470",
+  "/Game/RiverAstra/Materials/AW_ShoalWater_03_2d67ffd6.AW_ShoalWater_03_2d67ffd6",
+  "/Game/RiverAstra/Verge/M_Breeze.M_Breeze",
+  "/Game/RiverAstra/Verge/M_TroddenFloodplain.M_TroddenFloodplain",
+  "/Game/RiverAstra/Verge/M_WildEdge.M_WildEdge"
+ ]
+}
