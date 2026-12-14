@@ -14,23 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-ue-rooms-20261214": {
-      "base_commit": "b8bd69bf59edd52f688001c8808375ab4397f2cf",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-14T19:19:07.129439+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "experiments/river-ue-combat",
-        "ue/Render-NeonOffscreen.ps1",
-        "docs/tasks/river-ue-rooms-20261214.md",
-        "docs/qa/river-ue-rooms-20261214",
-        "docs/handoff.md",
-        "docs/sprint-2026-08-24.md",
-        "docs/worklog"
-      ],
-      "task_id": "river-ue-rooms-20261214",
-      "updated_at": "2026-12-14T11:19:07.129439+00:00"
     }
   },
   "schema": 1
