@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-14",
+  "task": "river-ue-roster-20261214",
+  "engine": "UE 5.8.1 Win64 Development Editor",
+  "evidence": "offscreen-cinematic-v1",
+  "sourceMapAndGameCopySHA256": "5ffdaa0e5786151038f5134013d4422e75129aad70177e04d0db541e709f99ec",
+  "localRoster": {
+    "worldMeshes": 3,
+    "viewMeshes": 3,
+    "referenceBones": 89,
+    "materialSlots": [
+      7,
+      6,
+      8
+    ],
+    "textureInputs": [
+      17,
+      14,
+      23
+    ]
+  },
+  "firstToFive": {
+    "rounds": 7,
+    "west": 2,
+    "east": 5,
+    "restarted": true,
+    "unobstructedOpposingSpawnPairs": 0,
+    "oneBasedSlots": [
+      1,
+      2,
+      3,
+      1,
+      3,
+      2,
+      3,
+      2
+    ],
+    "poses": {
+      "settled": 44,
+      "reattached": 44
+    }
+  },
+  "loopback": {
+    "processes": 2,
+    "physicalComputers": 1,
+    "bothPeersReportedOneBasedSelection": [
+      2,
+      1
+    ],
+    "botRefill": true
+  },
+  "renders": {
+    "size": [
+      1600,
+      900
+    ],
+    "fixedStepHz": 30,
+    "lobbyAndLightingStudy": {
+      "frames": 8,
+      "litShadowMeshes": 8,
+      "selectedAtStart": 3,
+      "stagedAfterFirstPerson": true
+    },
+    "game": {
+      "frames": 8,
+      "oneBasedSlots": [
+        1,
+        3,
+        2,
+        3,
+        2,
+        1,
+        1,
+        2
+      ],
+      "poses": {
+        "settled": 6,
+        "reattached": 6
+      }
+    },
+    "feedback": {
+      "staged": true,
+      "frames": 42,
+      "npcHeadCm": 9.2,
+      "npcPelvisCm": 16.7
+    }
+  },
+  "limitations": [
+    "Representative frames only",
+    "Private packages and visuals remain on the workstation",
+    "No packaged client, separate physical PCs, web delivery or real-time performance claim"
+  ]
+}

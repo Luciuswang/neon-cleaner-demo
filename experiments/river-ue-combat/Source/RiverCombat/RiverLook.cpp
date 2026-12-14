@@ -2,15 +2,21 @@
 
 #include "RiverGame.h"
 #include "RiverMuzzle.h"
+#include "RiverRoster.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
 #include "CollisionQueryParams.h"
 #include "Components/AudioComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/SkeletalMeshSocket.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInterface.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -63,8 +69,41 @@ USkeletalMeshComponent* AddMesh(ARiverFighter* Owner, USkeletalMesh* Asset,
     return Mesh;
 }
 
+// Mesh-only sockets do not travel with the shared skeleton. Reuse the template's
+// bone-local transform without changing any asset or duplicating a skeletal mesh.
+struct FGripBinding
+{
+    FName Anchor;
+    FTransform Offset = FTransform::Identity;
+
+    FTransform InPose(const USkeletalMeshComponent& Mesh) const
+    {
+        return Offset * Mesh.GetSocketTransform(Anchor, RTS_Component);
+    }
+};
+
+FGripBinding ResolveGrip(const USkeletalMeshComponent& Mesh, const USkeletalMesh* Template, FName Socket)
+{
+    if (Mesh.DoesSocketExist(Socket)) return { Socket };
+    const auto* Source = Template ? Template->FindSocket(Socket) : nullptr;
+    if (Source && Mesh.GetBoneIndex(Source->BoneName) != INDEX_NONE)
+        return { Source->BoneName, Source->GetSocketLocalTransform() };
+    return {};
+}
+
+// A socket inside a closed hand is a poor center for this clip's cupped palm.
+FVector PalmCenter(const USkeletalMeshComponent& Mesh, const FGripBinding& Left)
+{
+    const FVector Grip = Left.InPose(Mesh).GetLocation();
+    const FVector Wrist = Mesh.GetSocketTransform(TEXT("hand_l"), RTS_Component).GetLocation();
+    const FVector Across = Mesh.GetSocketTransform(TEXT("middle_01_l"), RTS_Component).GetLocation() - Wrist;
+    return Across.SizeSquared() > 16. && Across.SizeSquared() < 225.
+        ? FMath::Lerp(Grip, Wrist + Across * .67, .8) : Grip;
+}
+
 // Only the frozen first-person pose is adjusted. Never modify the world animation buffers.
-void FitViewArm(USkeletalMeshComponent& Mesh, const USkeletalMeshComponent& Model)
+void FitViewArm(USkeletalMeshComponent& Mesh, const USkeletalMeshComponent& Model,
+    const FGripBinding& Right, const FGripBinding& Left, bool bLocalSleeves)
 {
     // Finish evaluation with standard buffering. Once ticking has stopped, seed
     // both slots from the final pose before selecting slot zero for the static edit.
@@ -75,31 +114,22 @@ void FitViewArm(USkeletalMeshComponent& Mesh, const USkeletalMeshComponent& Mode
     Mesh.SetComponentSpaceTransformsDoubleBuffering(false);
     TArray<FTransform>& Pose = Mesh.GetEditableComponentSpaceTransforms();
     const int32 Upper = Mesh.GetBoneIndex(TEXT("upperarm_l"));
+    const FReferenceSkeleton& Skeleton = Mesh.GetSkeletalMeshAsset()->GetRefSkeleton();
+    const int32 Count = FMath::Min(Pose.Num(), Skeleton.GetNum());
     const int32 Lower = Mesh.GetBoneIndex(TEXT("lowerarm_l"));
     const int32 Hand = Mesh.GetBoneIndex(TEXT("hand_l"));
     if (!Pose.IsValidIndex(Upper) || !Pose.IsValidIndex(Lower) || !Pose.IsValidIndex(Hand)
         || Pose.GetData() != Mesh.GetComponentSpaceTransforms().GetData()
-        || !Mesh.DoesSocketExist(PalmSocket) || !Model.DoesSocketExist(SupportSocket)) return;
+        || Left.Anchor.IsNone() || !Model.DoesSocketExist(SupportSocket)) return;
 
-    const FTransform PropToBody = Mesh.GetSocketTransform(GripSocket, RTS_Component);
+    const FTransform PropToBody = Right.InPose(Mesh);
     const FVector Support = Model.GetSocketTransform(SupportSocket, RTS_Component).GetLocation();
     const FVector Shoulder = Pose[Upper].GetLocation();
     const FVector Elbow = Pose[Lower].GetLocation();
     const FVector Wrist = Pose[Hand].GetLocation();
-    const FVector Grip = Mesh.GetSocketTransform(PalmSocket, RTS_Component).GetLocation();
-    // HandGrip_L sits inside a closed grip. This clip has an open, cupped hand.
-    // Seat the palm pad on the underside, keeping the thumb and fingers on either side.
-    FVector Palm = Grip;
-    const int32 Knuckle = Mesh.GetBoneIndex(TEXT("middle_01_l"));
-    if (Pose.IsValidIndex(Knuckle))
-    {
-        const FVector Across = Pose[Knuckle].GetLocation() - Wrist;
-        if (Across.SizeSquared() > 16. && Across.SizeSquared() < 225.)
-        {
-            Palm = FMath::Lerp(Grip, Wrist + Across * .67, .8);
-        }
-    }
-    const FVector Goal = Wrist + PropToBody.TransformPosition(Support - FVector(0., 0., 1.1)) - Palm;
+    const FVector Palm = PalmCenter(Mesh, Left);
+    const FVector Pad = bLocalSleeves ? FVector(2., 1., -3.5) : FVector(0., 0., -1.1);
+    const FVector Goal = Wrist + PropToBody.TransformPosition(Support + Pad) - Palm;
     const double A = FVector::Distance(Shoulder, Elbow);
     const double B = FVector::Distance(Elbow, Wrist);
     const double Reach = FVector::Distance(Goal, Shoulder);
@@ -107,7 +137,9 @@ void FitViewArm(USkeletalMeshComponent& Mesh, const USkeletalMeshComponent& Mode
     const FVector Axis = (Goal - Shoulder) / Reach;
     const double D = FMath::Clamp(Reach, FMath::Abs(A - B) + .01, A + B - .01);
     const double Along = (D * D + A * A - B * B) / (2. * D);
-    FVector Pole = FVector::VectorPlaneProject(Elbow - Shoulder, Axis);
+    // Keep the sleeve opening below the view while retaining both segment lengths.
+    const FVector Bend = Elbow - Shoulder + FVector::DownVector * (bLocalSleeves ? 14. : 0.);
+    FVector Pole = FVector::VectorPlaneProject(Bend, Axis);
     if (!Pole.Normalize())
     {
         Pole = FVector::VectorPlaneProject(FVector::DownVector, Axis);
@@ -120,8 +152,6 @@ void FitViewArm(USkeletalMeshComponent& Mesh, const USkeletalMeshComponent& Mode
 
     // Move twist bones with their segment. Translating the entire hand subtree
     // preserves the animated wrist orientation and finger curl.
-    const FReferenceSkeleton& Skeleton = Mesh.GetSkeletalMeshAsset()->GetRefSkeleton();
-    const int32 Count = FMath::Min(Pose.Num(), Skeleton.GetNum());
     TArray<uint8, TInlineAllocator<256>> Segment;
     Segment.SetNumZeroed(Count);
     for (int32 I = Upper; I < Count; ++I)
@@ -216,12 +246,15 @@ URiverLook::URiverLook()
     Quinn = ConstructorHelpers::FObjectFinder<USkeletalMesh>(
         TEXT("/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple")).Object;
     Prop = ConstructorHelpers::FObjectFinder<USkeletalMesh>(TEXT("/Game/Weapons/Rifle/Meshes/SKM_Rifle")).Object;
+    MannequinPhysics = ConstructorHelpers::FObjectFinder<UPhysicsAsset>(
+        TEXT("/Game/Characters/Mannequins/Rigs/PA_Mannequin")).Object;
 
     auto Clip = [](const FString& Name) -> UAnimSequence*
     {
         const FString Path = TEXT("/Game/Characters/Mannequins/Anims/") + Name;
         return ConstructorHelpers::FObjectFinder<UAnimSequence>(*Path).Object.Get();
     };
+    LobbyIdle = Clip(TEXT("Unarmed/MM_Idle"));
     Idle = Clip(TEXT("Rifle/MF_Rifle_Idle_ADS"));
     Reload = Clip(TEXT("Rifle/MM_Rifle_Reload"));
     Death = Clip(TEXT("Death/MM_Death_Back_01"));
@@ -249,6 +282,8 @@ void URiverLook::BeginPlay()
     Fighter = OwnerPawn;
     USkeletalMeshComponent* Body = Fighter->GetMesh();
     Cosmetic(Body);
+    Body->bCastDynamicShadow = true;
+    Body->SetCastShadow(true);
     Body->SetOwnerNoSee(true);
     Body->SetCastHiddenShadow(true);
     Body->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
@@ -258,10 +293,7 @@ void URiverLook::BeginPlay()
     bJoinedDead = !Fighter->IsAlive();
     LastHealth = Fighter->HP + Fighter->Shield;
     SetSeatAppearance();
-    if (Prop && Body->DoesSocketExist(GripSocket))
-    {
-        Held = AddMesh(Fighter, Prop, Body, GripSocket, false);
-    }
+    UpdatePreview();
     // Keep the same character assets and single-node state for headless game checks.
     if (!FApp::CanEverRender()) return;
     MuzzleFX = NewObject<URiverMuzzle>(Fighter);
@@ -276,10 +308,27 @@ void URiverLook::SetSeatAppearance()
 {
     if (DeathAge >= 0.f) RestoreBody();
     DisplaySeat = Fighter->Seat;
+    DisplayAppearance = Fighter->Appearance;
     auto* Body = Fighter->GetMesh();
-    USkeletalMesh* Model = (DisplaySeat & 2) ? Quinn.Get() : Manny.Get();
+    USkeletalMesh* Model = RiverRoster::Mesh(DisplayAppearance);
+    bRosterMesh = Model != nullptr;
+    if (!Model) Model = (DisplaySeat & 2) ? Quinn.Get() : Manny.Get();
+    if (Held)
+    {
+        Held->DestroyComponent();
+        Held = nullptr;
+    }
     Body->EmptyOverrideMaterials();
     Body->SetSkeletalMesh(Model);
+    Body->SetPhysicsAsset(bRosterMesh ? MannequinPhysics.Get() : nullptr);
+    const FGripBinding Right = ResolveGrip(*Body, Manny.Get(), GripSocket);
+    GripOffset = Right.Offset;
+    if (Prop && !Right.Anchor.IsNone())
+    {
+        Held = AddMesh(Fighter, Prop, Body, Right.Anchor, false);
+        Held->SetVisibility(!bPreview);
+        Held->SetCastHiddenShadow(!bPreview);
+    }
     Current = nullptr;
     UpdatePose(0.f);
     if (ViewHands)
@@ -289,11 +338,13 @@ void URiverLook::SetSeatAppearance()
     }
     if (ViewProp) CreateViewModel();
     TintSuit(false);
+    CheckAppearance();
 }
 
 void URiverLook::TintSuit(bool bDamaged)
 {
     bHitTint = bDamaged;
+    if (bRosterMesh) return;
     const FVector Paint = bDamaged ? FVector(4., .065, .035) : FVector(TeamColor(DisplaySeat)) * 1.3;
     for (USkeletalMeshComponent* Mesh : { Fighter->GetMesh(), ViewHands.Get() })
     {
@@ -319,8 +370,14 @@ void URiverLook::CreateViewModel()
 
     // Lock an evaluated grip to the camera prop, independent of network smoothing,
     // lower-body motion and the world animation's playback phase.
-    if (!Idle || !Fighter->GetMesh()->DoesSocketExist(GripSocket)) return;
-    ViewHands = AddMesh(Fighter, Fighter->GetMesh()->GetSkeletalMeshAsset(), ViewProp, NAME_None, true);
+    const FGripBinding Right = ResolveGrip(*Fighter->GetMesh(), Manny.Get(), GripSocket);
+    if (!Idle || Right.Anchor.IsNone()) return;
+    auto* Arms = RiverRoster::ViewArms(DisplayAppearance);
+    const bool bLocalSleeves = Arms != nullptr;
+    if (!Arms) Arms = bRosterMesh ? Manny.Get() : Fighter->GetMesh()->GetSkeletalMeshAsset();
+    ViewHands = AddMesh(Fighter, Arms, ViewProp, NAME_None, true);
+    if (FParse::Param(FCommandLine::Get(), TEXT("RiverCheck")))
+        UE_LOG(LogTemp,Display,TEXT("RiverLook firstPerson=%s seat=%d"),*GetNameSafe(Arms),DisplaySeat);
     ViewHands->SetForcedLOD(1);
     ViewHands->HideBoneByName(TEXT("neck_01"), PBO_None);
     ViewHands->HideBoneByName(TEXT("thigh_l"), PBO_None);
@@ -330,10 +387,10 @@ void URiverLook::CreateViewModel()
     ViewHands->TickAnimation(0.f, false);
     ViewHands->RefreshBoneTransforms();
     ViewHands->SetComponentTickEnabled(false);
-    FitViewArm(*ViewHands, *ViewProp);
+    FitViewArm(*ViewHands, *ViewProp, Right, ResolveGrip(*ViewHands, Manny.Get(), PalmSocket), bLocalSleeves);
     ViewHands->SetComponentSpaceTransformsDoubleBuffering(true);
     ViewHands->MarkRenderDynamicDataDirty();
-    ViewHands->SetRelativeTransform(ViewHands->GetSocketTransform(GripSocket, RTS_Component).Inverse());
+    ViewHands->SetRelativeTransform(Right.InPose(*ViewHands).Inverse());
     ViewHands->SetVisibility(bViewing);
     TintSuit(bHitTint);
 }
@@ -358,6 +415,10 @@ void URiverLook::UpdatePose(float Speed)
     {
         Next = Death;
         bLoop = false;
+    }
+    else if (bPreview)
+    {
+        Next = LobbyIdle;
     }
     else if (ReloadDuration > 0.f && Reload)
     {
@@ -398,16 +459,131 @@ void URiverLook::UpdatePose(float Speed)
     {
         const float Pitch = bAlive && ReloadDuration <= 0.f ? FMath::Clamp(Fighter->AimPitch, -32.f, 32.f) : 0.f;
         const float Tilt = Pitch * .32f + Kick * 3.5f - HitLeft * 44.f;
-        Held->SetRelativeLocationAndRotation(FVector(0., -Kick * 1.6f, 0.),
-            FQuat(FVector::ForwardVector, FMath::DegreesToRadians(Tilt)));
+        FQuat Rotation(FVector::ForwardVector, FMath::DegreesToRadians(Tilt));
+        if (bRosterMesh && bAlive && !bPreview && ReloadDuration <= 0.f && Held->DoesSocketExist(SupportSocket))
+        {
+            // Keep the authored hand animation. Orient the visual prop between the animated
+            // hands, limiting the correction on transitions to unrelated poses.
+            const auto Left = ResolveGrip(*Body, Manny.Get(), PalmSocket);
+            const auto Right = ResolveGrip(*Body, Manny.Get(), GripSocket);
+            if (!Left.Anchor.IsNone() && !Right.Anchor.IsNone())
+            {
+                const FVector Relative = Right.InPose(*Body).InverseTransformPosition(PalmCenter(*Body, Left));
+                const FVector Pivot = Held->GetSocketTransform(SupportSocket, RTS_Component).GetLocation()
+                    + FVector(.5, 0., -2.25);
+                const FQuat Fit = FQuat::FindBetweenVectors(Pivot, Relative);
+                const double Angle = Fit.GetAngle();
+                if (Angle < .85)
+                    Rotation = Rotation * FQuat::Slerp(FQuat::Identity, Fit, FMath::Min(1., .24 / FMath::Max(.001,Angle)));
+            }
+        }
+        const FTransform Motion(Rotation,
+            FVector(0., -Kick * 1.6f, 0.));
+        Held->SetRelativeTransform(Motion * GripOffset);
     }
+}
+
+void URiverLook::UpdatePreview()
+{
+    auto* Camera = Fighter->Camera.Get();
+    if (!Camera) return;
+    const auto* Player = GetWorld()->GetFirstPlayerController();
+    const auto* State = GetWorld()->GetGameState<ARiverState>();
+    const bool bWanted = State && State->Phase == ERiverPhase::Waiting && Player
+        && Player->IsLocalController() && Player->GetPawn() == Fighter && Player->GetViewTarget() == Fighter
+        && Fighter->IsAlive() && State->AvailableAppearances() > 0;
+    auto* Body = Fighter->GetMesh();
+    const bool bChanged = bPreview != bWanted;
+    if (bChanged)
+    {
+        bPreview = bWanted;
+        Body->SetFirstPersonPrimitiveType(bPreview ? EFirstPersonPrimitiveType::None
+            : EFirstPersonPrimitiveType::WorldSpaceRepresentation);
+        Body->SetOwnerNoSee(!bPreview);
+        if (Held)
+        {
+            Held->SetVisibility(!bPreview);
+            Held->SetCastHiddenShadow(!bPreview);
+        }
+        if (bPreview)
+        {
+            SavedCamera = Camera->GetRelativeTransform();
+            SavedFOV = Camera->FieldOfView;
+            bSavedControlRotation = Camera->bUsePawnControlRotation;
+            bSavedAxisOverride = Camera->bOverrideAspectRatioAxisConstraint;
+            SavedAxis = Camera->AspectRatioAxisConstraint.GetValue();
+            Camera->bUsePawnControlRotation = false;
+            Camera->bOverrideAspectRatioAxisConstraint = true;
+            Camera->SetAspectRatioAxisConstraint(AspectRatio_MaintainXFOV);
+            // Local soft bounce for the shaded spawn. Remove it before the countdown.
+            if (FApp::CanEverRender())
+            {
+                LobbyBounce = NewObject<UPointLightComponent>(Fighter);
+                LobbyBounce->SetupAttachment(Fighter->GetRootComponent());
+                LobbyBounce->SetRelativeLocation(FVector(128., -84., 137.));
+                LobbyBounce->SetIntensityUnits(ELightUnits::Candelas);
+                LobbyBounce->SetIntensity(32000.f);
+                LobbyBounce->SetAttenuationRadius(355.f);
+                LobbyBounce->SetSourceRadius(42.f);
+                LobbyBounce->SetLightColor(FLinearColor(1.f,.937f,.856f));
+                LobbyBounce->SetCastShadows(false);
+                LobbyBounce->RegisterComponent();
+            }
+        }
+        else
+        {
+            if (LobbyBounce) { LobbyBounce->DestroyComponent(); LobbyBounce = nullptr; }
+            Camera->SetRelativeTransform(SavedCamera);
+            Camera->SetFieldOfView(SavedFOV);
+            Camera->bUsePawnControlRotation = bSavedControlRotation;
+            Camera->bOverrideAspectRatioAxisConstraint = bSavedAxisOverride;
+            Camera->SetAspectRatioAxisConstraint(SavedAxis);
+        }
+        if (Fighter->IsAlive()) UpdatePose(0.f);
+    }
+    if (bPreview)
+    {
+        // Frame the imported silhouette, independent of ragdoll bounds or idle sway.
+        // Leave breathing room at both ends, including the leading foot on the idle pose.
+        int32 Width = 0, Height = 0;
+        Player->GetViewportSize(Width, Height);
+        const double Aspect = Width > 0 && Height > 0 ? double(Width) / Height : 16. / 9.;
+        const auto Bounds = Body->GetSkeletalMeshAsset()->GetImportedBounds();
+        const double Stature = FMath::Clamp(Bounds.Origin.Z + Bounds.BoxExtent.Z, 150., 225.);
+        constexpr double HalfTan = .443;
+        constexpr double Pitch = -6.;
+        const double Top = FMath::Tan(FMath::DegreesToRadians(Pitch) + FMath::Atan(.87 * HalfTan));
+        const double Bottom = FMath::Tan(FMath::DegreesToRadians(Pitch) - FMath::Atan(.42 * HalfTan));
+        const double Distance = Stature / (Top - Bottom);
+        const FRotator View(Pitch, 204., 0.);
+        const FVector Eye = BodyOffset - FRotator(0., View.Yaw, 0.).Vector() * Distance
+            - FVector::UpVector * (Bottom * Distance);
+        Camera->SetRelativeLocationAndRotation(Eye, View);
+        Camera->SetFieldOfView(float(2. * FMath::RadiansToDegrees(FMath::Atan(Aspect * HalfTan))));
+    }
+    if (bChanged) CheckAppearance();
+}
+
+void URiverLook::CheckAppearance() const
+{
+    static const bool bCheck = FParse::Param(FCommandLine::Get(), TEXT("RiverCheck"));
+    if (!bCheck) return;
+    const auto* Body = Fighter->GetMesh();
+    const auto* Material = Body->GetMaterial(0);
+    const auto Right = ResolveGrip(*Body, Manny.Get(), GripSocket);
+    const auto Left = ResolveGrip(*Body, Manny.Get(), PalmSocket);
+    UE_LOG(LogTemp, Display, TEXT("RiverLook seat=%d appearance=%d mesh=%s bones=%d materials=%d defaultLit=%d physics=%s socketR=%s socketL=%s preview=%d idle=%d held=%d"),
+        DisplaySeat, DisplayAppearance, *GetNameSafe(Body->GetSkeletalMeshAsset()), Body->GetNumBones(),
+        Body->GetNumMaterials(), Material && Material->GetShadingModels().HasShadingModel(MSM_DefaultLit),
+        *GetNameSafe(Body->GetPhysicsAsset()), *Right.Anchor.ToString(), *Left.Anchor.ToString(),
+        bPreview, Current == LobbyIdle, Held && Held->IsVisible());
 }
 
 void URiverLook::UpdateView(float DeltaTime, float Speed)
 {
     if (!FApp::CanEverRender()) return;
     const auto* Player = GetWorld()->GetFirstPlayerController();
-    const bool bShow = Fighter->IsAlive() && Fighter->Camera && Prop && Player
+    const bool bShow = !bPreview && Fighter->IsAlive() && Fighter->Camera && Prop && Player
         && Player->IsLocalController() && Player->GetViewTarget() == Fighter;
     if (bViewing != bShow)
     {
@@ -485,7 +661,7 @@ void URiverLook::RestoreBody()
     {
         Held->SetVisibility(true);
         Held->SetCastHiddenShadow(true);
-        Held->SetRelativeTransform(FTransform::Identity);
+        Held->SetRelativeTransform(GripOffset);
     }
     DeathAge = -1.f;
     FloorPoint = Fighter->GetActorLocation() + BodyOffset;
@@ -637,9 +813,10 @@ void URiverLook::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
     if (!Fighter) return;
-    if (DisplaySeat != Fighter->Seat) SetSeatAppearance();
+    if (DisplaySeat != Fighter->Seat || DisplayAppearance != Fighter->Appearance) SetSeatAppearance();
     const bool bRespawn = Fighter->IsAlive() && DeathAge >= 0.f;
     if (bRespawn) RestoreBody();
+    UpdatePreview();
     const int32 Health = Fighter->HP + Fighter->Shield;
     HitLeft = FMath::Max(0.f, HitLeft - DeltaTime);
     if (Health < LastHealth)

@@ -87,7 +87,44 @@ namespace RiverHUD
             Target.DrawItem(Item);
         }
 
-        void Lobby() const
+        void AvatarLobby(int32 Count, int32 Humans, bool bHost) const
+        {
+            const FLinearColor Tint = TeamColor[Local->Seat % 2];
+            const int32 Selected = Local->Appearance;
+            Box(194, 560, 892, 106, Ink);
+            Box(194, 560, 249, 3, TeamColor[0]);
+            Box(445, 560, 390, 3, Tint);
+            Box(837, 560, 249, 3, TeamColor[1]);
+            Box(443, 580, 1, 67, Glass);
+            Box(836, 580, 1, 67, Glass);
+            Label(TEXT("RIVERFALL"), 319, 600, 36, White, 211);
+            Label(TEXT("4v4   /   FIRST TO 5"), 319, 635, 17, Mist, 206);
+
+            const FString Title = Selected >= 0 && Selected < Count
+                ? FString::Printf(TEXT("AVATAR   %02d  /  %02d"), Selected + 1, Count)
+                : FString(TEXT("SELECT AVATAR"));
+            Label(Title, 640, 584, 20, Tint, 296);
+            for (int32 Id = 0; Id < Count; ++Id)
+            {
+                const float X = 640.f + (Id - (Count - 1) * 0.5f) * 42.f;
+                const bool bSelected = Selected == Id;
+                Box(X - 18, 600, 36, 29, bSelected ? Tint : Glass);
+                Label(FString::FromInt(Id + 1), X, 614, 20, bSelected ? Ink : White, 30);
+            }
+            Label(FString::Printf(TEXT("A / D   OR   LEFT / RIGHT      |      1-%d   SELECT"), Count),
+                640, 647, 16, Mist, 354);
+
+            Label(FString::Printf(TEXT("%d / 8  PLAYERS    /    TAB  ROSTER"), Humans), 961, 591, 16, Mist, 220);
+            if (bHost)
+            {
+                Box(862, 612, 82, 30, Tint);
+                Label(TEXT("ENTER"), 903, 627, 20, Ink, 70);
+                Label(TEXT("TO START"), 1007, 627, 21, White, 108);
+            }
+            else Label(TEXT("WAITING FOR HOST"), 961, 627, 21, White, 218);
+        }
+
+        void Lobby(int32 Count) const
         {
             int32 Humans = 0;
             for (const ARiverFighter* F : Seats)
@@ -95,6 +132,11 @@ namespace RiverHUD
                 if (F && !F->bBot) ++Humans;
             }
             const bool bHost = HasSeat(Local) && Local->Seat == 0 && !Local->bBot;
+            if (Count > 0 && HasSeat(Local) && !Local->bBot)
+            {
+                AvatarLobby(Count, Humans, bHost);
+                return;
+            }
             Box(350, 548, 580, 108, Ink);
             Box(350, 548, 288, 3, TeamColor[0]);
             Box(642, 548, 288, 3, TeamColor[1]);
@@ -145,8 +187,11 @@ namespace RiverHUD
             }
         }
 
-        void Roster(bool bWaiting) const
+        void Roster(bool bWaiting, int32 Count) const
         {
+            const float SeatX = Count ? 35.f : 43.f;
+            const float RoleX = Count ? 99.f : 130.f;
+            const float StatusX = Count ? 237.f : 222.f;
             Box(267, 214, 746, 278, Ink);
             Label(TEXT("RIVERFALL     /     4 V 4     /     FIRST TO 5"), 640, 239, 18, White, 510);
             for (int32 Team = 0; Team < 2; ++Team)
@@ -154,9 +199,10 @@ namespace RiverHUD
                 const float X = 282 + 366 * Team;
                 const FLinearColor Tint = TeamColor[Team];
                 Box(X, 260, 350, 2, Tint);
-                Label(TeamName[Team], X + 43, 281, 18, Tint, 72);
-                Label(TEXT("ROLE"), X + 130, 281, 15, Mist, 75);
-                Label(TEXT("STATUS"), X + 222, 281, 15, Mist, 82);
+                Label(TeamName[Team], X + SeatX, 281, 18, Tint, 72);
+                Label(TEXT("ROLE"), X + RoleX, 281, 15, Mist, 75);
+                if (Count) Label(TEXT("AVATAR"), X + 167, 281, 15, Mist, 59);
+                Label(TEXT("STATUS"), X + StatusX, 281, 15, Mist, 82);
                 Label(TEXT("KILLS"), X + 310, 281, 15, Mist, 60);
                 for (int32 Row = 0; Row < 4; ++Row)
                 {
@@ -164,7 +210,7 @@ namespace RiverHUD
                     const ARiverFighter* F = Seats[Seat];
                     const float Y = 319 + Row * 44;
                     Box(X, Y - 20, 350, 40, Glass);
-                    Label(ID(Seat), X + 43, Y, 21, Tint, 60);
+                    Label(ID(Seat), X + SeatX, Y, 21, Tint, 60);
                     if (!F || (bWaiting && F->bBot))
                     {
                         Label(bWaiting ? TEXT("OPEN") : TEXT("CONNECTING"), X + 176, Y, 15, Mist, 150);
@@ -172,15 +218,21 @@ namespace RiverHUD
                     }
                     if (F == Local) Box(X, Y - 20, 3, 40, Tint);
                     Label(F == Local ? TEXT("YOU") : F->bBot ? TEXT("BOT") : TEXT("PLAYER"),
-                        X + 130, Y, 17, F == Local ? Tint : White, 78);
+                        X + RoleX, Y, 17, F == Local ? Tint : White, Count ? 64 : 78);
+                    if (Count)
+                    {
+                        const FString Avatar = F->Appearance >= 0 && F->Appearance < Count
+                            ? FString::Printf(TEXT("%02d"), F->Appearance + 1) : FString(TEXT("-"));
+                        Label(Avatar, X + 167, Y, 17, Tint, 48);
+                    }
                     if (bWaiting)
                     {
-                        Label(Seat == 0 ? TEXT("HOST") : TEXT("JOINED"), X + 222, Y, 17, White, 76);
+                        Label(Seat == 0 ? TEXT("HOST") : TEXT("JOINED"), X + StatusX, Y, 17, White, 76);
                         Label(TEXT("-"), X + 310, Y, 17, Mist, 55);
                     }
                     else
                     {
-                        Label(F->IsAlive() ? TEXT("ALIVE") : TEXT("OUT"), X + 222, Y, 17,
+                        Label(F->IsAlive() ? TEXT("ALIVE") : TEXT("OUT"), X + StatusX, Y, 17,
                             F->IsAlive() ? White : Mist, 76);
                         Label(FString::FromInt(F->Kills), X + 310, Y, 21, White, 55);
                     }
@@ -324,10 +376,11 @@ void ARiverHUD::DrawHUD()
     RiverHUD::FFrame Frame(*this, *Canvas, *PC);
     const bool bBoard = PC->IsInputKeyDown(EKeys::Tab);
     const bool bWaiting = State->Phase == ERiverPhase::Waiting;
-    if (bBoard) Frame.Roster(bWaiting);
+    const int32 Count = (bBoard || bWaiting) ? State->AvailableAppearances() : 0;
+    if (bBoard) Frame.Roster(bWaiting, Count);
     if (bWaiting)
     {
-        Frame.Lobby();
+        Frame.Lobby(Count);
         return;
     }
     const bool bLive = State->Phase == ERiverPhase::Live;

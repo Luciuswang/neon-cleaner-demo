@@ -1047,3 +1047,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## Riverfall feedback - 2026-12-14
 
 [Native combat feedback](tasks/river-ue-feedback-20261214.md) is ready for UE 5.8.1 playtesting. Launch experiments/river-ue-combat/Play-Riverfall.cmd. Update both peers together. Includes three original RiverFX materials via Git LFS, an offscreen reel and match/loopback evidence. Conditional visual pass. Next verify packaged materials and two physical PCs. Preserve unrelated local vault changes. Web and map art unchanged.
+
+## Riverfall native roster - 2026-12-14
+
+[Local roster](tasks/river-ue-roster-20261214.md) adds three optional local avatars to the UE development game. Use Play-Riverfall.cmd, select with A/D or number keys, then Enter. Solo match and two-process loopback passed. Private meshes, textures, manifests and visuals remain local. Do not overwrite independent vault edits. Next check two PCs with the same authorized roster, finger contact and garment motion.

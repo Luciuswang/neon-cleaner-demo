@@ -1,6 +1,9 @@
 #include "RiverGame.h"
 
 #if WITH_EDITOR
+#include "RiverRoster.h"
+#include "RiverBrain.h"
+#include "Materials/MaterialInterface.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Engine/Engine.h"
@@ -15,8 +18,8 @@
 DEFINE_LOG_CATEGORY_STATIC(LogRiverCheck, Log, All);
 void TickRiverFeedbackCheck(UWorld*, ARiverState*, ARiverController*, ARiverFighter*);
 
-// Only enabled by -RiverCheck in a headless game. The separate staged feedback
-// reel repositions actors. Normal match/network probes leave bot decisions,
+// Only enabled by -RiverCheck in a headless game. The staged feedback reel
+// and wardrobe light study reposition actors. Normal match/network probes leave bot decisions,
 // spawn transforms, health and scores under game control.
 void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSeconds)
 {
@@ -102,6 +105,116 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
         PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),K,
             Down?IE_Pressed:IE_Released,Down?1.f:0.f,false,FPlatformTime::Cycles64()));
     };
+    // Drive the real lobby input path, then verify the selected mesh survives the countdown.
+    if (World->GetNetMode() == NM_Standalone && FParse::Param(Cmd,TEXT("RenderOffscreen"))
+        && !FrameDir.IsEmpty() && FParse::Param(Cmd,TEXT("RiverWardrobe")))
+    {
+        static int32 Step = 0, Captured = 0;
+        const int32 Available = Match->AvailableAppearances();
+        auto Valid = [](ARiverFighter* P, int32 Slot)
+        {
+            auto* Body = P ? P->GetMesh() : nullptr;
+            if (!Body || Slot < 0 || P->Appearance != Slot || !Body->GetPhysicsAsset() ||
+                Body->GetSkeletalMeshAsset() != RiverRoster::Mesh(Slot) || !Body->CastShadow ||
+                !Body->bCastDynamicShadow || Body->GetNumMaterials() == 0) return false;
+            for (auto* Material : Body->GetMaterials())
+                if (!Material || !Material->GetShadingModels().HasShadingModel(MSM_DefaultLit)) return false;
+            return true;
+        };
+        const int32 Index = Step / 52;
+        const int32 Age = Step % 52;
+        if (Index < Available)
+        {
+            if (Index > 0 && Age < 2) Key(Index == 2 ? EKeys::Three : EKeys::D, Age == 0);
+            if (Age == 45 && Match->Phase == ERiverPhase::Waiting && Valid(Local, Index))
+            {
+                const FString File = FString::Printf(TEXT("avatar-%02d.png"), Index + 1);
+                FScreenshotRequest::RequestScreenshot(FPaths::Combine(FrameDir,File),false,false,false);
+                ++Captured;
+            }
+        }
+        else if (Index == Available && Age < 2) Key(EKeys::Enter, Age == 0);
+        if (Match->Phase == ERiverPhase::Live) Live += DeltaSeconds;
+        static bool Retained = false;
+        if (Live > .65f && Frame == 0)
+        {
+            Retained = Valid(Local, Available - 1);
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FrameDir,TEXT("first-person.png")),false,false,false);
+            ++Frame;
+        }
+        if (Frame == 1 && Live > 1.f && Available >= 3 && Mask == 255)
+        {
+            // Separate staged light study, after the unaltered first-person capture.
+            for (auto* P : Players) if (P->Brain) P->Brain->SetComponentTickEnabled(false);
+            Local->SetActorLocationAndRotation({-1260,2280,91}, FRotator(0,180,0), false,nullptr, ETeleportType::TeleportPhysics);
+            PC->SetControlRotation(FRotator(-10,180,0));
+            for (int32 I = 0; I < 3; ++I)
+            {
+                for (auto* P : Players) if (P->bBot && P->Appearance == I)
+                {
+                    const FRotator Face(0, -38. + I*33., 0);
+                    P->SetActorLocationAndRotation({-1550., 2430.-I*150., 92.}, Face, false,nullptr,ETeleportType::TeleportPhysics);
+                    if (P->GetController()) P->GetController()->SetControlRotation(Face);
+                    break;
+                }
+            }
+            ++Frame;
+        }
+        if (Frame == 2 && Live > 2.f)
+        {
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FrameDir,TEXT("sunlight-staged.png")),false,false,false);
+            ++Frame;
+        }
+        // Only in the staged portion, sample the other local hand meshes in the
+        // same lighting, then restore the player's real selection for the gate.
+        static int32 HandIndex = 0;
+        if (Frame == 3 && Live > 2.25f && HandIndex < Available)
+        {
+            static int32 Hold = 0;
+            if (Hold == 0) Local->Appearance = HandIndex;
+            if (++Hold == 18)
+            {
+                const FString File = FString::Printf(TEXT("sleeve-staged-%02d.png"), HandIndex + 1);
+                FScreenshotRequest::RequestScreenshot(FPaths::Combine(FrameDir,File),false,false,false);
+                ++HandIndex;
+                Hold = 0;
+            }
+        }
+        if (Live > 2.55f + .6f * Available || Clock > 32.f)
+        {
+            int32 Validated = 0, Unique = 0;
+            for (auto* P : Players) if (P && Valid(P, P->Appearance))
+            {
+                ++Validated;
+                Unique |= 1 << P->Appearance;
+            }
+            const bool Success = Retained && Available > 0 && Available == Captured && Frame == (Available >= 3 ? 3 : 1) && Validated == 8
+                && Humans == 1 && Unique == (1 << Available) - 1 && Local->Appearance == Available - 1;
+            UE_LOG(LogRiverCheck, Display, TEXT("WARDROBE passed=%d choices=%d previews=%d litShadowMeshes=%d mask=%d selected=%d"),
+                Success, Available, Captured, Validated, Unique, Local->Appearance);
+            FPlatformMisc::RequestExit(false);
+        }
+        ++Step;
+        return;
+    }
+    if (Remote && Match->AvailableAppearances() > 1)
+    {
+        static int32 Changed = 0;
+        if (PeerTime > .45f && Changed < 2 && Match->Phase==ERiverPhase::Waiting)
+        {
+            Key(Local->Seat==0 ? EKeys::Two : EKeys::One, Changed == 0);
+            ++Changed;
+        }
+        if (Match->Phase == ERiverPhase::Live && Changed == 2 && Players[0] && Players[1])
+        {
+            const bool Synced = Players[0]->Appearance == 1 && Players[1]->Appearance == 0
+                && Players[0]->GetMesh()->GetSkeletalMeshAsset() == RiverRoster::Mesh(1)
+                && Players[1]->GetMesh()->GetSkeletalMeshAsset() == RiverRoster::Mesh(0);
+            UE_LOG(LogRiverCheck,Display,TEXT("ROSTER_NET synced=%d host=%d peer=%d"),
+                Synced,Players[0]->Appearance,Players[1]->Appearance);
+            ++Changed;
+        }
+    }
     static int32 StartEvent=0;
     if(Match->Phase==ERiverPhase::Waiting && Local->Seat==0 && StartEvent==0 &&
         (Remote?PeerTime>2.f:Clock>2.f)) {Key(EKeys::Enter,true);StartEvent++;}

@@ -5,6 +5,13 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
+#include "RiverRoster.h"
+
+namespace
+{
+    constexpr int32 PreviousAppearance = -2;
+    constexpr int32 NextAppearance = -3;
+}
 
 void ARiverController::PawnLeavingGame()
 {
@@ -16,6 +23,51 @@ void ARiverController::PawnLeavingGame()
 void ARiverController::ServerRequestStart_Implementation()
 {
     if (ARiverMode* Mode = GetWorld()->GetAuthGameMode<ARiverMode>()) Mode->RequestStart(this);
+}
+
+void ARiverController::PollAppearance(int32 Available)
+{
+    static const FKey Numbers[RiverRoster::MaxSlots] = {
+        EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four,
+        EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight
+    };
+    static const FKey Keypad[RiverRoster::MaxSlots] = {
+        EKeys::NumPadOne, EKeys::NumPadTwo, EKeys::NumPadThree, EKeys::NumPadFour,
+        EKeys::NumPadFive, EKeys::NumPadSix, EKeys::NumPadSeven, EKeys::NumPadEight
+    };
+    for (int32 Id = 0; Id < Available; ++Id)
+    {
+        if (WasInputKeyJustPressed(Numbers[Id]) || WasInputKeyJustPressed(Keypad[Id]))
+        {
+            ServerSelectAppearance(Id, Available);
+            return;
+        }
+    }
+    const bool bPrevious = WasInputKeyJustPressed(EKeys::Left) || WasInputKeyJustPressed(EKeys::A);
+    const bool bNext = WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::D);
+    if (bPrevious != bNext) ServerSelectAppearance(bPrevious ? PreviousAppearance : NextAppearance, Available);
+}
+
+void ARiverController::ServerSelectAppearance_Implementation(int32 Choice, int32 Available)
+{
+    ARiverFighter* Fighter = Cast<ARiverFighter>(GetPawn());
+    const ARiverState* State = GetWorld()->GetGameState<ARiverState>();
+    if (!State || State->Phase != ERiverPhase::Waiting || !IsValid(Fighter) || Fighter->bBot ||
+        Fighter->Seat < 0 || Fighter->GetController() != this ||
+        Available <= 0 || Available > State->AvailableAppearances()) return;
+
+    // Apply steps in reliable channel order even if replication trails rapid key presses.
+    int32 Id = Choice;
+    if (Choice == PreviousAppearance || Choice == NextAppearance)
+    {
+        const bool bNext = Choice == NextAppearance;
+        const int32 Current = Fighter->Appearance;
+        if (Current < 0 || Current >= Available) Id = bNext ? 0 : Available - 1;
+        else Id = (Current + Available + (bNext ? 1 : -1)) % Available;
+    }
+    if (Id < 0 || Id >= Available || Id == Fighter->Appearance || !RiverRoster::Mesh(Id)) return;
+    Fighter->Appearance = Id;
+    Fighter->ForceNetUpdate();
 }
 
 void ARiverController::ClientSeatView_Implementation(int32 AssignedSeat, FRotator View)
@@ -61,12 +113,15 @@ void ARiverController::PlayerTick(float DeltaTime)
         PendingViewSeat = INDEX_NONE;
     }
 
-    UpdateSpectating(Fighter);
     const bool bWaiting = State->Phase == ERiverPhase::Waiting;
+    const int32 Available = bWaiting ? State->AvailableAppearances() : 0;
+    if (Available > 0) PollAppearance(Available);
     if (Fighter->Seat == 0 && (bWaiting || State->Phase == ERiverPhase::Finished)
         && WasInputKeyJustPressed(EKeys::Enter))
         ServerRequestStart();
+    if (Available > 0) return; // Leave the lobby camera and movement entirely untouched.
 
+    UpdateSpectating(Fighter);
     const bool bActive = Fighter->CanAct();
     const bool bZoom = bActive && IsInputKeyDown(EKeys::RightMouseButton);
     Fighter->Camera->SetFieldOfView(FMath::FInterpTo(Fighter->Camera->FieldOfView,

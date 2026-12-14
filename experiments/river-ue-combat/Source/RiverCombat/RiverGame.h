@@ -7,6 +7,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
+#include "Math/RandomStream.h"
 #include "RiverSurface.h"
 #include "RiverGame.generated.h"
 
@@ -26,6 +27,8 @@ class RIVERCOMBAT_API ARiverState : public AGameStateBase
 
 public:
     ARiverState();
+    int32 AvailableAppearances() const;
+    UPROPERTY(Replicated) int32 RosterSize = 0;
     UPROPERTY(Replicated) int32 Round = 1;
     UPROPERTY(Replicated) int32 West = 0;
     UPROPERTY(Replicated) int32 East = 0;
@@ -44,6 +47,7 @@ class RIVERCOMBAT_API ARiverFighter : public ACharacter
 public:
     ARiverFighter();
     UPROPERTY(Replicated) int32 Seat = -1;
+    UPROPERTY(Replicated) int32 Appearance = -1;
     UPROPERTY(Replicated) int32 HP = 100;
     UPROPERTY(Replicated) int32 Ammo = 30;
     UPROPERTY(Replicated) int32 Kills = 0;
@@ -102,6 +106,8 @@ public:
 private:
     friend class ARiverMode;
     UFUNCTION(Server, Reliable) void ServerRequestStart();
+    UFUNCTION(Server, Reliable) void ServerSelectAppearance(int32 Choice, int32 Available);
+    void PollAppearance(int32 Available);
     UFUNCTION(Client, Reliable) void ClientSeatView(int32 AssignedSeat, FRotator View);
     int32 PendingViewSeat = INDEX_NONE;
     FRotator PendingView = FRotator::ZeroRotator;
@@ -131,6 +137,8 @@ private:
     TSharedPtr<FRiverSurfaceIndex> SurfaceIndex;
     UPROPERTY() TArray<TObjectPtr<ARiverFighter>> Fighters;
     TWeakObjectPtr<APlayerController> Humans[8];
+    FRandomStream RosterRandom;
+    int32 PickAppearance(int32 Index);
     bool bStarted = false;
     bool CreateSeat(int32 Index);
     void StartFirstMatch();

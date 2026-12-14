@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261214T105702Z-aa3ec008ca",
+  "task_id": "river-ue-roster-20261214",
+  "timestamp_utc": "2026-12-14T10:57:02.736884+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "feat: add selectable local UE avatars, matching view arms and replicated bot appearances",
+  "commit_shas": [
+    "8d1d760362897d7b52d7f893c47888764d7f0ee2"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

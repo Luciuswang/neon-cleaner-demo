@@ -40,6 +40,10 @@ if($Mode -eq 'Network') {
     $peer=Start-RiverProbe 'client' ("127.0.0.1:"+$Port) $net
     $client=Confirm-RiverProbe $peer 'client'
     $server=Confirm-RiverProbe $hostProc 'listen'
+    if ((Test-Path -LiteralPath "$PSScriptRoot\Content\LocalRoster\SK_R02.uasset") -and
+       ($client -notmatch 'ROSTER_NET synced=1 host=1 peer=0' -or $server -notmatch 'ROSTER_NET synced=1 host=1 peer=0')) {
+        throw 'Lobby appearance choice not replicated to both peers'
+    }
     if($server -notmatch 'phase=4 .*count=2 mask=3 people=2' -or $server -notmatch 'phase=0 .*count=8 mask=255 people=2' -or
        $server -notmatch 'peer=1 refill=1' -or $client -notmatch 'END seat=1 .*people=2 .*fired=1 .*loaded=1 .*peer=1') {throw 'Join, controls or refill missing'}
 } else {

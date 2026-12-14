@@ -16,6 +16,7 @@
 #include "RiverBrain.h"
 #include "RiverImpacts.h"
 #include "RiverLook.h"
+#include "RiverRoster.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRiverMatch, Log, All);
 
@@ -78,9 +79,15 @@ ARiverState::ARiverState()
     AddWall(TEXT("MaxY"), FVector(0,  2692, 0), FVector(3400, 100, 10000));
 }
 
+int32 ARiverState::AvailableAppearances() const
+{
+    return FMath::Min(RosterSize, RiverRoster::Count());
+}
+
 void ARiverState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(ARiverState, RosterSize);
     DOREPLIFETIME(ARiverState, Round);
     DOREPLIFETIME(ARiverState, West);
     DOREPLIFETIME(ARiverState, East);
@@ -102,6 +109,9 @@ ARiverMode::ARiverMode()
 void ARiverMode::InitGameState()
 {
     Super::InitGameState();
+    RosterRandom.Initialize(static_cast<int32>(FPlatformTime::Cycles()));
+    GetGameState<ARiverState>()->RosterSize = RiverRoster::Count();
+    UE_LOG(LogRiverMatch, Log, TEXT("Local roster choices=%d"), RiverRoster::Count());
     if (FParse::Param(FCommandLine::Get(), TEXT("RiverReady")))
     {
         SetPhase(ERiverPhase::Waiting, 0.f);
@@ -120,6 +130,34 @@ void ARiverMode::PreLogin(const FString& Options, const FString& Address,
     ErrorMessage = TEXT("Riverfall match full");
 }
 
+int32 ARiverMode::PickAppearance(int32 Index)
+{
+    const int32 Count = RiverRoster::Count();
+    if (!Count) return INDEX_NONE;
+    if (Index == 0) return 0;
+
+    // Draw without replacement among the least used looks, including lobby choices.
+    // The seat retains its draw across rounds and human / bot handoffs.
+    int32 Uses[RiverRoster::MaxSlots] = {};
+    for (const ARiverFighter* Other : Fighters)
+    {
+        if (IsValid(Other) && Other->Appearance >= 0 && Other->Appearance < Count)
+            ++Uses[Other->Appearance];
+    }
+    TArray<int32, TInlineAllocator<RiverRoster::MaxSlots>> Choices;
+    int32 Minimum = SeatCount;
+    for (int32 Id = 0; Id < Count; ++Id)
+    {
+        if (Uses[Id] < Minimum)
+        {
+            Minimum = Uses[Id];
+            Choices.Reset();
+        }
+        if (Uses[Id] == Minimum) Choices.Add(Id);
+    }
+    return Choices[RosterRandom.RandRange(0, Choices.Num() - 1)];
+}
+
 bool ARiverMode::CreateSeat(int32 Index)
 {
     if (IsValid(Fighters[Index])) return true;
@@ -133,6 +171,7 @@ bool ARiverMode::CreateSeat(int32 Index)
         return false;
     }
     Fighter->Seat = Index;
+    Fighter->Appearance = PickAppearance(Index);
     Fighters[Index] = Fighter;
     Fighter->FinishSpawning(Start);
     Fighter->SyncMovement();
@@ -421,6 +460,7 @@ void ARiverFighter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ARiverFighter, Seat);
+    DOREPLIFETIME(ARiverFighter, Appearance);
     DOREPLIFETIME(ARiverFighter, HP);
     DOREPLIFETIME(ARiverFighter, Ammo);
     DOREPLIFETIME(ARiverFighter, Kills);

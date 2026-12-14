@@ -2,7 +2,7 @@ param(
     [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept','RiverAstra','RiverCombat')]
     [string]$View = 'Side',
     [ValidateSet('Build','Verify','Compare','Motion','Play')][string]$RiverPass = 'Build',
-    [ValidateSet('Off','Baseline','Check','Sequence')][string]$CombatFX = 'Off',
+    [ValidateSet('Off','Baseline','Check','Sequence','Roster')][string]$CombatFX = 'Off',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
     [ValidateRange(1,1800)][int]$Frames = 360,
@@ -36,7 +36,8 @@ if ($View -eq 'RiverCombat') {
         $argv=@("`"$game`"",'/Game/RiverAstra/L_RiverVillage_Astra','-game','-RenderOffscreen','-ResX=1600','-ResY=900','-ForceRes',
             '-nosound','-nosplash','-nop4','-unattended','-NoLiveCoding','-RiverCheck','-RiverReady','-UseFixedTimeStep','-FPS=30','-seconds=38',
             "-RiverFrames=`"$OutputDirectory`"","-abslog=`"$(Join-Path $OutputDirectory 'runtime.log')`"")
-        if ($CombatFX -ne 'Off') {
+        if ($CombatFX -eq 'Roster') { $argv+='-RiverWardrobe' }
+        elseif ($CombatFX -ne 'Off') {
             $argv=@($argv | Where-Object {$_ -ne '-RiverReady'}) + @('-RiverFeedback')
             if ($CombatFX -eq 'Sequence') { $argv+='-FeedbackSequence' }
         }
@@ -44,6 +45,16 @@ if ($View -eq 'RiverCombat') {
         $null=$p.Handle
         if (!$p.WaitForExit(900000)) {throw "Native combat timeout, inspect process $($p.Id)"}
         $log=Get-Content -LiteralPath (Join-Path $OutputDirectory 'runtime.log') -Raw
+        if ($CombatFX -eq 'Roster') {
+            $gate=[regex]::Match($log,'WARDROBE passed=1 choices=([1-8]) previews=\1 litShadowMeshes=8')
+            if ($p.ExitCode -ne 0 -or !$gate.Success -or $log -match 'Fatal error:|Assertion failed:|Ensure condition failed|Failed to compile Material|TravelFailure' -or
+                @(Get-ChildItem -LiteralPath $OutputDirectory -Filter 'avatar-*.png').Count -ne [int]$gate.Groups[1].Value -or
+                ([int]$gate.Groups[1].Value -ge 3 -and !(Test-Path -LiteralPath (Join-Path $OutputDirectory 'sunlight-staged.png'))) -or
+                ([int]$gate.Groups[1].Value -ge 3 -and @(Get-ChildItem -LiteralPath $OutputDirectory -Filter 'sleeve-staged-*.png').Count -ne [int]$gate.Groups[1].Value) -or
+                !(Test-Path -LiteralPath (Join-Path $OutputDirectory 'first-person.png'))) {throw "Check roster evidence in $OutputDirectory"}
+            Write-Output $gate.Value
+            return
+        }
         if ($CombatFX -ne 'Off') {
             $sequence=$CombatFX -eq 'Sequence'
             $n=if ($sequence) {420} else {42}
