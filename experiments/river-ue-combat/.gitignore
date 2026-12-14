@@ -1,0 +1,11 @@
+/Content/
+/Binaries/
+/Intermediate/
+/Saved/
+/Build/
+/DerivedDataCache/
+/.vs/
+/*.sln
+/*.slnx
+/.vsconfig
+*.user

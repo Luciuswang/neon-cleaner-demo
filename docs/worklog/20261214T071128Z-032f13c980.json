@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261214T071128Z-032f13c980",
+  "task_id": "river-ue-combat-20261214",
+  "timestamp_utc": "2026-12-14T07:11:28.614914+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "Build native UE5 Riverfall 4v4 with bot fill, host lobby and verified first-to-five matches",
+  "commit_shas": [
+    "37327a2a3c144cb15b33e7c1fa3370fea7c643d7"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

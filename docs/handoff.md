@@ -1039,3 +1039,7 @@ Open the new sibling using experiments/river-ue-art/Open-Astra.ps1. The [task an
 ## Riverfall native 4v4 - 2026-12-14
 
 [Preflight](tasks/river-ue-combat-20261214.md) verified all 54 Astra packages and the original web seat and round tests. Native combat is blocked before production on the configured model route. Resume after route recovery or an explicit user override. No change to the running editor, web client or private vault.
+
+## Riverfall native combat ready - 2026-12-14
+
+The user selected GPT-6.3 Astra for this task. This supersedes the preflight blocker above. Launch experiments/river-ue-combat/Play-Riverfall.cmd and press Enter. [Task and QA](tasks/river-ue-combat-20261214.md) include the independent UE 5.8.1 project, an entire first-to-five bot match, LAN loopback join and refill, and representative game frames. Original Astra art and web clients are unchanged. Local template packages are staged from UE at first launch. Preserve unrelated private vault edits. Next, verify two physical PCs on a trusted LAN.

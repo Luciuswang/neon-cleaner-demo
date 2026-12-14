@@ -1,0 +1,122 @@
+{
+  "test": "UE 5.8.1 Win64 Development -game -nullrhi -RiverFull -RiverReady -RiverCheck; listen + IPv4 loopback client, 60 fps cap, no artificial latency",
+  "scope": "2 scripted player slots, six bots after the client took a seat. Compare round results on the two instances.",
+  "listen": {
+    "rounds": [
+      {
+        "round": 1,
+        "west": 0,
+        "east": 1,
+        "alive": 1
+      },
+      {
+        "round": 2,
+        "west": 1,
+        "east": 1,
+        "alive": 3
+      },
+      {
+        "round": 3,
+        "west": 2,
+        "east": 1,
+        "alive": 2
+      },
+      {
+        "round": 4,
+        "west": 3,
+        "east": 1,
+        "alive": 3
+      },
+      {
+        "round": 5,
+        "west": 3,
+        "east": 2,
+        "alive": 3
+      },
+      {
+        "round": 6,
+        "west": 4,
+        "east": 2,
+        "alive": 4
+      },
+      {
+        "round": 7,
+        "west": 5,
+        "east": 2,
+        "alive": 2
+      }
+    ],
+    "final": [
+      {
+        "round": 7,
+        "west": 5,
+        "east": 2
+      }
+    ],
+    "summary": [
+      "END seat=0 t=217.99 count=8 mask=255 people=2 travel=1883.1 rise=86.7 fired=1 shots=8 reloading=1 loaded=1 spectate=0 restart=1 peer=1 refill=0 mouse=1 frames=0"
+    ],
+    "failures": []
+  },
+  "client": {
+    "rounds": [
+      {
+        "round": 1,
+        "west": 0,
+        "east": 1,
+        "alive": 1
+      },
+      {
+        "round": 2,
+        "west": 1,
+        "east": 1,
+        "alive": 3
+      },
+      {
+        "round": 3,
+        "west": 2,
+        "east": 1,
+        "alive": 2
+      },
+      {
+        "round": 4,
+        "west": 3,
+        "east": 1,
+        "alive": 3
+      },
+      {
+        "round": 5,
+        "west": 3,
+        "east": 2,
+        "alive": 3
+      },
+      {
+        "round": 6,
+        "west": 4,
+        "east": 2,
+        "alive": 4
+      },
+      {
+        "round": 7,
+        "west": 5,
+        "east": 2,
+        "alive": 2
+      }
+    ],
+    "final": [
+      {
+        "round": 7,
+        "west": 5,
+        "east": 2
+      }
+    ],
+    "summary": [
+      "END seat=0 t=210.07 count=8 mask=255 people=1 travel=1979.7 rise=86.7 fired=1 shots=8 reloading=1 loaded=1 spectate=1 restart=1 peer=1 refill=1 mouse=1 frames=0"
+    ],
+    "failures": [
+      "ConnectionLost"
+    ],
+    "observation": "Host test process exited after final score. ConnectionLost then reported. The following client END is after local fallback, not a verified online rematch."
+  },
+  "allRoundScoresMatched": true
+}

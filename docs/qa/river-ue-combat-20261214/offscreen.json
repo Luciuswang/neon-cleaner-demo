@@ -1,0 +1,8 @@
+{
+  "fixedStepHz": 30,
+  "resolution": "1600x900",
+  "frames": 8,
+  "continuous": false,
+  "map": "/Game/RiverAstra/L_RiverVillage_Astra",
+  "schema": "offscreen-cinematic-v1"
+}

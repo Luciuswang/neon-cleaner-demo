@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept','RiverAstra')]
+    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept','RiverAstra','RiverCombat')]
     [string]$View = 'Side',
     [ValidateSet('Build','Verify','Compare','Motion','Play')][string]$RiverPass = 'Build',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
@@ -13,10 +13,38 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if (-not $UEPath) { $UEPath = 'C:\Program Files\Epic Games\UE_5.8' }
-if ($View -notin 'RiverConcept','RiverAstra' -and (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue)) { throw 'UE work is serialized; finish the existing UE process first.' }
+if ($View -notin 'RiverConcept','RiverAstra','RiverCombat' -and (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue)) { throw 'UE work is serialized; finish the existing UE process first.' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'A fresh evidence directory is required; existing evidence is never overwritten.' }
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
+if ($View -eq 'RiverCombat') {
+    $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+    $primary=Join-Path $root 'experiments\river-ue-art\RiverArt.uproject'
+    $game=Join-Path $root 'experiments\river-ue-combat\RiverCombat.uproject'
+    $engine=Join-Path $UEPath 'Engine\Binaries\Win64\UnrealEditor.exe'
+    $mutex=[Threading.Mutex]::new($false,'Local\NeonRiverConcept1211')
+    if (!$mutex.WaitOne(0)) {throw 'An isolated UE render is already active'}
+    try {
+        foreach ($proc in Get-CimInstance Win32_Process -Filter "Name LIKE 'UnrealEditor%'") {
+            if ("$($proc.CommandLine)".Replace('/','\') -notlike "*`"$primary`"*") {
+                throw "Unknown or active test process $($proc.ProcessId). Finish that game before rendering."
+            }
+        }
+        $argv=@("`"$game`"",'/Game/RiverAstra/L_RiverVillage_Astra','-game','-RenderOffscreen','-ResX=1600','-ResY=900','-ForceRes',
+            '-nosound','-nosplash','-nop4','-unattended','-NoLiveCoding','-RiverCheck','-RiverReady','-UseFixedTimeStep','-FPS=30','-seconds=38',
+            "-RiverFrames=`"$OutputDirectory`"","-abslog=`"$(Join-Path $OutputDirectory 'runtime.log')`"")
+        $p=Start-Process -FilePath $engine -ArgumentList $argv -WindowStyle Hidden -PassThru
+        $null=$p.Handle
+        if (!$p.WaitForExit(900000)) {throw "Native combat timeout, inspect process $($p.Id)"}
+        $log=Get-Content -LiteralPath (Join-Path $OutputDirectory 'runtime.log') -Raw
+        if ($p.ExitCode -ne 0 -or $log -match 'Fatal error:|Assertion failed:|Ensure condition failed|Failed to compile Material|TravelFailure' -or
+            $log -notmatch 'LogRiverCheck:.*END .*fired=1 .*loaded=1 .*mouse=1 frames=8' -or $log -notmatch 'count=8 mask=255 people=1 alive=8 meshes=8' -or
+            @(Get-ChildItem -LiteralPath $OutputDirectory -Filter 'play-*.png').Count -ne 8) {throw "Check native combat evidence in $OutputDirectory"}
+        @{schema='offscreen-cinematic-v1';map=$argv[1];frames=8;continuous=$false;resolution='1600x900';fixedStepHz=30} | ConvertTo-Json |
+            Set-Content -Encoding utf8 -LiteralPath (Join-Path $OutputDirectory 'complete.json')
+    } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
+    return
+}
 if ($View -in 'RiverConcept','RiverAstra') {
     $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
     $scratch = Join-Path $root '.local\concept-1211-isolated\RiverArt.uproject'
