@@ -1,0 +1,16 @@
+{
+  "resolution": "1600x900",
+  "continuous": true,
+  "map": "/Game/RiverAstra/L_RiverVillage_Astra",
+  "headZcm": 9.2,
+  "staged": true,
+  "fixedStepHz": 30,
+  "schema": "offscreen-cinematic-v1",
+  "pelvisZcm": 16.7,
+  "frames": 420,
+  "test": "Sequence",
+  "decoded": 420,
+  "sha256": "47bc19ba8168a0901b64aca61f6ad44198bdf9815fb79afdbb76403a1ca9aed9",
+  "frameDigestChain": "46027c91769439d333c5a05000bd3ff32b552be5e6c422f5f63a31a485b9adc2",
+  "audio": false
+}

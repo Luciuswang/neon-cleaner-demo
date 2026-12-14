@@ -1,19 +1,20 @@
 #include "RiverLook.h"
 
 #include "RiverGame.h"
+#include "RiverMuzzle.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
+#include "CollisionQueryParams.h"
 #include "Components/AudioComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Components/StaticMeshComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Engine/SkeletalMesh.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
-#include "Materials/MaterialInstanceDynamic.h"
-#include "Materials/MaterialInterface.h"
 #include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "ReferenceSkeleton.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWaveProcedural.h"
@@ -24,7 +25,11 @@ namespace
 const FName GripSocket(TEXT("HandGrip_R"));
 const FName PalmSocket(TEXT("HandGrip_L"));
 const FName SupportSocket(TEXT("GripPoint_002"));
-const FName FlashSocket(TEXT("Muzzle"));
+const FName Pelvis(TEXT("pelvis"));
+const FName Head(TEXT("head"));
+const FVector BodyOffset(0., 0., -88.);
+const FRotator BodyFacing(0., -90., 0.);
+constexpr float DeathHandoff = .16f;
 constexpr float HitDuration = .18f;
 constexpr int32 SampleRate = 24000;
 
@@ -211,9 +216,6 @@ URiverLook::URiverLook()
     Quinn = ConstructorHelpers::FObjectFinder<USkeletalMesh>(
         TEXT("/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple")).Object;
     Prop = ConstructorHelpers::FObjectFinder<USkeletalMesh>(TEXT("/Game/Weapons/Rifle/Meshes/SKM_Rifle")).Object;
-    Sphere = ConstructorHelpers::FObjectFinder<UStaticMesh>(TEXT("/Engine/BasicShapes/Sphere")).Object;
-    Glow = ConstructorHelpers::FObjectFinder<UMaterialInterface>(
-        TEXT("/Engine/EngineMaterials/EmissiveMeshMaterial")).Object;
 
     auto Clip = [](const FString& Name) -> UAnimSequence*
     {
@@ -251,10 +253,9 @@ void URiverLook::BeginPlay()
     Body->SetCastHiddenShadow(true);
     Body->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
     Body->SetDisablePostProcessBlueprint(true);
-    const FVector Offset(0., 0., -88.);
-    const FRotator Facing(0., -90., 0.);
-    Body->SetRelativeLocationAndRotation(Offset, Facing);
-    Fighter->CacheInitialMeshOffset(Offset, Facing);
+    Body->SetRelativeLocationAndRotation(BodyOffset, BodyFacing);
+    Fighter->CacheInitialMeshOffset(BodyOffset, BodyFacing);
+    bJoinedDead = !Fighter->IsAlive();
     LastHealth = Fighter->HP + Fighter->Shield;
     SetSeatAppearance();
     if (Prop && Body->DoesSocketExist(GripSocket))
@@ -263,7 +264,8 @@ void URiverLook::BeginPlay()
     }
     // Keep the same character assets and single-node state for headless game checks.
     if (!FApp::CanEverRender()) return;
-    CreateEffects();
+    MuzzleFX = NewObject<URiverMuzzle>(Fighter);
+    MuzzleFX->RegisterComponent();
     Attenuation = NewObject<USoundAttenuation>(this);
     Attenuation->Attenuation.AttenuationShapeExtents = FVector(250.f, 0.f, 0.f);
     Attenuation->Attenuation.FalloffDistance = 4200.f;
@@ -272,6 +274,7 @@ void URiverLook::BeginPlay()
 
 void URiverLook::SetSeatAppearance()
 {
+    if (DeathAge >= 0.f) RestoreBody();
     DisplaySeat = Fighter->Seat;
     auto* Body = Fighter->GetMesh();
     USkeletalMesh* Model = (DisplaySeat & 2) ? Quinn.Get() : Manny.Get();
@@ -286,10 +289,6 @@ void URiverLook::SetSeatAppearance()
     }
     if (ViewProp) CreateViewModel();
     TintSuit(false);
-    if (Trace)
-    {
-        Trace->SetVectorParameterValueOnMaterials(TEXT("Color"), FVector(TeamColor(DisplaySeat)) * 6.);
-    }
 }
 
 void URiverLook::TintSuit(bool bDamaged)
@@ -437,80 +436,200 @@ void URiverLook::UpdateView(float DeltaTime, float Speed)
     ViewProp->SetRelativeLocationAndRotation(Grip, Aim * FRotator(0., -90., 0.).Quaternion());
 }
 
-void URiverLook::CreateEffects()
-{
-    if (!Glow || !Sphere) return;
-    auto MakeEffect = [this](FLinearColor Color)
-    {
-        auto* Part = NewObject<UStaticMeshComponent>(Fighter);
-        Cosmetic(Part);
-        Part->SetMobility(EComponentMobility::Movable);
-        Part->SetCastShadow(false);
-        Part->SetStaticMesh(Sphere);
-        Part->SetVisibility(false);
-        Part->SetMaterial(0, Glow);
-        Part->RegisterComponent();
-        auto* Mat = Part->CreateDynamicMaterialInstance(0);
-        Mat->SetVectorParameterValue(TEXT("Color"), Color);
-        return Part;
-    };
-    Flash = MakeEffect(FLinearColor(22.f, 10.f, 2.f));
-    Trace = MakeEffect(TeamColor(DisplaySeat) * 6.f);
-    Impact = MakeEffect(FLinearColor::White);
-    ImpactColor = Cast<UMaterialInstanceDynamic>(Impact->GetMaterial(0));
-}
-
 void URiverLook::OnShot(FVector End, bool bHitFighter)
 {
     if (!Fighter || !FApp::CanEverRender()) return;
     Kick = 1.f;
     PlayCue(Fighter, ECue::Pulse, bViewing ? .72f : .36f, bViewing ? nullptr : Attenuation.Get());
     if (bViewing && bHitFighter) PlayCue(Fighter, ECue::Confirm, .44f);
-    if (!Flash || !(bViewing ? ViewProp.Get() : Held.Get())) return;
-
-    TraceEnd = End;
-    ImpactColor->SetVectorParameterValue(TEXT("Color"),
-        bHitFighter ? FLinearColor(14.f, .55f, .12f) : FLinearColor(8.f, 5.f, 2.f));
-    // Keep the first frame visible even at low frame rates.
-    EffectAge = -1.f;
+    if (MuzzleFX) MuzzleFX->Pulse(bViewing ? ViewProp.Get() : Held.Get(), End, bViewing);
 }
 
-void URiverLook::UpdateEffects(float DeltaTime)
+void URiverLook::CheckBody(const TCHAR* Stage) const
 {
-    constexpr float Life = .115f;
-    if (EffectAge >= Life || !Flash) return;
-    EffectAge = EffectAge < 0.f ? 0.f : EffectAge + DeltaTime;
-    const auto* Model = bViewing ? ViewProp.Get() : Held.Get();
-    Flash->SetVisibility(EffectAge < .045f && Model);
-    if (Flash->IsVisible())
+    static const bool bCheck = FParse::Param(FCommandLine::Get(), TEXT("RiverCheck"));
+    if (!bCheck) return;
+    const auto* Body = Fighter->GetMesh();
+    const FVector Hip = Body->GetSocketLocation(Pelvis);
+    const FVector Skull = Body->GetSocketLocation(Head);
+    UE_LOG(LogTemp, Display, TEXT("RiverDeath seat=%d stage=%s age=%.2f pelvisZ=%.1f headZ=%.1f floorZ=%.1f pelvisHeight=%.1f headHeight=%.1f sim=%d fallback=%d attached=%d"),
+        Fighter->Seat, Stage, DeathAge, Hip.Z, Skull.Z, FloorPoint.Z,
+        FVector::DotProduct(Hip - FloorPoint, FloorNormal), FVector::DotProduct(Skull - FloorPoint, FloorNormal),
+        Body->IsSimulatingPhysics(Pelvis), bGroundedPose, Body->GetAttachParent() == Fighter->GetCapsuleComponent());
+}
+
+void URiverLook::StopRagdoll()
+{
+    if (!bRagdoll) return;
+    auto* Body = Fighter->GetMesh();
+    Body->SetSimulatePhysics(false);
+    Body->SetAllBodiesSimulatePhysics(false);
+    Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Body->SetCollisionObjectType(LivingChannel);
+    Body->SetCollisionResponseToChannels(LivingResponses);
+    bRagdoll = false;
+}
+
+void URiverLook::RestoreBody()
+{
+    auto* Body = Fighter->GetMesh();
+    StopRagdoll();
+    if (Body->GetAttachParent() != Fighter->GetCapsuleComponent())
     {
-        const FVector Origin = Model->GetSocketLocation(FlashSocket);
-        const FVector Ray = (TraceEnd - Origin).GetSafeNormal();
-        if (EffectAge == 0.f)
+        Body->AttachToComponent(Fighter->GetCapsuleComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+    }
+    Body->SetRelativeLocationAndRotation(BodyOffset, BodyFacing, false, nullptr, ETeleportType::TeleportPhysics);
+    Body->SetOwnerNoSee(true);
+    Body->VisibilityBasedAnimTickOption = LivingTickOption;
+    if (Held)
+    {
+        Held->SetVisibility(true);
+        Held->SetCastHiddenShadow(true);
+        Held->SetRelativeTransform(FTransform::Identity);
+    }
+    DeathAge = -1.f;
+    FloorPoint = Fighter->GetActorLocation() + BodyOffset;
+    FloorNormal = FVector::UpVector;
+    bGroundedPose = bJoinedDead = false;
+    bMoving = bJog = false;
+    HitLeft = Kick = ReloadDuration = Bob = Stride = 0.f;
+    Current = nullptr;
+}
+
+void URiverLook::GroundBody()
+{
+    // Query-only surfaces and a wedged ragdoll still need a stable end pose.
+    // Align the actual animated spine to the floor, independent of the clip's root.
+    StopRagdoll();
+    auto* Body = Fighter->GetMesh();
+    if (Current)
+    {
+        Body->SetPosition(DeathHandoff, false);
+        Body->SetPlayRate(0.f);
+        Body->TickAnimation(0.f, false);
+        Body->RefreshBoneTransforms();
+    }
+    const FVector Hip = Body->GetSocketTransform(Pelvis, RTS_Component).GetLocation();
+    const FVector Skull = Body->GetSocketTransform(Head, RTS_Component).GetLocation();
+    const FVector Back = FVector::VectorPlaneProject(-DeathFacing.GetForwardVector(), FloorNormal).GetSafeNormal();
+    const FQuat Facing = DeathFacing * BodyFacing.Quaternion();
+    const FVector Axis = Facing.RotateVector(Skull - Hip).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+    const FQuat Flat = FQuat::FindBetweenNormals(Axis, Back) * Facing;
+    const FVector Center = FloorPoint + FloorNormal * 12. + Back * 24.;
+    LocalHip = Hip;
+    FallStart = Body->GetComponentTransform();
+    RestTransform = FTransform(Flat, Center - Flat.RotateVector(Hip));
+    bGroundedPose = true;
+}
+
+void URiverLook::UpdateDeath(float DeltaTime)
+{
+    constexpr float CheckTime = 1.6f;
+    auto* Body = Fighter->GetMesh();
+    if (DeathAge < 0.f)
+    {
+        DeathAge = 0.f;
+        LivingTickOption = Body->VisibilityBasedAnimTickOption;
+        Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        Body->SetOwnerNoSee(false);
+        if (Held)
         {
-            TraceOrigin = Origin;
-            Impact->SetWorldLocation(TraceEnd - Ray * 2.);
+            Held->SetCastHiddenShadow(false);
+            Held->SetVisibility(false);
         }
-        Flash->SetFirstPersonPrimitiveType(bViewing ? EFirstPersonPrimitiveType::FirstPerson
-            : EFirstPersonPrimitiveType::None);
-        Flash->SetWorldLocationAndRotation(Origin + Ray * 3., Ray.Rotation());
-        Flash->SetWorldScale3D(FVector(.19, .065, .065) * (1.f - EffectAge / .05f));
+
+        const FVector Origin = Fighter->GetActorLocation();
+        DeathFacing = Fighter->GetActorQuat();
+        FloorPoint = Origin + BodyOffset;
+        FloorNormal = FVector::UpVector;
+        bPhysicsFloor = true;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(RiverDeathFloor), false, Fighter);
+        FCollisionResponseParams Responses;
+        Responses.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+        FHitResult Ground;
+        if (GetWorld()->LineTraceSingleByChannel(Ground, Origin, Origin - FVector(0., 0., 3000.),
+            ECC_Pawn, Query, Responses) && Ground.ImpactNormal.Z > .55)
+        {
+            FloorPoint = Ground.ImpactPoint;
+            FloorNormal = Ground.ImpactNormal;
+            bPhysicsFloor = Ground.GetComponent() && Ground.GetComponent()->IsPhysicsCollisionEnabled()
+                && Ground.GetComponent()->GetCollisionObjectType() == ECC_WorldStatic
+                && Ground.GetComponent()->GetCollisionResponseToChannel(ECC_PhysicsBody) == ECR_Block;
+        }
+        // Evaluate even off camera or in NullRHI before sampling the living pose.
+        Body->RefreshBoneTransforms();
+        CheckBody(TEXT("before"));
+        UpdatePose(0.f);
+        if (!bJoinedDead) return;
     }
 
-    const FVector Span = TraceEnd - TraceOrigin;
-    const double Distance = Span.Size();
-    Trace->SetVisibility(EffectAge < .075f && Distance > 55.);
-    if (Trace->IsVisible())
+    if (DeathAge >= CheckTime)
     {
-        const double Length = FMath::Min(330., Distance * .72);
-        const double Travel = Length * .5 + (Distance - Length) * (EffectAge / .075f);
-        Trace->SetWorldLocationAndRotation(TraceOrigin + Span * (Travel / Distance), Span.Rotation());
-        Trace->SetWorldScale3D(FVector(Length * .01, .013, .013));
+        // A remote movement correction can still try to smooth a non-simulating mesh.
+        if (bGroundedPose && !Body->GetComponentTransform().Equals(RestTransform))
+            Body->SetWorldTransform(RestTransform, false, nullptr, ETeleportType::TeleportPhysics);
+        return;
     }
-    Impact->SetVisibility(EffectAge < Life);
-    if (Impact->IsVisible())
+    DeathAge += DeltaTime;
+    if (!bRagdoll && !bGroundedPose && (DeathAge >= DeathHandoff || bJoinedDead))
     {
-        Impact->SetWorldScale3D(FVector(.105f * (1.f - EffectAge / Life)));
+        // Character movement owns the capsule, including network smoothing and the
+        // round reset. Only the local visual mesh leaves that hierarchy.
+        Body->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+        if (!bJoinedDead && bPhysicsFloor && Body->GetPhysicsAsset() && GetWorld()->GetPhysicsScene())
+        {
+            Body->SetPlayRate(0.f);
+            LivingChannel = Body->GetCollisionObjectType();
+            LivingResponses = Body->GetCollisionResponseToChannels();
+            Body->SetCollisionObjectType(ECC_PhysicsBody);
+            Body->SetCollisionResponseToAllChannels(ECR_Ignore);
+            Body->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+            Body->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+            Body->SetSimulatePhysics(true);
+            Body->SetAllBodiesSimulatePhysics(true);
+            bRagdoll = true;
+            if (Body->IsSimulatingPhysics(Pelvis))
+            {
+                const double Side = (DisplaySeat & 1) ? 1. : -1.;
+                const FVector Drift = DeathFacing.RotateVector(FVector(-88., Side * 36., -30.));
+                Body->SetAllPhysicsLinearVelocity(Drift);
+                Body->SetAllBodiesBelowLinearVelocity(TEXT("spine_02"), Drift * 1.7);
+                Body->WakeAllRigidBodies();
+            }
+        }
+        if (!Body->IsSimulatingPhysics(Pelvis)) GroundBody();
+    }
+    if (bRagdoll)
+    {
+        const double Hip = FVector::DotProduct(Body->GetSocketLocation(Pelvis) - FloorPoint, FloorNormal);
+        const double Skull = FVector::DotProduct(Body->GetSocketLocation(Head) - FloorPoint, FloorNormal);
+        if (Hip < -12. || Skull < -12. || (DeathAge >= 1.3f && (Hip > 42. || Skull > 48.)))
+        {
+            GroundBody();
+            FallStart = RestTransform;
+        }
+    }
+    if (bGroundedPose)
+    {
+        // With no physical floor, tip the sampled pose around the hips, keeping
+        // the feet down as the upper body accelerates. Late joins start at rest.
+        const double T = bJoinedDead ? 1. : FMath::Clamp((DeathAge - DeathHandoff) / .62, 0., 1.);
+        FTransform Pose = RestTransform;
+        if (T < 1.)
+        {
+            const double Turn = T * (.4 + .6 * T);
+            const FQuat Rotation = FQuat::Slerp(FallStart.GetRotation(), RestTransform.GetRotation(), Turn);
+            const FVector Travel = RestTransform.TransformPosition(LocalHip) - FallStart.TransformPosition(LocalHip);
+            const FVector Center = FallStart.TransformPosition(LocalHip) + Travel * Turn
+                + FloorNormal * (FVector::DotProduct(Travel, FloorNormal) * (1. - FMath::Cos(Turn * UE_HALF_PI) - Turn));
+            Pose = FTransform(Rotation, Center - Rotation.RotateVector(LocalHip));
+        }
+        Body->SetWorldTransform(Pose, false, nullptr, ETeleportType::TeleportPhysics);
+    }
+    if (DeathAge >= CheckTime)
+    {
+        CheckBody(TEXT("settled"));
+        Body->VisibilityBasedAnimTickOption = LivingTickOption;
     }
 }
 
@@ -519,6 +638,8 @@ void URiverLook::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
     if (!Fighter) return;
     if (DisplaySeat != Fighter->Seat) SetSeatAppearance();
+    const bool bRespawn = Fighter->IsAlive() && DeathAge >= 0.f;
+    if (bRespawn) RestoreBody();
     const int32 Health = Fighter->HP + Fighter->Shield;
     HitLeft = FMath::Max(0.f, HitLeft - DeltaTime);
     if (Health < LastHealth)
@@ -530,9 +651,21 @@ void URiverLook::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
     if (bHitTint != (HitLeft > 0.f)) TintSuit(HitLeft > 0.f);
 
     const float Speed = float(Fighter->GetVelocity().Size2D());
-    UpdatePose(Speed);
+    if (Fighter->IsAlive())
+    {
+        UpdatePose(Speed);
+        if (bRespawn)
+        {
+            Fighter->GetMesh()->TickAnimation(0.f, false);
+            Fighter->GetMesh()->RefreshBoneTransforms();
+            CheckBody(TEXT("respawn"));
+        }
+    }
+    else
+    {
+        UpdateDeath(DeltaTime);
+    }
     UpdateView(DeltaTime, Speed);
-    UpdateEffects(DeltaTime);
     Kick *= FMath::Exp(-24.f * DeltaTime);
     if (Kick < .002f || !Fighter->IsAlive()) Kick = 0.f;
 }

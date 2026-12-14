@@ -14,6 +14,7 @@
 #include "Misc/Parse.h"
 #include "Net/UnrealNetwork.h"
 #include "RiverBrain.h"
+#include "RiverImpacts.h"
 #include "RiverLook.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRiverMatch, Log, All);
@@ -412,6 +413,7 @@ ARiverFighter::ARiverFighter()
     Camera->bUsePawnControlRotation = true;
     Camera->FieldOfView = 90.f;
     Look = CreateDefaultSubobject<URiverLook>(TEXT("Look"));
+    Impacts = CreateDefaultSubobject<URiverImpacts>(TEXT("Impacts"));
     Brain = CreateDefaultSubobject<URiverBrain>(TEXT("Brain"));
 }
 
@@ -597,13 +599,21 @@ void ARiverFighter::FireOnce()
         if (Target && (!Target->IsAlive() || Target->Seat % 2 == Seat % 2)) Target = nullptr;
     }
     if (Target) Target->TakeHitFrom(this);
-    MulticastShot(FVector_NetQuantize(End), Target != nullptr);
+
+    // Presentation only, after the authoritative result. Never retrace on clients.
+    FVector Normal = Hit.bBlockingHit ? FVector(Hit.ImpactNormal) : FVector::ZeroVector;
+    const ARiverMode* Mode = GetWorld()->GetAuthGameMode<ARiverMode>();
+    const ERiverSurface Surface = Mode ? Mode->ResolveImpact(Hit, Eye, End, Normal) : RiverSurface::Resolve(Hit);
+    MulticastShot(FVector_NetQuantize(End), Target != nullptr, Surface, FVector_NetQuantizeNormal(Normal));
     ForceNetUpdate();
 }
 
-void ARiverFighter::MulticastShot_Implementation(FVector_NetQuantize End, bool bHitFighter)
+void ARiverFighter::MulticastShot_Implementation(FVector_NetQuantize End, bool bHitFighter,
+    ERiverSurface Surface, FVector_NetQuantizeNormal Normal)
 {
     if (Look) Look->OnShot(End, bHitFighter);
+    if (Impacts && Surface != ERiverSurface::Air && (Surface != ERiverSurface::Flesh || bHitFighter))
+        Impacts->Burst(End, Normal, Surface);
 }
 
 void ARiverFighter::TakeHitFrom(ARiverFighter* Source)

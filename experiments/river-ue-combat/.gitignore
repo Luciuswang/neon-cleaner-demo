@@ -1,4 +1,10 @@
-/Content/
+# Only the three original materials authored by BuildFeedback.py are shared.
+/Content/*
+!/Content/RiverFX/
+/Content/RiverFX/*
+!/Content/RiverFX/M_Chips.uasset
+!/Content/RiverFX/M_Mist.uasset
+!/Content/RiverFX/M_Sparks.uasset
 /Binaries/
 /Intermediate/
 /Saved/

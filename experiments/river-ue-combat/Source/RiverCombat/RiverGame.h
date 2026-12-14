@@ -7,11 +7,14 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
+#include "RiverSurface.h"
 #include "RiverGame.generated.h"
 
 class UCameraComponent;
 class URiverBrain;
+class URiverImpacts;
 class URiverLook;
+struct FRiverSurfaceIndex;
 
 UENUM()
 enum class ERiverPhase : uint8 { Warmup, Live, Result, Finished, Waiting };
@@ -52,6 +55,7 @@ public:
     UPROPERTY(Replicated) float AimPitch = 0.f;
     UPROPERTY() TObjectPtr<UCameraComponent> Camera;
     UPROPERTY() TObjectPtr<URiverLook> Look;
+    UPROPERTY() TObjectPtr<URiverImpacts> Impacts;
     UPROPERTY() TObjectPtr<URiverBrain> Brain;
 
     float LastHitTime = -100.f;
@@ -78,7 +82,8 @@ private:
     UFUNCTION(Server, Reliable) void ServerSprint(bool bPressed);
     UFUNCTION(Server, Reliable) void ServerReload();
     UFUNCTION(Client, Unreliable) void ClientFeedback(bool bDamage);
-    UFUNCTION(NetMulticast, Unreliable) void MulticastShot(FVector_NetQuantize End, bool bHitFighter);
+    UFUNCTION(NetMulticast, Unreliable) void MulticastShot(FVector_NetQuantize End, bool bHitFighter,
+        ERiverSurface Surface, FVector_NetQuantizeNormal Normal);
 
     bool bFiring = false;
     bool bSprinting = false;
@@ -113,6 +118,8 @@ class RIVERCOMBAT_API ARiverMode : public AGameModeBase
 public:
     ARiverMode();
     virtual void InitGameState() override;
+    virtual void StartPlay() override;
+    ERiverSurface ResolveImpact(const FHitResult& Hit, const FVector& Eye, FVector& Point, FVector& Normal) const;
     virtual void Tick(float DeltaSeconds) override;
     virtual void PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage) override;
     virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
@@ -121,6 +128,7 @@ public:
     void RequestStart(ARiverController* Requester);
 
 private:
+    TSharedPtr<FRiverSurfaceIndex> SurfaceIndex;
     UPROPERTY() TArray<TObjectPtr<ARiverFighter>> Fighters;
     TWeakObjectPtr<APlayerController> Humans[8];
     bool bStarted = false;

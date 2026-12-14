@@ -2,6 +2,7 @@ param(
     [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept','RiverAstra','RiverCombat')]
     [string]$View = 'Side',
     [ValidateSet('Build','Verify','Compare','Motion','Play')][string]$RiverPass = 'Build',
+    [ValidateSet('Off','Baseline','Check','Sequence')][string]$CombatFX = 'Off',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
     [ValidateRange(1,1800)][int]$Frames = 360,
@@ -12,6 +13,7 @@ param(
     [string]$UEPath = $env:NEON_UE_ROOT
 )
 $ErrorActionPreference = 'Stop'
+if ($View -ne 'RiverCombat' -and $CombatFX -ne 'Off') { throw 'CombatFX requires -View RiverCombat.' }
 if (-not $UEPath) { $UEPath = 'C:\Program Files\Epic Games\UE_5.8' }
 if ($View -notin 'RiverConcept','RiverAstra','RiverCombat' -and (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue)) { throw 'UE work is serialized; finish the existing UE process first.' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
@@ -21,6 +23,7 @@ if ($View -eq 'RiverCombat') {
     $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
     $primary=Join-Path $root 'experiments\river-ue-art\RiverArt.uproject'
     $game=Join-Path $root 'experiments\river-ue-combat\RiverCombat.uproject'
+    if ($CombatFX -eq 'Baseline') { $game=Join-Path $root '.local\river-fx-1214\baseline\RiverCombat.uproject' }
     $engine=Join-Path $UEPath 'Engine\Binaries\Win64\UnrealEditor.exe'
     $mutex=[Threading.Mutex]::new($false,'Local\NeonRiverConcept1211')
     if (!$mutex.WaitOne(0)) {throw 'An isolated UE render is already active'}
@@ -33,10 +36,41 @@ if ($View -eq 'RiverCombat') {
         $argv=@("`"$game`"",'/Game/RiverAstra/L_RiverVillage_Astra','-game','-RenderOffscreen','-ResX=1600','-ResY=900','-ForceRes',
             '-nosound','-nosplash','-nop4','-unattended','-NoLiveCoding','-RiverCheck','-RiverReady','-UseFixedTimeStep','-FPS=30','-seconds=38',
             "-RiverFrames=`"$OutputDirectory`"","-abslog=`"$(Join-Path $OutputDirectory 'runtime.log')`"")
+        if ($CombatFX -ne 'Off') {
+            $argv=@($argv | Where-Object {$_ -ne '-RiverReady'}) + @('-RiverFeedback')
+            if ($CombatFX -eq 'Sequence') { $argv+='-FeedbackSequence' }
+        }
         $p=Start-Process -FilePath $engine -ArgumentList $argv -WindowStyle Hidden -PassThru
         $null=$p.Handle
         if (!$p.WaitForExit(900000)) {throw "Native combat timeout, inspect process $($p.Id)"}
         $log=Get-Content -LiteralPath (Join-Path $OutputDirectory 'runtime.log') -Raw
+        if ($CombatFX -ne 'Off') {
+            $sequence=$CombatFX -eq 'Sequence'
+            $n=if ($sequence) {420} else {42}
+            if ($p.ExitCode -ne 0 -or $log -match 'Fatal error:|Assertion failed:|Ensure condition failed|Failed to compile Material|TravelFailure|LogRiverFeedbackCheck: Error' -or
+                $log -notmatch "LogRiverFeedbackCheck:.*COMPLETE frames=$n shots=\d+ eliminated=1" -or
+                @(Get-ChildItem -LiteralPath $OutputDirectory -Filter '*.png').Count -ne $n) {throw "Check feedback test in $OutputDirectory"}
+            $pose=[regex]::Match($log,'stage=NPC step=114 shots=\d+ npcHP=0 head=([-\d.]+) pelvis=([-\d.]+) distance=([-\d.]+)')
+            if (!$pose.Success) {throw 'Missing final NPC pose'}
+            $head=[double]$pose.Groups[1].Value
+            $hip=[double]$pose.Groups[2].Value
+            if ($CombatFX -ne 'Baseline') {
+                $contacts=@([regex]::Matches($log,'CONTACT surface=(\w+) render=1') | ForEach-Object {$_.Groups[1].Value})
+                $marks=[regex]::Matches($log,'SCAR supported=[1-9]\d* marks=[1-9]\d* material=M_Chips placed=1').Count
+                if (($contacts -join ',') -ne 'Brick,Wood,Stone,Soil,Water,Flesh' -or $marks -ne 4 -or
+                    $log -notmatch 'RiverMuzzle owner=.*fp=1 socketValid=1' -or $log -notmatch 'visualMesh=AS_Wall_' -or
+                    $log -notmatch 'impact type=Water .*material=AW_ShoalWater' -or $log -match 'RiverFX missing material') {
+                    throw "Incomplete rendered contacts=$contacts marks=$marks in $OutputDirectory"
+                }
+            }
+            if ($CombatFX -ne 'Baseline' -and ($head -lt -5 -or $head -gt 42 -or $hip -lt -5 -or $hip -gt 35 -or [double]$pose.Groups[3].Value -lt 30)) {
+                throw "NPC did not settle on the test field, head=$head pelvis=$hip"
+            }
+            @{schema='offscreen-cinematic-v1';map=$argv[1];frames=$n;continuous=$sequence;resolution='1600x900';fixedStepHz=30
+              staged=$true;test=$CombatFX;headZcm=$head;pelvisZcm=$hip} | ConvertTo-Json |
+                Set-Content -Encoding utf8 -LiteralPath (Join-Path $OutputDirectory 'complete.json')
+            return
+        }
         if ($p.ExitCode -ne 0 -or $log -match 'Fatal error:|Assertion failed:|Ensure condition failed|Failed to compile Material|TravelFailure' -or
             $log -notmatch 'LogRiverCheck:.*END .*fired=1 .*loaded=1 .*mouse=1 frames=8' -or $log -notmatch 'count=8 mask=255 people=1 alive=8 meshes=8' -or
             @(Get-ChildItem -LiteralPath $OutputDirectory -Filter 'play-*.png').Count -ne 8) {throw "Check native combat evidence in $OutputDirectory"}

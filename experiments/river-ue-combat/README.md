@@ -56,3 +56,16 @@ git lfs pull
 ```
 
 Match 加速执行完整比赛并验证重新开局。Network 在本机回环地址运行主客两个进程，验证等待、开赛和离线接管。离屏入口输出八张 1600 × 900 游戏视口采样与日志。固定步进不代表实时帧率。详见[本次验收记录](../../docs/tasks/river-ue-combat-20261214.md)。
+
+## 战斗反馈验收
+
+[14 秒实机演示](../../docs/qa/river-ue-feedback-20261214/Riverfall-Feedback.mp4)依次展示砖、木、石、泥地、河水和角色倒地。查看[实测数据与限制](../../docs/tasks/river-ue-feedback-20261214.md)。本次扩展了联网特效消息，请先把房主和客户端都更新到同一版。
+
+以下命令在本目录执行。关闭对战窗口，保留美术编辑器即可。Check 采样 42 帧。改为 Sequence 可生成 420 帧，输出目录必须是新目录。特写测试只会在单机离屏验证时固定机位和角色位置。
+
+```powershell
+$dst = "$PWD\Saved\FX-$(Get-Date -Format yyyyMMdd-HHmmss)"
+..\..\ue\Render-NeonOffscreen.ps1 -View RiverCombat -CombatFX Check -OutputDirectory $dst
+```
+
+用 Sequence 生成连续帧后，可用安装了 PyAV 的 Python 执行 `python EncodeFeedback.py "$dst" "$dst.mp4"`。工程通过 Git LFS 提供三份原创 RiverFX 材质，`BuildFeedback.py` 保留了构建材质图的 UE 编辑器脚本。美术地图、角色及道具模板仍使用本机副本。

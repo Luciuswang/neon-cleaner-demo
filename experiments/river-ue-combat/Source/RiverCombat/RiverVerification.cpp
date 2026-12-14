@@ -13,9 +13,11 @@
 #include "Misc/Paths.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRiverCheck, Log, All);
+void TickRiverFeedbackCheck(UWorld*, ARiverState*, ARiverController*, ARiverFighter*);
 
-// Only enabled by -RiverCheck in a headless game. Stimulate the player's input
-// path without manipulating scores, health, bot decisions or spawn transforms.
+// Only enabled by -RiverCheck in a headless game. The separate staged feedback
+// reel repositions actors. Normal match/network probes leave bot decisions,
+// spawn transforms, health and scores under game control.
 void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSeconds)
 {
     if (!World || World->WorldType != EWorldType::Game || TickType != LEVELTICK_All) return;
@@ -25,6 +27,11 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
     if (!Match || !Local || !PC->IsLocalController() || Local->Seat < 0) return;
 
     const TCHAR* Cmd = FCommandLine::Get();
+    if (FParse::Param(Cmd,TEXT("RiverFeedback")))
+    {
+        TickRiverFeedbackCheck(World,Match,PC,Local);
+        return;
+    }
     static const bool Full = FParse::Param(Cmd,TEXT("RiverFull"));
     static const bool Remote = FParse::Param(Cmd,TEXT("RiverNetworkTest"));
     static FString FrameDir;

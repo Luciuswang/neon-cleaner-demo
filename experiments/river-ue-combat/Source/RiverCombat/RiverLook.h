@@ -2,17 +2,16 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Engine/EngineTypes.h"
 #include "RiverLook.generated.h"
 
 class ARiverFighter;
 class UAnimSequence;
-class UMaterialInstanceDynamic;
-class UMaterialInterface;
+class URiverMuzzle;
 class USkeletalMesh;
 class USkeletalMeshComponent;
 class USoundAttenuation;
-class UStaticMesh;
-class UStaticMeshComponent;
+enum class EVisibilityBasedAnimTickOption : uint8;
 
 /** Client-side presentation. Never changes gameplay state or the camera's aim. */
 UCLASS()
@@ -34,8 +33,11 @@ private:
     void CreateViewModel();
     void UpdatePose(float Speed);
     void UpdateView(float DeltaTime, float Speed);
-    void CreateEffects();
-    void UpdateEffects(float DeltaTime);
+    void UpdateDeath(float DeltaTime);
+    void StopRagdoll();
+    void RestoreBody();
+    void GroundBody();
+    void CheckBody(const TCHAR* Stage) const;
     void TintSuit(bool bDamaged);
 
     UPROPERTY() TObjectPtr<USkeletalMesh> Manny;
@@ -46,18 +48,13 @@ private:
     UPROPERTY() TObjectPtr<UAnimSequence> Fall;
     UPROPERTY() TObjectPtr<UAnimSequence> Death;
     UPROPERTY() TArray<TObjectPtr<UAnimSequence>> Strides;
-    UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
-    UPROPERTY() TObjectPtr<UMaterialInterface> Glow;
 
     UPROPERTY(Transient) TObjectPtr<ARiverFighter> Fighter;
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> Held;
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> ViewProp;
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> ViewHands;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> Current;
-    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Flash;
-    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Trace;
-    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Impact;
-    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ImpactColor;
+    UPROPERTY(Transient) TObjectPtr<URiverMuzzle> MuzzleFX;
     UPROPERTY(Transient) TObjectPtr<USoundAttenuation> Attenuation;
 
     int32 DisplaySeat = INDEX_NONE;
@@ -72,7 +69,18 @@ private:
     float Kick = 0.f;
     float Stride = 0.f;
     float Bob = 0.f;
-    float EffectAge = 1.f;
-    FVector TraceOrigin = FVector::ZeroVector;
-    FVector TraceEnd = FVector::ZeroVector;
+    float DeathAge = -1.f;
+    bool bRagdoll = false;
+    bool bGroundedPose = false;
+    bool bJoinedDead = false;
+    bool bPhysicsFloor = true;
+    EVisibilityBasedAnimTickOption LivingTickOption{};
+    ECollisionChannel LivingChannel = ECC_Pawn;
+    FCollisionResponseContainer LivingResponses;
+    FVector FloorPoint = FVector::ZeroVector;
+    FVector FloorNormal = FVector::UpVector;
+    FQuat DeathFacing = FQuat::Identity;
+    FTransform RestTransform = FTransform::Identity;
+    FTransform FallStart = FTransform::Identity;
+    FVector LocalHip = FVector::ZeroVector;
 };
