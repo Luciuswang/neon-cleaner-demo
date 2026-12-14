@@ -1035,3 +1035,7 @@ RiverConcept native sibling, 615 unchanged anchors, 12 wall and 14 ford probes o
 ## River Astra - 2026-12-14
 
 Open the new sibling using experiments/river-ue-art/Open-Astra.ps1. The [task and QA](tasks/river-astra-20261214.md) cover cold 4K, travel video, standalone boot and three capsule routes. Native map checks passed. Art remains conditional on reverse-view forest detail and weathering. No web changes. The unrelated private cinematic vault has pending edits and was preserved.
+
+## Riverfall native 4v4 - 2026-12-14
+
+[Preflight](tasks/river-ue-combat-20261214.md) verified all 54 Astra packages and the original web seat and round tests. Native combat is blocked before production on the configured model route. Resume after route recovery or an explicit user override. No change to the running editor, web client or private vault.
