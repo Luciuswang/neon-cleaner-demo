@@ -1,0 +1,12 @@
+{
+  "phase": "plan",
+  "request": "claude-fable-5-2",
+  "returned": null,
+  "route": "LLM Gateway",
+  "utc": "2026-12-15T05:45:04.428253+00:00",
+  "usage": null,
+  "cost": null,
+  "result": "failed",
+  "status": 401,
+  "error": "API key not found"
+}

@@ -1055,3 +1055,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## Riverfall rooms - 2026-12-14
 
 [Riverfall UE rooms](tasks/river-ue-rooms-20261214.md) ships private Win64 and Android Development builds. Packaged eight-process loopback, direct and discovery checks passed. Android package verified, physical Wi-Fi and touch pending. iOS deferred. Keep licensed content and builds local.
+
+## Riverfall Print · 2026-12-15
+
+[双画风工程](../experiments/river-ue-print/README.md)和[任务及验收](tasks/river-ue-print-20261215.md)独立于原生对战工程。Windows 下载包解压、独立运行、切换、单人完整比赛和八进程房间通过。Android 包和移动预览触摸切换检查通过，待真机。旧素材库有既有差异，未处理。两版共用的 534 个素材逐项校验一致。下一步用同版本真实手机和 PC 互换房主，复核高光和植被。

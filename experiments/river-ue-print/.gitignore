@@ -1,0 +1,13 @@
+# Isolated UE copy. Recreate original content via Prepare-Print, ink via BuildPrint.py.
+/Content/
+/Binaries/
+/Intermediate/
+/Saved/
+/Build/
+/DerivedDataCache/
+/.vs/
+/*.sln
+/*.slnx
+/.vsconfig
+__pycache__/
+*.user

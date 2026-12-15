@@ -4,6 +4,9 @@ param(
     [ValidateSet('Build','Verify','Compare','Motion','Play')][string]$RiverPass = 'Build',
     [ValidateSet('Off','Baseline','Check','Sequence','Roster')][string]$CombatFX = 'Off',
     [switch]$RiverTouchPreview,
+    [switch]$RiverMobilePreview,
+    [ValidateSet('Combat','Print','Original','Switch')][string]$RiverEdition='Combat',
+    [string]$RiverPrintExe='',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$CaptureId = 'neon-offscreen',
     [ValidateRange(1,1800)][int]$Frames = 360,
@@ -14,6 +17,7 @@ param(
     [string]$UEPath = $env:NEON_UE_ROOT
 )
 $ErrorActionPreference = 'Stop'
+if ($RiverMobilePreview -and (!$RiverTouchPreview -or $RiverPrintExe -or $RiverEdition -eq 'Combat')) { throw 'Mobile preview needs the Print editor and the touch flag' }
 if ($RiverTouchPreview -and ($View -ne 'RiverCombat' -or $CombatFX -ne 'Roster')) { throw 'RiverTouchPreview requires the RiverCombat roster pass.' }
 if ($View -ne 'RiverCombat' -and $CombatFX -ne 'Off') { throw 'CombatFX requires -View RiverCombat.' }
 if (-not $UEPath) { $UEPath = 'C:\Program Files\Epic Games\UE_5.8' }
@@ -27,6 +31,11 @@ if ($View -eq 'RiverCombat') {
     $game=Join-Path $root 'experiments\river-ue-combat\RiverCombat.uproject'
     if ($CombatFX -eq 'Baseline') { $game=Join-Path $root '.local\river-fx-1214\baseline\RiverCombat.uproject' }
     $engine=Join-Path $UEPath 'Engine\Binaries\Win64\UnrealEditor.exe'
+    if ($RiverEdition -ne 'Combat') {
+        if ($CombatFX -ne 'Roster') { throw 'Print edition requires the roster test' }
+        $game=Join-Path $root 'experiments\river-ue-print\RiverPrint.uproject'
+    }
+    if ($RiverPrintExe -and ($RiverEdition -eq 'Combat' -or [IO.Path]::GetFileName($RiverPrintExe) -ne 'RiverPrint.exe')) {throw 'Use a RiverPrint development executable for Print tests only'}
     $mutex=[Threading.Mutex]::new($false,'Local\NeonRiverConcept1211')
     if (!$mutex.WaitOne(0)) {throw 'An isolated UE render is already active'}
     try {
@@ -46,6 +55,14 @@ if ($View -eq 'RiverCombat') {
             $argv=@($argv | Where-Object {$_ -ne '-RiverReady'}) + @('-RiverFeedback')
             if ($CombatFX -eq 'Sequence') { $argv+='-FeedbackSequence' }
         }
+        if ($RiverMobilePreview) { $argv+=@('-FeatureLevelES31','-MobilePreview','-RiverTapCheck') }
+        if ($RiverEdition -eq 'Original') { $argv += '-RiverOriginal' }
+        if ($RiverEdition -in 'Print','Switch') { $argv += '-RiverInk' }
+        if ($RiverEdition -eq 'Switch') { $argv += '-RiverToggleCheck' }
+        if ($RiverPrintExe) {
+            $engine=(Resolve-Path -LiteralPath $RiverPrintExe).Path
+            $argv=$argv[1..($argv.Count-1)]
+        }
         $p=Start-Process -FilePath $engine -ArgumentList $argv -WindowStyle Hidden -PassThru
         $null=$p.Handle
         if (!$p.WaitForExit(900000)) {throw "Native combat timeout, inspect process $($p.Id)"}
@@ -57,6 +74,10 @@ if ($View -eq 'RiverCombat') {
                 ([int]$gate.Groups[1].Value -ge 3 -and !(Test-Path -LiteralPath (Join-Path $OutputDirectory 'sunlight-staged.png'))) -or
                 ([int]$gate.Groups[1].Value -ge 3 -and @(Get-ChildItem -LiteralPath $OutputDirectory -Filter 'sleeve-staged-*.png').Count -ne [int]$gate.Groups[1].Value) -or
                 !(Test-Path -LiteralPath (Join-Path $OutputDirectory 'first-person.png'))) {throw "Check roster evidence in $OutputDirectory"}
+            if ($RiverEdition -in 'Print','Switch' -and $log -notmatch 'PRINT active=1') {throw 'Print shader disabled'}
+            if ($RiverEdition -eq 'Original' -and $log -notmatch 'PRINT active=0') {throw 'Original not selected'}
+            if ($RiverEdition -eq 'Switch' -and ($log -notmatch 'PRINT active=0 parts=[1-9]\d* localChange=1' -or $log -notmatch 'PRINT active=1 parts=[1-9]\d* localChange=1' -or $log -notmatch 'PRINT SWITCH VERIFIED')) {throw 'Style hotkey regression'}
+            if ($RiverMobilePreview -and $RiverEdition -eq 'Switch' -and $log -notmatch 'PRINT TOUCH VERIFIED') {throw 'Touch input regression'}
             Write-Output $gate.Value
             return
         }

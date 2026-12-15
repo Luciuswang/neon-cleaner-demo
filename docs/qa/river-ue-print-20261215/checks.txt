@@ -1,0 +1,106 @@
+offscreen-cinematic-v1 | UE 5.8.1 | 1600x900 | 30Hz fixed simulation | representative frames only
+packaged
+[2026.12.15-06.07.33:460][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+[2026.12.15-06.07.36:074][  0]LogTemp: Display: PRINT active=1 parts=1 localChange=0
+[2026.12.15-06.07.39:516][ 13]LogTemp: Display: PRINT active=0 parts=2 localChange=1
+[2026.12.15-06.07.39:574][ 20]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=1
+[2026.12.15-06.07.39:644][ 29]LogTemp: Display: PRINT active=1 parts=2 localChange=1
+[2026.12.15-06.07.39:707][ 38]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=1
+[2026.12.15-06.07.41:332][157]LogRiverCheck: Display: OPENING clear=0 pairs=16
+[2026.12.15-06.07.41:501][178]LogTemp: Display: PRINT active=0 parts=18 localChange=1
+[2026.12.15-06.07.41:608][192]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=8
+[2026.12.15-06.07.41:950][210]LogTemp: Display: PRINT active=1 parts=18 localChange=1
+[2026.12.15-06.07.42:076][227]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=8
+[2026.12.15-06.07.42:077][227]LogRiverCheck: Display: PRINT SWITCH VERIFIED
+[2026.12.15-06.07.44:731][467]LogRiverCheck: Display: WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2
+packaged/original.png A442D8333F7AE167C997ABA1C246732BE3674834917CE9A7383B9E8922D070E2
+packaged/print.png 986504DE35221DF4398200E8E2C4EB438123EE452D26FA6B3DE0A19D4C61B33C
+packaged/first-person.png 307440FA7702BED8A04DC0F884FE2D3A66DF0086338FA363A60B66FB8BC22FB5
+touchcheck
+[2026.12.15-06.09.20:664][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+[2026.12.15-06.09.22:688][  0]LogTemp: Display: PRINT active=1 parts=1 localChange=0
+[2026.12.15-06.09.23:425][ 13]LogTemp: Display: PRINT active=0 parts=2 localChange=1
+[2026.12.15-06.09.23:483][ 20]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=1
+[2026.12.15-06.09.23:551][ 29]LogTemp: Display: PRINT active=1 parts=2 localChange=1
+[2026.12.15-06.09.23:611][ 38]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=1
+[2026.12.15-06.09.24:786][157]LogRiverCheck: Display: OPENING clear=0 pairs=16
+[2026.12.15-06.09.24:944][178]LogTemp: Display: PRINT active=0 parts=18 localChange=1
+[2026.12.15-06.09.25:043][192]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=8
+[2026.12.15-06.09.25:316][210]LogTemp: Display: PRINT active=1 parts=18 localChange=1
+[2026.12.15-06.09.25:439][227]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=8
+[2026.12.15-06.09.25:439][227]LogRiverCheck: Display: PRINT SWITCH VERIFIED
+[2026.12.15-06.09.28:006][467]LogRiverCheck: Display: WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2
+touchcheck/original.png 9CDFE389B93EC306B2741EBB21B6B70AD32BD3761CC4A521BEB076E045F7A9D1
+touchcheck/print.png C909C16CE516B6E002CCFC1C6B03EAC68735BFC84B7C2E1396F5E7D66774DA85
+touchcheck/first-person.png 6FED895B4341CDD7B06E5A3A347A443E4932407FB7D7F2CE0A44B000FF3CBC40
+es31
+[2026.12.15-06.12.53:931][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="ES3_1"
+[2026.12.15-06.14.34:613][  0]LogTemp: Display: PRINT active=1 parts=1 localChange=0
+[2026.12.15-06.14.41:521][ 13]LogTemp: Display: PRINT active=0 parts=2 localChange=1
+[2026.12.15-06.14.41:579][ 20]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=1
+[2026.12.15-06.14.41:623][ 29]LogTemp: Display: PRINT active=1 parts=2 localChange=1
+[2026.12.15-06.14.41:667][ 38]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=1
+[2026.12.15-06.15.13:721][157]LogRiverCheck: Display: OPENING clear=0 pairs=16
+[2026.12.15-06.15.14:055][178]LogTemp: Display: PRINT active=0 parts=18 localChange=1
+[2026.12.15-06.15.14:146][192]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=8
+[2026.12.15-06.15.14:433][210]LogTemp: Display: PRINT active=1 parts=18 localChange=1
+[2026.12.15-06.15.14:539][227]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=8
+[2026.12.15-06.15.14:540][227]LogRiverCheck: Display: PRINT SWITCH VERIFIED
+[2026.12.15-06.15.16:881][467]LogRiverCheck: Display: WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2
+es31/original.png CAC6B76D6AAED55BD8365B7FAA5CFA9F04CC867B93A4F86BE91C6445C16C23FC
+es31/print.png E75AB7F39FC20D1FC81933AAA991ED26A6CAC749DD4E3E429B3C3DC310B725F2
+es31/first-person.png D86E887B8109D19B08D9D987AE436982689F1F7DF2C9D1CE01550A9C1489F383
+tap
+[2026.12.15-06.22.03:977][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="ES3_1"
+[2026.12.15-06.22.11:755][  0]LogTemp: Display: PRINT active=1 parts=1 localChange=0
+[2026.12.15-06.22.20:032][ 12]LogRiverCheck: Display: PRINT tap action=17 at 238.8 607.5
+[2026.12.15-06.22.20:046][ 16]LogTemp: Display: PRINT active=0 parts=2 localChange=1
+[2026.12.15-06.22.20:061][ 20]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=1
+[2026.12.15-06.22.20:091][ 28]LogRiverCheck: Display: PRINT tap action=17 at 398.8 607.5
+[2026.12.15-06.22.20:103][ 32]LogTemp: Display: PRINT active=1 parts=2 localChange=1
+[2026.12.15-06.22.20:125][ 38]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=1
+[2026.12.15-06.22.21:274][157]LogRiverCheck: Display: OPENING clear=0 pairs=16
+[2026.12.15-06.22.21:307][163]LogRiverCheck: Display: PRINT tap action=15 at 151.2 72.5
+[2026.12.15-06.22.21:400][177]LogRiverCheck: Display: PRINT tap action=17 at 725.6 400.0
+[2026.12.15-06.22.21:416][181]LogTemp: Display: PRINT active=0 parts=18 localChange=1
+[2026.12.15-06.22.21:485][192]LogRiverCheck: Display: PRINT verify=1 expected=0 seats=8
+[2026.12.15-06.22.21:710][209]LogRiverCheck: Display: PRINT tap action=17 at 961.9 400.0
+[2026.12.15-06.22.21:731][213]LogTemp: Display: PRINT active=1 parts=18 localChange=1
+[2026.12.15-06.22.21:818][227]LogRiverCheck: Display: PRINT verify=1 expected=1 seats=8
+[2026.12.15-06.22.21:818][227]LogRiverCheck: Display: PRINT SWITCH VERIFIED
+[2026.12.15-06.22.21:954][232]LogRiverCheck: Display: PRINT tap action=16 at 944.4 512.5
+[2026.12.15-06.22.22:033][245]LogRiverCheck: Display: PRINT TOUCH VERIFIED
+[2026.12.15-06.22.23:864][467]LogRiverCheck: Display: WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2
+tap/original.png 5806D70526F1CAD87D8C139F66E44C5F8BCF9965283A00E8CFD54D5CC21B69F5
+tap/print.png DCC9AB12D43087C68CB3E1478A4EB75C281318B4884A355EE20F48ACEFB2AF9E
+tap/first-person.png A54F2914C41DAAD76D786135D32DFF67E31FE917762501A2AEB40B6DE5B96C72
+assets
+Verified 534 shared files. Layout 5FFDAA0E5786151038F5134013D4422E75129AAD70177E04D0DB541E709F99EC
+Match
+[2026.12.15-06.05.24:210][  2]LogRiverMatch: Round=7 phase=Finished seconds=0.0 west=2 east=5 winner=1
+[2026.12.15-06.05.24:223][ 18]LogRiverCheck: Display: END seat=0 t=183.65 count=8 mask=255 people=1 travel=1882.5 rise=86.7 fired=1 shots=8 reloading=1 loaded=1 spectate=0 restart=1 peer=0 refill=0 mouse=1 frames=0
+PASS Match
+Network
+[2026.12.15-06.05.45:023][844]LogRiverCheck: Display: END seat=1 t=13.97 count=8 mask=255 people=2 travel=2077.0 rise=86.6 fired=1 shots=8 reloading=1 loaded=1 spectate=0 restart=0 peer=1 refill=0 mouse=1 frames=0
+[2026.12.15-06.05.45:038][992]LogRiverCheck: Display: END seat=0 t=16.53 count=8 mask=255 people=1 travel=1883.1 rise=86.7 fired=1 shots=8 reloading=1 loaded=1 spectate=0 restart=0 peer=1 refill=1 mouse=1 frames=0
+PASS Network
+Discover
+PASS Rooms | standalone Host/Join (Nearby 127.0.0.1:17965 before Join) | waiting without bots | host seat 0 | visitor start denied and switched twice | distinct replicated appearances | manual start 2+6 | Leave to lobby | refill 1+7
+Direct
+PASS Rooms | standalone Host/Join (direct) | waiting without bots | host seat 0 | visitor start denied and switched twice | distinct replicated appearances | manual start 2+6 | Leave to lobby | refill 1+7
+Full
+PASS FullRoom | 8 unique human seats in waiting and Live | stable >=2s | host start | 0 bots | 8 clean exits
+verify-pc
+PASS RiverPrint-Windows-x64.zip 995499729 5b86a2652ef654e8182e2fa6274ecef69137989d01ba9a61a91ceb57030f1e6b Woodcut + map + 3 bodies + 3 arms + containers + CRC
+verify-apk
+PASS RiverPrint-Android-arm64.apk 708192772 03933038c0ab5358b52854a5d227bc87c05f63efc20ddd4ed8d07872ef507629 Woodcut + map + 3 bodies + 3 arms + containers + CRC
+signature
+Verified using v2 scheme (APK Signature Scheme v2): true
+align
+Verification succesful
+badging
+package: name='com.riverfall.riverprint' versionCode='1' versionName='1.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'34'
+  uses-gl-es: '0x30002'
+native-code: 'arm64-v8a'
