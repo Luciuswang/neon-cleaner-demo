@@ -18,7 +18,7 @@
     "river-print-surface-20261215": {
       "base_commit": "3f0f9b6aa71ccebcc7917c48efc78af7a80a10ca",
       "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-15T16:06:01.959675+00:00",
+      "expires_at": "2026-12-15T16:11:36.371027+00:00",
       "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
       "scopes": [
         "experiments/river-ue-print",
@@ -26,10 +26,11 @@
         "docs/qa/river-print-surface-20261215",
         "docs/worklog/river-print-surface-20261215.json",
         "docs/handoff.md",
-        "docs/sprint-2026-08-24.md"
+        "docs/sprint-2026-08-24.md",
+        "ue/Render-NeonOffscreen.ps1"
       ],
       "task_id": "river-print-surface-20261215",
-      "updated_at": "2026-12-15T08:06:01.959675+00:00"
+      "updated_at": "2026-12-15T08:11:36.371027+00:00"
     }
   },
   "schema": 1
