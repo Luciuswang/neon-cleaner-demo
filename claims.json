@@ -14,6 +14,21 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
+    },
+    "river-ue-print-20261215": {
+      "base_commit": "580e83a3f388470736a954e4faaec641376bed2d",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-15T13:46:58.074984+00:00",
+      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
+      "scopes": [
+        "experiments/river-ue-print",
+        "ue/Render-NeonOffscreen.ps1",
+        "docs/tasks/river-ue-print-20261215.md",
+        "docs/qa/river-ue-print-20261215",
+        "docs/handoff.md"
+      ],
+      "task_id": "river-ue-print-20261215",
+      "updated_at": "2026-12-15T05:46:58.074984+00:00"
     }
   },
   "schema": 1
