@@ -1,4 +1,4 @@
-"""UE 5.8 editor commandlet. Bake the dual-palette HLSL into a portable cooked material."""
+"""UE 5.8 editor commandlet. Optional finishing grade after surface lighting."""
 from pathlib import Path
 import hashlib
 import unreal as u
@@ -6,7 +6,7 @@ import unreal as u
 E, G = u.EditorAssetLibrary, u.MaterialEditingLibrary
 src = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Woodcut.ush'
 code = src.read_text(encoding='utf-8-sig')
-version = hashlib.sha256(code.encode()).hexdigest()
+version = hashlib.sha256(src.read_bytes()).hexdigest()  # Match Get-FileHash on CRLF checkouts.
 folder, name = '/Game/RiverPrint', 'M_Woodcut'
 path = folder + '/' + name
 if E.does_asset_exist(path):
@@ -22,10 +22,10 @@ m.set_editor_property('material_domain',u.MaterialDomain.MD_POST_PROCESS)
 m.set_editor_property('blendable_location',u.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
 m.set_editor_property('blendable_priority',10)
 expr = G.create_material_expression(m,u.MaterialExpressionCustom,-470,0)
-expr.set_editor_property('description','Riverfall | two inks / visible figures')
+expr.set_editor_property('description','Riverfall | optional paper white')
 expr.set_editor_property('output_type',u.CustomMaterialOutputType.CMOT_FLOAT3)
 expr.set_editor_property('code',code)
-nodes = [('Paper','PPI_POST_PROCESS_INPUT0'),('EyeZ','PPI_SCENE_DEPTH'),('FigureZ','PPI_CUSTOM_DEPTH')]
+nodes = [('Paper','PPI_POST_PROCESS_INPUT0')]
 inputs=[]
 for socket,_ in nodes:
     pin=u.CustomInput()

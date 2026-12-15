@@ -20,6 +20,26 @@ namespace
     const FName VillageTag(TEXT("AV_VillageFinish"));
     const FName StoneTag(TEXT("AS_Schist"));
 
+    // Gameplay surface identity is independent of the local player's colour scheme.
+    FName OriginalName(const UMaterialInterface* Material)
+    {
+        if (!Material) return NAME_None;
+        static const TMap<FName,FName> Sources = []
+        {
+            struct FPair { const TCHAR* Source; const TCHAR* Printed; };
+            static const FPair Pairs[] = {
+                #include "RiverSurfacePairs.inl"
+            };
+            TMap<FName,FName> Result;
+            for (const auto& Pair : Pairs)
+                Result.Add(FName(FCString::Strrchr(Pair.Printed, TEXT('.')) + 1),
+                           FName(FCString::Strrchr(Pair.Source, TEXT('.')) + 1));
+            return Result;
+        }();
+        if (const FName* Name = Sources.Find(Material->GetFName())) return *Name;
+        return Material->GetFName();
+    }
+
     const UStaticMesh* MeshOf(const UPrimitiveComponent* Component)
     {
         const auto* Static = Cast<UStaticMeshComponent>(Component);
@@ -83,10 +103,11 @@ ERiverSurface RiverSurface::Resolve(const FHitResult& Hit)
     const UMaterialInterface* Material = Component && Component->GetNumMaterials() ? Component->GetMaterial(0) : nullptr;
     // build_village uses Cube + M_Stone for the brick/limewash house cores.
     // The invisible bank blockers are WeatheredStone + creek slate instead.
-    if (Mesh && Material && Mesh->GetFName() == TEXT("Cube") && Material->GetFName() == TEXT("M_Stone"))
+    const FName GameplayName = OriginalName(Material);
+    if (Mesh && Material && Mesh->GetFName() == TEXT("Cube") && GameplayName == TEXT("M_Stone"))
         return ESurface::Brick;
     if (const ESurface Type = Identify(GetNameSafe(Mesh)); Type != ESurface::Air) return Type;
-    if (const ESurface Type = Identify(GetNameSafe(Material)); Type != ESurface::Air) return Type;
+    if (const ESurface Type = Identify(GameplayName.ToString()); Type != ESurface::Air) return Type;
     if (const ESurface Type = Identify(GetNameSafe(Component)); Type != ESurface::Air) return Type;
     if (const ESurface Type = Identify(GetNameSafe(Actor)); Type != ESurface::Air) return Type;
     return ESurface::Stone;

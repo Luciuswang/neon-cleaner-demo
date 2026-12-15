@@ -1,0 +1,145 @@
+{
+  "schema": "offscreen-cinematic-v1",
+  "task": "river-print-surface-20261215",
+  "engine": "5.8.1",
+  "verdict": "CONDITIONAL PASS",
+  "scope": "Selected UE frames and switch probes. No continuous review or device certification.",
+  "base_sha256": "5FFDAA0E5786151038F5134013D4422E75129AAD70177E04D0DB541E709F99EC",
+  "layout": {
+    "actors": 1208,
+    "layout": "af0e80dbaa51600779eb36c371d195fb7ef9743693dc64b02f2dbf8f2a7c1fc3",
+    "classes": {
+      "Water": 15,
+      "Ground": 23,
+      "Stone": 736,
+      "Timber": 208,
+      "Masonry": 215,
+      "Canopy": 196,
+      "Hardware": 8,
+      "Sky": 1,
+      "Foam": 1
+    },
+    "bindings": 101,
+    "masters": 61,
+    "slots": 1403
+  },
+  "surface_audit": {
+    "materials": 101,
+    "families": {
+      "Character": 21,
+      "Timber": 17,
+      "Canopy": 27,
+      "Stone": 10,
+      "Masonry": 11,
+      "Sky": 1,
+      "Water": 4,
+      "Ground": 4,
+      "Foam": 1,
+      "Hardware": 5
+    },
+    "controls": {
+      "Print_Mix": 101,
+      "Print_Steps": 101,
+      "Print_Chroma": 101,
+      "Print_Rim": 57,
+      "Print_Fill": 90,
+      "Print_Matte": 99,
+      "Print_Cut": 100
+    },
+    "scene_slots": 1403,
+    "actors": 1208
+  },
+  "runs": {
+    "finalPC": {
+      "verified": [
+        "PRINT SWITCH VERIFIED",
+        "WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2"
+      ],
+      "checks": 11,
+      "sample": [
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=57 arms=2 prop=9 defaults=0 overrides=1471 grade=1 errors=0",
+        "PRINT surfaces expected=0 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=57 arms=2 prop=9 defaults=234 overrides=1237 grade=0 errors=0",
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=57 arms=2 prop=9 defaults=0 overrides=1471 grade=1 errors=0"
+      ],
+      "frames_sha256": {
+        "original": "BC19539CE5F19D70500D49A55E7C7BC4BFBD89EE1555910DFABE0CA14B9625C6",
+        "print": "B8E0A7D4AC5ABA27BD866606F32E366B180F229944871585345817BDDB1E5365",
+        "first-person": "D749C305708B4D8A6E9C6F43D38913F82299C56F06F5CAC74F4147D0CD7635E7",
+        "sunlight-staged": "B0FDEF573CD0BDB0E22843A0C20711F3B6B48D1D6B55E2B23500E6A520835999"
+      }
+    },
+    "study": {
+      "verified": [
+        "PRINT SWITCH VERIFIED",
+        "WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2"
+      ],
+      "checks": 11,
+      "sample": [
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=57 arms=2 prop=9 defaults=0 overrides=1471 grade=0 errors=0",
+        "PRINT surfaces expected=0 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=57 arms=2 prop=9 defaults=236 overrides=1235 grade=0 errors=0",
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=57 arms=2 prop=9 defaults=0 overrides=1471 grade=0 errors=0"
+      ],
+      "frames_sha256": {
+        "original": "A6202301F5DEC08E149D26B81CBDBB4E5C9F21E6F0BEA7E915641C04F07A50DF",
+        "print": "2E1E500D2228BE8B38733ECDDF9FC831F560D4373182753484C222ECEF61972B",
+        "first-person": "6C19F8286E6D203B9DFBE55C860EC154DC67F58B33476A0EE102437F56399715",
+        "sunlight-staged": "CAF2326AB19680259FE7CE2CEE3745EF13389C4D901773A69A917E061D5C8715"
+      }
+    },
+    "touch3": {
+      "verified": [
+        "PRINT TOUCH VERIFIED",
+        "PRINT SWITCH VERIFIED",
+        "WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2"
+      ],
+      "checks": 11,
+      "sample": [
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=56 arms=2 prop=9 defaults=0 overrides=1470 grade=1 errors=0",
+        "PRINT surfaces expected=0 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=56 arms=2 prop=9 defaults=233 overrides=1237 grade=0 errors=0",
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=56 arms=2 prop=9 defaults=0 overrides=1470 grade=1 errors=0"
+      ],
+      "frames_sha256": {
+        "original": "D523D9F575651899F8A969CA134D0789066DCB0014FC561AEE5887F67FC24A7A",
+        "print": "EF09719DB1C897BE4BA08A876E8B01E026CC49FFFB1FEBE7165A84C32E7789DA",
+        "first-person": "07119BDA18D18555FC05075D816FF7498D43D62135CCB039A28A9ED244AA1203",
+        "sunlight-staged": "AF9706B1D33CFB209D91EEF896EB3908D8447110F3DAF1A46B5F7E3DF3553AD2"
+      }
+    },
+    "touchOnly": {
+      "verified": [
+        "PRINT TOUCH VERIFIED",
+        "PRINT SWITCH VERIFIED",
+        "WARDROBE passed=1 choices=3 previews=3 litShadowMeshes=8 mask=7 selected=2"
+      ],
+      "checks": 11,
+      "sample": [
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=55 arms=2 prop=9 defaults=0 overrides=1469 grade=0 errors=0",
+        "PRINT surfaces expected=0 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=55 arms=2 prop=9 defaults=232 overrides=1237 grade=0 errors=0",
+        "PRINT surfaces expected=1 seats=8 static=1066 ism=308 procedural=29 creek=1 village=1 body=55 arms=2 prop=9 defaults=0 overrides=1469 grade=0 errors=0"
+      ],
+      "frames_sha256": {
+        "original": "8387D05492ACB5AE23E18C9F0A3394BDEC0FBBF7E3E76DCFFB800EFA6AC7D209",
+        "print": "B21795B4AC11636F37742D2D745E45CC99919F5E2CFA3426F714200D1EFD17BA",
+        "first-person": "446B15820B791B5E875804947458398AD0D966A7F9843D64B532E6BCF5E505EF",
+        "sunlight-staged": "BD0274D17D0E8C6C34BDF8B93D2885A058E93C4AE242F4C048B3054B46067B4F"
+      }
+    }
+  },
+  "gameplay": {
+    "Match2": "PASS Match",
+    "direct": "PASS Rooms | standalone Host/Join (direct) | waiting without bots | host seat 0 | visitor start denied and switched twice | distinct replicated appearances | manual start 2+6 | Leave to lobby | refill 1+7",
+    "discover": "PASS Rooms | standalone Host/Join (Nearby 127.0.0.1:17965 before Join) | waiting without bots | host seat 0 | visitor start denied and switched twice | distinct replicated appearances | manual start 2+6 | Leave to lobby | refill 1+7",
+    "Full2": "PASS FullRoom | 8 unique human seats in waiting and Live | stable >=2s | host start | 0 bots | 8 clean exits",
+    "Ready1": "PASS Network",
+    "Ready2": "PASS Network",
+    "Ready3": "PASS Network",
+    "Ready4": "PASS Network"
+  },
+  "gameplay_scope": "Match2, direct, discover and Full2 on distributed Windows code. Ready1-4 on diagnostic rebuild after waiting for acknowledged pawn and input. Loopback only.",
+  "render_scope": "finalPC extracted Windows package. study editor duplicate with finishing grade disabled. touch3 and touchOnly Windows ES3.1 preview with touch events, latter without finishing grade. Staged poses are lighting probes.",
+  "limits": [
+    "No physical Android or iOS run.",
+    "No multi-device or internet load test.",
+    "Earlier cold previews showed a gray canopy or temporary wall artifacts. Warm recaptures were clear. A mobile-preview tree crown remains sparse."
+  ]
+}

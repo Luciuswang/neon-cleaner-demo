@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261215T085510Z-690720275a",
+  "task_id": "river-print-surface-20261215",
+  "timestamp_utc": "2026-12-15T08:55:10.132850+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "feat: move RiverPrint to reversible UE surface materials with editable studies and verified private builds",
+  "commit_shas": [
+    "3f0f9b6aa71ccebcc7917c48efc78af7a80a10ca"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

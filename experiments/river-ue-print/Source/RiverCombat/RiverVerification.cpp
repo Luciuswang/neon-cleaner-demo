@@ -5,6 +5,9 @@
 #include "RiverStyle.h"
 #include "RiverBrain.h"
 #include "Materials/MaterialInterface.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PostProcessComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Engine/Engine.h"
@@ -15,9 +18,122 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "ProceduralMeshComponent.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRiverCheck, Log, All);
 void TickRiverFeedbackCheck(UWorld*, ARiverState*, ARiverController*, ARiverFighter*);
+
+// Read back live slots independently of the switch traversal. A missing binding,
+// the wrong costume's MI, or a default replaced by a persistent override must fail.
+struct FRiverStyleProbe
+{
+    static bool Verify(UWorld* World, ARiverFighter* Local, bool bPrint, int32 Seats)
+    {
+        const auto* Style = World->GetSubsystem<URiverStyleSubsystem>();
+        if (!Style || !Style->bReady) return false;
+        const bool bSurfaceOnly = FParse::Param(FCommandLine::Get(), TEXT("RiverSurfaceOnly"));
+        const bool bLayer = IsValid(Style->Layer);
+        const bool bGrade = bLayer && Style->Layer->bEnabled;
+        int32 Errors = 0, Static = 0, Instanced = 0, Procedural = 0;
+        int32 Bodies = 0, Arms = 0, Props = 0, Fighters = 0;
+        int32 Defaults = 0, Overrides = 0;
+        bool bCreek = false, bVillage = false;
+        if (Style->bMappingError || Style->IsPrint() != bPrint || (bSurfaceOnly && bLayer)
+            || (bLayer && bGrade != bPrint)) ++Errors;
+
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            auto* Fighter = Cast<ARiverFighter>(*It);
+            const bool bFirstPerson = Fighter && Fighter == Local && Seats > 1;
+            bool bBody = false, bHeld = false, bSleeves = false, bViewProp = false;
+            TInlineComponentArray<UMeshComponent*> Parts;
+            It->GetComponents(Parts);
+            for (auto* Mesh : Parts)
+            {
+                if (!IsValid(Mesh)) continue;
+                const auto* Tracked = Style->Slots.Find(Mesh);
+                auto* Skel = Fighter ? Cast<USkeletalMeshComponent>(Mesh) : nullptr;
+                const auto* Asset = Skel ? Skel->GetSkeletalMeshAsset() : nullptr;
+                const bool bIsBody = Fighter && Mesh == Fighter->GetMesh();
+                const bool bIsProp = Asset && Asset->GetFName() == TEXT("SKM_Rifle");
+                const int32 Count = Mesh->GetNumMaterials();
+                if (Skel && (!Asset || !Count || Skel->bRenderCustomDepth)) ++Errors;
+                if (Tracked && Tracked->Num() != Count) ++Errors;
+                for (int32 I = 0; I < Count; ++I)
+                {
+                    const auto* Actual = Mesh->GetMaterial(I);
+                    const auto* Slot = Tracked && Tracked->IsValidIndex(I) ? &(*Tracked)[I] : nullptr;
+                    const auto* Pair = Slot ? Slot->Pair : nullptr;
+                    const FString Path = GetPathNameSafe(Actual);
+                    if (!Pair)
+                    {
+                        if (Skel || Style->ByPath.Contains(Path))
+                        {
+                            if (++Errors <= 6) UE_LOG(LogRiverCheck, Error,
+                                TEXT("PRINT unbound mesh=%s slot=%d actual=%s"), *Mesh->GetPathName(), I, *Path);
+                        }
+                        continue;
+                    }
+                    const auto* Override = Mesh->OverrideMaterials.IsValidIndex(I) ? Mesh->OverrideMaterials[I].Get() : nullptr;
+                    const TCHAR* Expected = bPrint ? Pair->Print : Pair->Original;
+                    const bool bOverride = bPrint || Slot->bOriginalOverride;
+                    if (Path != Expected || (bOverride ? (!Override || Override != Actual) : Override != nullptr))
+                    {
+                        if (++Errors <= 6) UE_LOG(LogRiverCheck, Error,
+                            TEXT("PRINT wrong slot mesh=%s slot=%d expected=%s actual=%s override=%d wantOverride=%d"),
+                            *Mesh->GetPathName(), I, Expected, *Path, Override != nullptr, bOverride);
+                    }
+                    if (Override) ++Overrides;
+                    else ++Defaults;
+                    if (Skel)
+                    {
+                        // Use the skeletal asset as a second source of truth, including
+                        // identically named MI_P01 etc. under different roster folders.
+                        const auto* Source = Asset && Asset->GetMaterials().IsValidIndex(I)
+                            ? Asset->GetMaterials()[I].MaterialInterface.Get() : nullptr;
+                        if (!Source || Source->GetPathName() != Pair->Original || Slot->bOriginalOverride) ++Errors;
+                        if (bIsBody) { ++Bodies; bBody = Asset == RiverRoster::Mesh(Fighter->Appearance); }
+                        else if (bIsProp)
+                        {
+                            ++Props;
+                            if (Skel->bOnlyOwnerSee) bViewProp = true;
+                            else bHeld = true;
+                        }
+                        else
+                        {
+                            ++Arms;
+                            bSleeves = Asset && Skel->bOnlyOwnerSee &&
+                                Asset->GetName() == FString::Printf(TEXT("SK_V%02d"), Fighter->Appearance + 1);
+                        }
+                    }
+                    else if (Mesh->IsA<UProceduralMeshComponent>())
+                    {
+                        ++Procedural;
+                        bCreek |= It->ActorHasTag(TEXT("AW_LiveCreek"));
+                        bVillage |= It->ActorHasTag(TEXT("AV_VillageFinish"));
+                    }
+                    else if (Mesh->IsA<UInstancedStaticMeshComponent>()) ++Instanced;
+                    else if (Mesh->IsA<UStaticMeshComponent>()) ++Static;
+                }
+            }
+            if (Fighter)
+            {
+                ++Fighters;
+                if (!Fighter->IsAlive() || !bBody || !bHeld || (bFirstPerson && (!bSleeves || !bViewProp)))
+                {
+                    ++Errors;
+                    UE_LOG(LogRiverCheck, Error, TEXT("PRINT missing parts seat=%d body=%d held=%d sleeves=%d viewProp=%d"),
+                        Fighter->Seat, bBody, bHeld, bSleeves, bViewProp);
+                }
+            }
+        }
+        if (Fighters != Seats || !Static || !Instanced || !Procedural || !bCreek || !bVillage ||
+            !Bodies || !Props || (Seats > 1 && !Arms)) ++Errors;
+        UE_LOG(LogRiverCheck, Display, TEXT("PRINT surfaces expected=%d seats=%d static=%d ism=%d procedural=%d creek=%d village=%d body=%d arms=%d prop=%d defaults=%d overrides=%d grade=%d errors=%d"),
+            bPrint, Fighters, Static, Instanced, Procedural, bCreek, bVillage, Bodies, Arms, Props, Defaults, Overrides, bGrade, Errors);
+        return Errors == 0;
+    }
+};
 
 // Only enabled by -RiverCheck in a headless game. The staged feedback reel
 // and wardrobe light study reposition actors. Normal match/network probes leave bot decisions,
@@ -122,7 +238,10 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
                 if (!Material || !Material->GetShadingModels().HasShadingModel(MSM_DefaultLit)) return false;
             return true;
         };
-        if (FParse::Param(Cmd,TEXT("RiverToggleCheck")))
+        static const bool bSwitch = FParse::Param(Cmd,TEXT("RiverToggleCheck"));
+        static int32 Checks = 0;
+        static bool bCostumesOk = true;
+        if (bSwitch)
         {
             // Exercise the real local input path twice at the lobby, twice with all seats.
 #if WITH_EDITOR
@@ -152,20 +271,22 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
                 if (Step==12 || Step==28) Key(EKeys::F6,true);
                 if (Step==13 || Step==29) Key(EKeys::F6,false);
             }
-            static int32 Checks=0, Warm=-1;
+            static int32 Warm=-1;
             auto Verify=[&](bool Expected,int32 Seats)
             {
-                bool Ok=FRiverStyle::IsPrint(World)==Expected && N==Seats;
-                for (auto* P:Players)
-                    if (P && (P->GetMesh()->bRenderCustomDepth!=Expected || !P->IsAlive())) Ok=false;
+                const bool Ok = FRiverStyleProbe::Verify(World, Local, Expected, Seats) && N == Seats;
                 if (Ok) ++Checks;
                 UE_LOG(LogRiverCheck,Display,TEXT("PRINT verify=%d expected=%d seats=%d"),Ok,Expected,N);
             };
+            if (Step==8) Verify(true,1);
             if (Step==20) Verify(false,1);
             if (Step==38) Verify(true,1);
             if (Match->Phase==ERiverPhase::Warmup && Mask==255)
             {
                 ++Warm;
+                // Check late-spawned bodies and the view model before any toggle
+                // can hide a missing appearance/spawn hook by rescanning the world.
+                if (Warm==10) Verify(true,8);
 #if WITH_EDITOR
                 if (bTap)
                 {
@@ -173,7 +294,7 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
                     TouchButton(ERiverAction::Style,Warm-20);
                     TouchButton(ERiverAction::Style,Warm-52);
                     TouchButton(ERiverAction::Back,Warm-75);
-                    if (Warm==88 && !PC->Lobby.BlocksPlay() && Checks==4) UE_LOG(LogRiverCheck,Display,TEXT("PRINT TOUCH VERIFIED"));
+                    if (Warm==88 && !PC->Lobby.BlocksPlay() && Checks==6) UE_LOG(LogRiverCheck,Display,TEXT("PRINT TOUCH VERIFIED"));
                 }
                 else
 #endif
@@ -185,7 +306,6 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
                 {
                     Verify(Warm==70,8);
                     FScreenshotRequest::RequestScreenshot(FPaths::Combine(FrameDir,Warm==70 ? TEXT("print.png") : TEXT("original.png")),false,false,false);
-                    if (Warm==70 && Checks==4) UE_LOG(LogRiverCheck,Display,TEXT("PRINT SWITCH VERIFIED"));
                 }
             }
         }
@@ -196,6 +316,7 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
             if (Index > 0 && Age < 2) Key(Index == 2 ? EKeys::Three : EKeys::D, Age == 0);
             if (Age == 45 && Match->Phase == ERiverPhase::Waiting && Valid(Local, Index))
             {
+                if (bSwitch && Index > 0) bCostumesOk &= FRiverStyleProbe::Verify(World, Local, true, 1);
                 const FString File = FString::Printf(TEXT("avatar-%02d.png"), Index + 1);
                 FScreenshotRequest::RequestScreenshot(FPaths::Combine(FrameDir,File),false,false,false);
                 ++Captured;
@@ -242,6 +363,7 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
             if (Hold == 0) Local->Appearance = HandIndex;
             if (++Hold == 18)
             {
+                if (bSwitch) bCostumesOk &= FRiverStyleProbe::Verify(World, Local, true, 8);
                 const FString File = FString::Printf(TEXT("sleeve-staged-%02d.png"), HandIndex + 1);
                 FScreenshotRequest::RequestScreenshot(FPaths::Combine(FrameDir,File),false,false,false);
                 ++HandIndex;
@@ -257,7 +379,9 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
                 Unique |= 1 << P->Appearance;
             }
             const bool Success = Retained && Available > 0 && Available == Captured && Frame == (Available >= 3 ? 3 : 1) && Validated == 8
-                && Humans == 1 && Unique == (1 << Available) - 1 && Local->Appearance == Available - 1;
+                && Humans == 1 && Unique == (1 << Available) - 1 && Local->Appearance == Available - 1
+                && (!bSwitch || (Checks == 6 && bCostumesOk && Available >= 3 && HandIndex == Available));
+            if (bSwitch && Success) UE_LOG(LogRiverCheck,Display,TEXT("PRINT SWITCH VERIFIED"));
             UE_LOG(LogRiverCheck, Display, TEXT("WARDROBE passed=%d choices=%d previews=%d litShadowMeshes=%d mask=%d selected=%d"),
                 Success, Available, Captured, Validated, Unique, Local->Appearance);
             FPlatformMisc::RequestExit(false);
@@ -268,8 +392,14 @@ void TickRiverVerification(UWorld* World, ELevelTick TickType, float DeltaSecond
     if (Remote && Match->AvailableAppearances() > 1)
     {
         static int32 Changed = 0;
-        if (PeerTime > .45f && Changed < 2 && Match->Phase==ERiverPhase::Waiting)
+        // The replicated pawn can arrive before ClientRestart confirms possession.
+        // Wait for the same input readiness as PlayerTick and the room test. Keep
+        // the host deadline and both peers' exact appearance assertions unchanged.
+        const bool bCanSelect = Local->GetController() == PC && PC->PlayerInput &&
+            (PC->HasAuthority() || PC->AcknowledgedPawn == Local);
+        if (PeerTime > .45f && bCanSelect && Changed < 2 && Match->Phase==ERiverPhase::Waiting)
         {
+            if (!Changed) UE_LOG(LogRiverCheck,Display,TEXT("ROSTER_INPUT ready=1 seat=%d t=%.3f"),Local->Seat,PeerTime);
             Key(Local->Seat==0 ? EKeys::Two : EKeys::One, Changed == 0);
             ++Changed;
         }

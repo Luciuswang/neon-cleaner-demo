@@ -1,0 +1,116 @@
+// Compiled in the surface domain. Each generated master contains only its own
+// section plus Common and Finish. Lighting, shadow maps and normals stay live.
+// @Sky
+float3 hdr = max(InkSource.rgb,0.0);
+float skyL = dot(hdr,float3(.2126,.7152,.0722));
+float cloud = smoothstep(8100.,9800.,skyL);
+float3 dye = lerp(float3(.365,.785,1.07),float3(1.04,.94,.76),cloud);
+float3 painted = lerp(hdr,dye*(skyL*1.38+1250.),.82);
+float ramp = saturate(skyL/34000.)*max(3.,InkSteps);
+float band = (floor(ramp)+smoothstep(.32,.68,frac(ramp)))/max(.5,ramp);
+painted *= lerp(1.,clamp(band,.87,1.08),.62);
+return lerp(hdr,lerp(skyL.xxx,painted,InkChroma)*InkTint.rgb,saturate(InkMix));
+// @Common
+float3 src = saturate(InkSource.rgb);
+float3 nrm = normalize(InkNormal.xyz);
+float3 vdir = normalize(InkView.xyz);
+float sun = dot(nrm,normalize(InkKey.xyz));
+float keyLit = smoothstep(.065,.185,sun);
+float sunlit = smoothstep(.53,.65,sun);
+float side = 1.-saturate(abs(dot(nrm,vdir)));
+float3 weights = float3(.25,.66,.09);
+float luma = max(.001,dot(src,weights));
+float num = max(InkSteps*.77,3.);
+float grad = sqrt(luma)*num;
+float ramp = (floor(grad)+smoothstep(.428,.572,frac(grad)))/num;
+float value = lerp(luma,ramp*ramp,.91);
+float3 dye = lerp(luma.xxx,src,InkChroma)*clamp(value/luma,.43,1.55);
+float3 shade = lerp(float3(.54,.66,1.14),float3(1.06,1.01,.9),keyLit);
+shade += sunlit*float3(.079,.068,.024);
+float3 plate = dye*shade + float3(.006,.009,.021)*(1.-keyLit);
+float press = 0.;
+// @Character
+// UV registration keeps strokes attached to the skinned surface.
+float2 uv = InkUV.xy;
+float facing = smoothstep(.28,.49,side)*(1.-smoothstep(.81,.90,side));
+float skinMask = smoothstep(.035,.21,src.r-src.b)*smoothstep(.01,.09,src.r-src.g);
+float cloth = 1.-skinMask;
+float shadowCut = 1.-smoothstep(.02,.14,sun);
+plate *= lerp(float3(1.,1.,1.),float3(1.09,1.01,.95),skinMask);
+plate *= lerp(1.,.78,shadowCut);
+plate += float3(.006,.009,.027)*cloth*shadowCut;
+float contour = smoothstep(.73,.89,side);
+plate = lerp(plate,float3(.009,.013,.035),contour*.65);
+plate += InkRim * facing * (.22+.78*keyLit) * float3(.072,.089,.118);
+plate = plate/(1.+max(plate-.32,0.)*.95);
+float lay = dot(uv,float2(41.,89.));
+press = (1.-smoothstep(.09,.25,abs(frac(lay)-.5))) * (1.-smoothstep(.14,.49,fwidth(lay))) * shadowCut * (.5+.5*cloth);
+// @Hardware
+float bevel = smoothstep(.52,.69,side)*(1.-smoothstep(.78,.93,side));
+plate = lerp(plate,float3(.027,.048,.107)+value*float3(.55,.64,.76),.37);
+plate *= .85+.15*sunlit;
+plate += bevel*InkRim*float3(.072,.1,.134);
+press = smoothstep(.76,.94,side);
+// @Stone
+float3 p = InkPos.xyz;
+float bed = dot(p,float3(.025,.017,.094))+.075*sin(.21*p.y+.12*p.z);
+float ledge = smoothstep(.18,.23,nrm.z)+smoothstep(.61,.68,nrm.z);
+plate = lerp(plate,value*float3(1.08,.91,.75)*shade,.33);
+plate *= .86+.096*ledge;
+plate += float3(.037,.031,.024)*smoothstep(.68,.83,nrm.z)*keyLit;
+press = (1.-smoothstep(.055,.17,abs(frac(bed)-.5)))*(1.-smoothstep(.20,.48,fwidth(bed)))*(.96-.54*sunlit);
+press += .6*smoothstep(.64,.93,side);
+// @Timber
+float3 p = InkPos.xyz;
+float grain = p.z*.125+dot(p.xy,float2(.013,.016))+.25*sin(p.x*.055+p.y*.054+sin(p.z*.34));
+plate = lerp(plate,shade*value*float3(1.23,.92,.74),.31);
+press = (1.-smoothstep(.065,.17,abs(frac(grain)-.5)))*(1.-smoothstep(.15,.48,fwidth(grain)));
+press += .52*smoothstep(.69,.91,side);
+// @Masonry
+float3 p = InkPos.xyz;
+float stroke = dot(p,float3(.092,.078,.146))+.105*sin(p.x*.29+p.y*.16);
+float fired = smoothstep(.015,.11,src.r-src.b);
+plate = lerp(plate,shade*float3(1.36,.79,.56)*value,.19+.28*fired);
+plate += float3(.012,.009,.007)*sunlit;
+press = (1.-smoothstep(.05,.17,abs(frac(stroke)-.5)))*(1.-smoothstep(.19,.49,fwidth(stroke)))*(1.-.84*keyLit);
+press += .75*smoothstep(.69,.89,side);
+// @Canopy
+float up = smoothstep(.12,.47,nrm.z);
+float through = smoothstep(.48,.84,-sun);
+float green = smoothstep(-.008,.04,src.g-src.b);
+float3 leaf = lerp(float3(.22,.67,.68),float3(.88,1.24,.47),.1+.32*keyLit+.29*up+.23*sunlit);
+plate = lerp(plate,leaf*value*shade,.46+.29*green);
+plate += through*InkRim*float3(.033,.041,.007);
+plate += float3(.009,.019,.024)*(1.-keyLit);
+press = .52*smoothstep(.59,.91,side);
+// @Ground
+float3 p = InkPos.xyz;
+float track = dot(p.xy,float2(.087,.033))+.25*sin(dot(p.xy,float2(.07,.045)));
+plate = lerp(plate,shade*value*float3(1.14,.98,.82),.19);
+press = (1.-smoothstep(.04,.126,abs(frac(track)-.5)))*(1.-smoothstep(.14,.47,fwidth(track)))*.6;
+// @Water
+// The original animated normal and displacement drive the glint bands.
+float slope = dot(nrm.xy,float2(.76,.65));
+float flow = smoothstep(.017,.042,slope);
+float glint = smoothstep(.061,.081,slope)*smoothstep(.14,.7,side);
+plate = lerp(plate,float3(.034,.153,.168)+float3(.28,.33,.26)*value,.65);
+plate += flow*float3(.032,.068,.072)+InkRim*glint*float3(.44,.47,.36);
+press = .64*smoothstep(.035,.071,-slope);
+// @Foam
+plate = lerp(plate,float3(.78,.82,.7),.61);
+// @Finish
+plate *= 1.-saturate(press)*saturate(InkCut*1.55);
+return lerp(src,saturate(plate*InkTint.rgb),saturate(InkMix));
+// @Bounce
+// Calibrated for this level's 78.4 klux sun. Simulate the cool second
+// printing plate where lit surfaces would otherwise lose their local ink.
+float3 base = max(InkAlbedo.rgb,0.);
+float brightness = dot(base,float3(.25,.66,.09));
+float angle = dot(InkNormal.xyz,normalize(InkKey.xyz));
+float lightStep = .16 + .49*smoothstep(.07,.16,angle) + .35*smoothstep(.58,.66,angle);
+float3 skyInk = lerp(float3(.51,.59,1.08),float3(1.04,.84,.56),lightStep);
+float3 fill = skyInk * (base*(.27+.54*lightStep)+float3(.053,.056,.086));
+float edge = 1.-saturate(abs(dot(InkNormal.xyz,InkView.xyz)));
+float rim = smoothstep(.50,.70,edge)*(1.-smoothstep(.75,.88,edge));
+fill += float3(.18,.19,.26)*rim*InkEdge;
+return OriginalGlow.rgb+fill*max(0.,InkFill)*saturate(MixAmt);

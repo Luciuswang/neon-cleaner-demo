@@ -5,6 +5,8 @@ param(
     [ValidateSet('Off','Baseline','Check','Sequence','Roster')][string]$CombatFX = 'Off',
     [switch]$RiverTouchPreview,
     [switch]$RiverMobilePreview,
+    [switch]$RiverSurfaceOnly,
+    [switch]$RiverStudy,
     [ValidateSet('Combat','Print','Original','Switch')][string]$RiverEdition='Combat',
     [string]$RiverPrintExe='',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
@@ -59,6 +61,14 @@ if ($View -eq 'RiverCombat') {
         if ($RiverEdition -eq 'Original') { $argv += '-RiverOriginal' }
         if ($RiverEdition -in 'Print','Switch') { $argv += '-RiverInk' }
         if ($RiverEdition -eq 'Switch') { $argv += '-RiverToggleCheck' }
+        if ($RiverStudy) {
+            if ($RiverPrintExe -or $RiverEdition -eq 'Combat') {throw 'The print study level is editor-only'}
+            $argv[1]='/Game/RiverStudies/L_RiverVillage_Print'
+        }
+        if ($RiverSurfaceOnly) {
+            if ($RiverEdition -notin 'Switch','Print') {throw 'Surface isolation requires Print or Switch'}
+            $argv += '-RiverSurfaceOnly'
+        }
         if ($RiverPrintExe) {
             $engine=(Resolve-Path -LiteralPath $RiverPrintExe).Path
             $argv=$argv[1..($argv.Count-1)]
@@ -76,6 +86,7 @@ if ($View -eq 'RiverCombat') {
                 !(Test-Path -LiteralPath (Join-Path $OutputDirectory 'first-person.png'))) {throw "Check roster evidence in $OutputDirectory"}
             if ($RiverEdition -in 'Print','Switch' -and $log -notmatch 'PRINT active=1') {throw 'Print shader disabled'}
             if ($RiverEdition -eq 'Original' -and $log -notmatch 'PRINT active=0') {throw 'Original not selected'}
+            if ($RiverSurfaceOnly -and ($log -notmatch 'PRINT active=1 .*grade=0 meshes=[1-9]\d* .*mappingError=0' -or $log -match 'grade=1')) {throw 'Cannot prove surface-only rendering'}
             if ($RiverEdition -eq 'Switch' -and ($log -notmatch 'PRINT active=0 parts=[1-9]\d* localChange=1' -or $log -notmatch 'PRINT active=1 parts=[1-9]\d* localChange=1' -or $log -notmatch 'PRINT SWITCH VERIFIED')) {throw 'Style hotkey regression'}
             if ($RiverMobilePreview -and $RiverEdition -eq 'Switch' -and $log -notmatch 'PRINT TOUCH VERIFIED') {throw 'Touch input regression'}
             Write-Output $gate.Value

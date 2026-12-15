@@ -57,7 +57,6 @@ USkeletalMeshComponent* AddMesh(ARiverFighter* Owner, USkeletalMesh* Asset,
 {
     auto* Mesh = NewObject<USkeletalMeshComponent>(Owner);
     Cosmetic(Mesh);
-    Mesh->SetRenderCustomDepth(FRiverStyle::IsPrint(Owner->GetWorld()));
     Mesh->SetupAttachment(Parent, Socket);
     Mesh->SetOnlyOwnerSee(bFirstPerson);
     Mesh->SetOwnerNoSee(!bFirstPerson);
@@ -67,6 +66,7 @@ USkeletalMeshComponent* AddMesh(ARiverFighter* Owner, USkeletalMesh* Asset,
         : EFirstPersonPrimitiveType::WorldSpaceRepresentation);
     Mesh->SetDisablePostProcessBlueprint(true);
     Mesh->SetSkeletalMesh(Asset);
+    if (auto* Style = Owner->GetWorld()->GetSubsystem<URiverStyleSubsystem>()) Style->ApplyMesh(Mesh);
     Mesh->RegisterComponent();
     return Mesh;
 }
@@ -284,7 +284,6 @@ void URiverLook::BeginPlay()
     Fighter = OwnerPawn;
     USkeletalMeshComponent* Body = Fighter->GetMesh();
     Cosmetic(Body);
-    Body->SetRenderCustomDepth(FRiverStyle::IsPrint(GetWorld()));
     Body->bCastDynamicShadow = true;
     Body->SetCastShadow(true);
     Body->SetOwnerNoSee(true);
@@ -321,8 +320,11 @@ void URiverLook::SetSeatAppearance()
         Held->DestroyComponent();
         Held = nullptr;
     }
-    Body->EmptyOverrideMaterials();
+    // Retire the previous costume's overrides only when the underlying mesh
+    // actually changes. Seat changes can reuse the same body.
+    if (Body->GetSkeletalMeshAsset() != Model) Body->EmptyOverrideMaterials();
     Body->SetSkeletalMesh(Model);
+    if (auto* Style = GetWorld()->GetSubsystem<URiverStyleSubsystem>()) Style->ApplyMesh(Body);
     Body->SetPhysicsAsset(bRosterMesh ? MannequinPhysics.Get() : nullptr);
     const FGripBinding Right = ResolveGrip(*Body, Manny.Get(), GripSocket);
     GripOffset = Right.Offset;
@@ -673,6 +675,7 @@ void URiverLook::RestoreBody()
     bMoving = bJog = false;
     HitLeft = Kick = ReloadDuration = Bob = Stride = 0.f;
     Current = nullptr;
+    if (auto* Style = GetWorld()->GetSubsystem<URiverStyleSubsystem>()) Style->ApplyActor(Fighter);
 }
 
 void URiverLook::GroundBody()

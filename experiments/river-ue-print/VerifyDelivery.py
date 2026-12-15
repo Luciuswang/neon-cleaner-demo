@@ -10,6 +10,12 @@ android = platform == 'Android'
 assert platform in ('Android','Win64')
 stage, osname = ('Android_ASTC','Android') if android else ('Windows','Win64')
 manifest = (project/'Saved/StagedBuilds'/stage/f'Manifest_UFSFiles_{osname}.txt').read_text(encoding='utf-8-sig').replace(chr(92), '/')
+surfaces = list((project/'Content/RiverPrint/Surfaces').rglob('*.uasset'))
+assert surfaces and len(surfaces) >= 101, 'Missing generated material library'
+for surface in surfaces:
+    item = surface.relative_to(project/'Content').as_posix()
+    assert item in manifest, 'Missing cooked surface '+item
+assert 'RiverStudies/L_RiverVillage_Print.umap' not in manifest, 'Do not ship editor-only duplicate geometry'
 for item in ['RiverPrint/M_Woodcut.uasset','RiverAstra/L_RiverVillage_Astra.umap'] + [f'LocalRoster/SK_{x}0{i}.uasset' for x in 'RV' for i in (1,2,3)]:
     assert item in manifest, item
 if android:
@@ -41,4 +47,4 @@ else:
 h=hashlib.sha256()
 with dest.open('rb') as f:
     while (block:=f.read(2**20)): h.update(block)
-print('PASS',dest.name,dest.stat().st_size,h.hexdigest(),'Woodcut + map + 3 bodies + 3 arms + containers + CRC')
+print('PASS',dest.name,dest.stat().st_size,h.hexdigest(),len(surfaces),'surface assets + grade + map + 3 bodies + 3 arms + containers + CRC')

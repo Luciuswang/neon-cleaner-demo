@@ -1059,3 +1059,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## Riverfall Print · 2026-12-15
 
 [双画风工程](../experiments/river-ue-print/README.md)和[任务及验收](tasks/river-ue-print-20261215.md)独立于原生对战工程。Windows 下载包解压、独立运行、切换、单人完整比赛和八进程房间通过。Android 包和移动预览触摸切换检查通过，待真机。旧素材库有既有差异，未处理。两版共用的 534 个素材逐项校验一致。下一步用同版本真实手机和 PC 互换房主，复核高光和植被。
+
+## Riverfall Print 表面材质版 · 2026-12-15
+
+[重构与验收](tasks/river-print-surface-20261215.md)和[美术编辑手册](../experiments/river-ue-print/README.md)。运行时按 101 组映射切换实际材质。编辑器默认打开 RiverStudies 内的预览副本，运行包继续加载原图，534 份共享文件校验一致。Windows 包整场、直连、发现、八进程和离屏切换通过。Android 包及 ES3.1 预览通过，真机和跨设备待验。旧私有素材库保留已有差异，本轮不覆盖。下一步验证 Android 冷启动、树冠和跨端局域网。

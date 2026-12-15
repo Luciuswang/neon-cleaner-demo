@@ -1,72 +1,8 @@
-// Riverfall screen print. After the film curve, ahead of HUD composition.
-// Only use scene textures available on both ES3.1 and SM6. Centimeters.
-float z = EyeZ.r;
-float fz = FigureZ.r;
-float figure = (fz > 0 && fz < 30000 && abs(fz-z) < max(1.0,z*.001)) ? 1.0 : 0.0;
+// Optional final paper white and black point. No posterisation, texture
+// generation, selective hues, synthetic contours or neighbour samples.
+// All primary artistic decisions live in SurfacePrint.ush on the meshes.
 float3 c = saturate(Paper.rgb);
-float2 px = Parameters.SvPosition.xy;
-float3 lum = float3(.262,.654,.084);
-float l = dot(c,lum);
-float3 sum = c*1.4;
-float w = 1.4;
-float silhouette = 0.0;
-// Edge-aware simplification for large ink shapes. Avoid halos on silhouettes.
-#if SHADING_PATH_MOBILE
-const int samples = 4;
-const float radius = 1.25;
-#else
-const int samples = 8;
-const float radius = 1.55;
-#endif
-const float2 taps[8] = { float2(1,0),float2(0,1),float2(-1,0),float2(0,-1),
-  float2(1.55,1.55),float2(-1.55,1.55),float2(1.55,-1.55),float2(-1.55,-1.55) };
-[unroll] for (int i=0;i<samples;++i) {
-    float3 adj = SceneTextureFetchFunc(Parameters,14,taps[i]*radius).rgb;
-    float d = abs(l - dot(adj,lum));
-    float weight = 1.-smoothstep(.045,.185,d);
-    sum += adj*weight;
-    w += weight;
-    if(i<4) silhouette = max(silhouette,d);
-}
-c = lerp(sum/w,c,0.37+figure*.12);
-l=dot(c,lum);
-float3 chroma=c-l;
-float leaf=smoothstep(.003,.1,c.g-c.b)*smoothstep(-.085,.04,c.g-c.r);
-float clay=smoothstep(.016,.14,c.r-c.g);
-float sky=smoothstep(22000.,35000.,z);
-float distant=smoothstep(3200.,14500.,z);
-float day=smoothstep(.32,.78,l);
-float shade=1.-smoothstep(.22,.5,l);
-// Deliberate discontinuities softened over a narrow band to keep movement stable.
-float inkL=saturate(l*1.05+.028);
-float steps=inkL*7.;
-float block=(floor(steps)+smoothstep(.426,.574,frac(steps)))/7.;
-float value=lerp(inkL,block,.72);
-float3 pigment=lerp(float3(.22,.211,.35),float3(.87,.752,.59),day);
-float3 land=value.xxx+chroma*1.22;
-land=lerp(land,pigment,.22);
-land+=float3(-.033,.023,.012)*leaf + leaf*day*float3(.02,.022,-.053);
-land+=float3(.074,-.018,-.03)*clay;
-land+=shade*float3(.012,-.005,.036);
-land=lerp(land,float3(.322,.551,.625),.43*distant);
-float3 cloud=lerp(float3(.54,.725,.835),float3(.985,.934,.854),smoothstep(.743,.78,l));
-land=lerp(land,cloud,sky*.86);
-// Denser indigo blacks, more chroma and deliberate light steps on all characters.
-float skin = smoothstep(.006,.09,c.r-c.b) * smoothstep(.00,.08,c.r-c.g);
-float fabric = (1.-smoothstep(.018,.08,max(abs(c.g-c.b),abs(c.r-c.b))))*smoothstep(.13,.34,l);
-float v=saturate(.008+1.16*l+.112*skin+.101*fabric);
-float tier=v*6.;
-v=lerp(v,(floor(tier)+smoothstep(.3,.7,frac(tier)))/6.,.72);
-float3 hero=v.xxx+chroma*1.60+lerp(float3(.049,.043,.113),float3(.067,.011,-.039),day);
-hero+=float3(.012,.01,.044)*smoothstep(0.,.16,c.b-c.r);
-hero += skin*float3(.14,.018,-.068)+fabric*float3(.055,.036,-.036);
-float3 paint=lerp(land,hero,figure);
-float inkEdge=smoothstep(.15,.40,silhouette)*(.125+.17*figure)*(1.-sky);
-paint=lerp(paint,float3(.069,.06,.124),inkEdge);
-// Fixed print screen, no frame-varying dither.
-float phase = dot(px,float2(.82,.573))*.204;
-float hatch = smoothstep(.60,.986,cos(6.283185*phase));
-float grain=frac(52.982*frac(dot(px,float2(.06711056,.00583715))))-.5;
-float shadowPlate = 1.-smoothstep(.15,.36,l);
-paint*=1.-hatch*shadowPlate*(.14+.096*figure)*(1.-sky)*(1.-distant*.85);
-return saturate(paint + grain*.016);
+float y = dot(c,float3(.25,.66,.09));
+float3 white = float3(1.006,.995,.976);
+float3 black = float3(.011,.013,.025);
+return saturate(lerp(c, c*white + black*(1.-y)*(1.-y), .73));
