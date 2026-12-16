@@ -14,6 +14,27 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
+    },
+    "linxia-film-ride-20261216": {
+      "base_commit": "c12f0d11c30cce4c0747fcfa35d23df28574cdb7",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-16T15:37:05.396384+00:00",
+      "owner": "c96f47c9-7bc2-4e2d-a416-fda623ab8163",
+      "scopes": [
+        "ue/NeonCleanerUE/Source/NeonCleanerUE",
+        "ue/NeonCleanerUE/Content/MetaHumans",
+        "ue/NeonCleanerUE/Content/LinxiaChase/Imported",
+        "ue/NeonCleanerUE/Config/DefaultEngine.ini",
+        "ue/Render-NeonOffscreen.ps1",
+        "ue/scripts",
+        "tools/assets",
+        "docs/tasks/linxia-film-ride-20261216.md",
+        "docs/qa/linxia-film-ride-20261216",
+        "docs/handoff.md",
+        "docs/worklog"
+      ],
+      "task_id": "linxia-film-ride-20261216",
+      "updated_at": "2026-12-16T07:37:05.396384+00:00"
     }
   },
   "schema": 1
