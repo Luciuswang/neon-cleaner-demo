@@ -14,21 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "river-gameplay-astra-20261217": {
-      "base_commit": "c92c6fef7e9c02bd2bf5526528767cc3b0186999",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-17T11:11:29.985977+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        "AGENTS.md",
-        "docs/handoff.md",
-        "docs/sprint-2026-08-24.md",
-        "docs/tasks/river-gameplay-astra-20261217.md",
-        "docs/worklog/river-gameplay-astra-20261217.json"
-      ],
-      "task_id": "river-gameplay-astra-20261217",
-      "updated_at": "2026-12-17T03:11:29.985977+00:00"
     }
   },
   "schema": 1
