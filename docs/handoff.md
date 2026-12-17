@@ -1066,3 +1066,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## Riverfall Print 表面材质版 · 2026-12-15
 
 [重构与验收](tasks/river-print-surface-20261215.md)和[美术编辑手册](../experiments/river-ue-print/README.md)。运行时按 101 组映射切换实际材质。编辑器默认打开 RiverStudies 内的预览副本，运行包继续加载原图，534 份共享文件校验一致。Windows 包整场、直连、发现、八进程和离屏切换通过。Android 包及 ES3.1 预览通过，真机和跨设备待验。旧私有素材库保留已有差异，本轮不覆盖。下一步验证 Android 冷启动、树冠和跨端局域网。
+
+## 河谷玩法评审 · 2026-12-17
+
+[双角色与验收](tasks/river-pitch-duel-20261217.md) · [《送我一程》计划](../experiments/river-ue-print/design/duel/plan.zh-CN.md)。独立提案和盲审后只批准 D4.1 双人验证。保留单命 4v4，双方主动确认，射手固定付 15 发。纸面检查通过，未改游戏或发布。下一步先测双人取消、绑定、实际落点与弱网，再决定是否进入八人局。
