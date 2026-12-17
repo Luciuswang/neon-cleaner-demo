@@ -14,26 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "linxia-breakwater-20261217": {
-      "base_commit": "72534476c0c56161a159e8522eb93f953de5e244",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-17T17:00:47.837534+00:00",
-      "owner": "c96f47c9-7bc2-4e2d-a416-fda623ab8163",
-      "scopes": [
-        ".codex/agents/linxia_producer.toml",
-        ".codex/agents/linxia_action_director.toml",
-        "ue/NeonCleanerUE/Source/NeonCleanerUE",
-        "ue/NeonCleanerUE/Content/MetaHumanWorkspace/LinXiaCG",
-        "ue/scripts/metahuman",
-        "ue/Render-NeonOffscreen.ps1",
-        "tools/assets/linxia",
-        "docs/tasks/linxia-breakwater-20261217.md",
-        "docs/qa/linxia-breakwater-20261217",
-        "docs/worklog"
-      ],
-      "task_id": "linxia-breakwater-20261217",
-      "updated_at": "2026-12-17T09:00:47.837534+00:00"
     }
   },
   "schema": 1
