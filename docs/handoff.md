@@ -1,7 +1,10 @@
 # Project Handoff
 
-Last updated: 2026-10-29
+Last updated: 2026-12-17
 
+## Riverfall · 2026-12-17
+
+按用户最新决定，本项目在各台电脑上直接使用 GPT-6.3 Astra，包括策划、制作、修改和委派审查。早期记录中的模型前置条件已撤销。见[项目规则](../AGENTS.md)和[河村玩法建议](tasks/river-gameplay-astra-20261217.md)。现有双画风客户端保持原样。
 
 ## Weighted leather jacket candidate - 2026-11-09
 
@@ -760,7 +763,7 @@ River stone-cover task complete: six local reference scan walls, exact rendered-
 
 ## Sync note - 2026-11-20T19:16:04.0372837+08:00
 
-Standing user model preference recorded in AGENTS.md: use Gateway claude-fable-5-2 first for production; Codex fallback only after explicit current exhausted-credit evidence, not timeout/auth/connection errors. Reference-house work is paused before implementation and no new Fable call occurred. Next: verify the Fable route and current response/usage, then resume bounded plan/review. Documentation-only checkpoint; runtime and private dependencies unchanged, dirty UE vault preserved, private transfer skipped. No new game QA or deployment.
+Historical reference-house checkpoint. Implementation was paused at the time. The routing prerequisite was superseded on 2026-12-17. Runtime and private dependencies were unchanged, and the existing private vault was preserved. No game QA or deployment at this checkpoint.
 
 ## Sync note - 2026-11-21T17:38:09.4470903+08:00
 

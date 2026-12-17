@@ -4,27 +4,14 @@
 
 每次完成有可试玩版本的项目任务并验证上线后，直接将手机可点开的公网试玩链接发到用户本人的 SeaTalk 私聊，无需再次询问。单人和 4v4 有独立入口时分别标注，并用一句话说明本次重点验收什么。不要用 localhost、仓库页或截图链接代替试玩入口。只有收到发送成功回执才报告已发送；若发送失败，说明情况并在对话里保留链接。
 
-## Model priority — standing user instruction, 2026-11-20
+## Project model — standing user instruction, 2026-12-17
 
-Use the user's Gateway route with the explicit model `claude-fable-5-2` first
-for project production, including planning, implementation, revisions and
-delegated review. Do not silently do the production in Codex while Fable has
-available credit. Keep any unavoidable Codex coordination minimal; this rule
-does not itself switch the current conversation's model or make coordination free.
-
-Codex may take over production ONLY after current provider evidence explicitly
-confirms that the Fable route's usable credit/budget is exhausted. Connection
-errors, timeouts, authentication failures, generic HTTP 429 responses, model
-unavailability or an unverified balance are NOT evidence of exhausted credit.
-In those cases, preserve work, diagnose the route without paid retry loops and
-report the blocker instead of substituting Codex. No automatic top-ups/purchases.
-
-Before claiming Fable produced work, retain a sanitized receipt of the requested
-model, returned model identifier, result and reported usage/cost. Distinguish
-Gateway-reported identity/billing from independently verified upstream billing.
-Historical Fable contributions do not establish that a new task used Fable.
-If exhausted-credit fallback is needed, explicitly identify the reason and the
-switch in the task record and user update. This preference applies across PCs.
+Use GPT-6.3 Astra (`gpt-6.3-astra`) directly for project planning, production,
+revisions, testing and delegated reviews across PCs. Select the available
+GPT-6.3 Astra entry on the current machine when delegating. This replaces
+all earlier model preferences in project notes. Skip legacy provider requests,
+authentication checks and balance checks. If Astra is unavailable, report
+the limitation without silently switching models. No automatic purchases.
 
 ## Locked-screen cinematic work - 2026-10-29
 
