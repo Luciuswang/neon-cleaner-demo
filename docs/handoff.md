@@ -1094,3 +1094,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## 林夏 V5 · 2026-12-18
 
 延续用户选定的 V4 全身图。按反馈降低紧身裤腰线，收窄立领，肤色调至白皙细腻，取消龙纹。改用断环与心电波形作为上臂图腾候选，寓意仍有生命信号。目视检查腰线、领口、肤色与纹身，设计待确认。独立私有快照 e2cdb2e9e2cb02d2a57805226eca96e5e4c63a11e3939765ffca35a693cb022b 的 payload/.local/linxia-v5/Full.png 已归档。
+
+## 林夏 V6 · 2026-12-18
+
+用户明确退回 V4，只微调裤腰与肤色。保留原宽领、龙纹与发辫。全身图为 1122×1402，局部模板比对 V4，腰带左右各下移 17 像素，带扣下移 18 像素，约半个带宽。目视检查通过，生成式细修仍有轻微纹理差异。待确认微调版。私有快照 cf610051b4b46f7e2452353f9e5cd351cc1c5f4993f42e557b45de3428113044 的 payload/.local/linxia-v6/Full.png 已归档。
