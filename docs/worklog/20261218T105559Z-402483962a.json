@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261218T105559Z-402483962a",
+  "task_id": "lx-sf-bay-20261218",
+  "timestamp_utc": "2026-12-18T10:55:59.613998+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: design postwar San Francisco and add a metric three-camera Blender scout",
+  "commit_shas": [
+    "8d1cb1770fcfb5bd8ab425e6193fd46318774bde"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
