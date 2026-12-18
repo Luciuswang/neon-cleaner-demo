@@ -14,6 +14,21 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
+    },
+    "lx-sf-sideyard-20261218": {
+      "base_commit": "1f8b93592a5c4ee814bb4c10e4463302fe4b1523",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-18T19:04:50.538087+00:00",
+      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
+      "scopes": [
+        "tools/sf_bay",
+        ".local/sf-sideyard",
+        "docs/tasks/lx-sf-sideyard-20261218.md",
+        "docs/handoff.md",
+        "docs/sprint-2026-08-24.md"
+      ],
+      "task_id": "lx-sf-sideyard-20261218",
+      "updated_at": "2026-12-18T11:04:50.538087+00:00"
     }
   },
   "schema": 1
