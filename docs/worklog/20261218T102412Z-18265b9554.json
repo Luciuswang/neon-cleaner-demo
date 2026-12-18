@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261218T102412Z-18265b9554",
+  "task_id": "lx-film-design-v5-20261218",
+  "timestamp_utc": "2026-12-18T10:24:12.290202+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: refine Lin Xia collar, waistline, complexion and pulse emblem",
+  "commit_shas": [
+    "817bbe8de37b3495d6021d9a550ca45d0ce0e0e9"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
