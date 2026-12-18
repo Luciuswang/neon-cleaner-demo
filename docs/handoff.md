@@ -1078,3 +1078,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## 林夏与旧金山 · 写实电影设定初稿 · 2026-12-18
 
 用户要求先确认人物和城市视觉。私有素材目录 `.local/private-sources/linxia-film-concepts-v1/` 中的 Lin-Xia.png 为露脸特写及全身服装，San-Francisco.png 为海湾坡顶远景。两图已目视检查，属于候选稿。场景背影多了背包与帽衫，未锁定跨镜服装。下一步先确认脸与硅基造物的造型。保持旧 UE 参考和影片验收状态不变。
+
+## 林夏 V2 · 2026-12-18
+
+根据用户机车参考制作 22 岁成年骑手候选造型。高马尾、玫红挑染、龙纹与耳边通讯器。已目视检查人物设定和车库竖幅，脸与穿搭接近，纹身细节待统一。私有快照 18e522ecbf50a2d955f854008303b89ae3f0461ad4092acb9159060bb993f247 的 payload/.local/linxia-v2/ 包含 Lin-Xia-v2.png 和 Garage.png，未变更 UE 角色基线。
