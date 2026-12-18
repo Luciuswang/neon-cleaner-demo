@@ -1070,3 +1070,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## 河谷玩法评审 · 2026-12-17
 
 [双角色与验收](tasks/river-pitch-duel-20261217.md) · [《送我一程》计划](../experiments/river-ue-print/design/duel/plan.zh-CN.md)。独立提案和盲审后只批准 D4.1 双人验证。保留单命 4v4，双方主动确认，射手固定付 15 发。纸面检查通过，未改游戏或发布。下一步先测双人取消、绑定、实际落点与弱网，再决定是否进入八人局。
+
+## 林夏《早一秒》 · 2026-12-18
+
+[制作与复现](tasks/lx-one-second-20261218.md) · [终版检查](qa/lx-one-second-20261218.json)。独立 Blender 短片已完成，30 秒共 900 帧。以供氧接口改装呈现营救创伤，配有字幕和合成声音。下一步可测试无字幕叙事。UE 和 AI 影片验收结论不变。

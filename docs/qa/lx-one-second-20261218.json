@@ -1,0 +1,26 @@
+{
+  "task_id": "lx-one-second-20261218",
+  "quality_profile": "offscreen-cinematic-v1",
+  "scope": "Blender standalone short only. UE and AI cinematic gates unchanged.",
+  "sha256": "d71a7f03b3072da58f8b3165f54a9e1215afc4837b18cd4a14e9346c9de18f02",
+  "bytes": 49643423,
+  "frames": 900,
+  "fps": 30.0,
+  "width": 1920.0,
+  "height": 1080.0,
+  "decoded_audio_peak": 23901,
+  "audio_seconds_including_AAC_padding": 30.0,
+  "duplicates": 0,
+  "dark_frames_outside_fades": [],
+  "largest_changes": [
+    751,
+    691,
+    301,
+    601,
+    211,
+    511,
+    121,
+    421
+  ],
+  "qa": "Independent preview CONDITIONAL PASS. Changed spoken subtitle count to ascending and retained oxygen countdown. Final decoded sequentially and inspected in sampled views."
+}
