@@ -1074,3 +1074,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## 林夏《早一秒》 · 2026-12-18
 
 [制作与复现](tasks/lx-one-second-20261218.md) · [终版检查](qa/lx-one-second-20261218.json)。独立 Blender 短片已完成，30 秒共 900 帧。以供氧接口改装呈现营救创伤，配有字幕和合成声音。下一步可测试无字幕叙事。UE 和 AI 影片验收结论不变。
+
+## 林夏与旧金山 · 写实电影设定初稿 · 2026-12-18
+
+用户要求先确认人物和城市视觉。私有素材目录 `.local/private-sources/linxia-film-concepts-v1/` 中的 Lin-Xia.png 为露脸特写及全身服装，San-Francisco.png 为海湾坡顶远景。两图已目视检查，属于候选稿。场景背影多了背包与帽衫，未锁定跨镜服装。下一步先确认脸与硅基造物的造型。保持旧 UE 参考和影片验收状态不变。
