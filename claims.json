@@ -14,6 +14,21 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
+    },
+    "lx-sf2046-20261218": {
+      "base_commit": "9b7a38ffb6008ad7e3140ad5e02dc7291e31b823",
+      "branch": "codex/character-continuity-pipeline",
+      "expires_at": "2026-12-18T19:38:39.297767+00:00",
+      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
+      "scopes": [
+        "tools/sf2046",
+        ".local/sf2046",
+        "docs/tasks/lx-sf2046-20261218.md",
+        "docs/handoff.md",
+        "docs/sprint-2026-08-24.md"
+      ],
+      "task_id": "lx-sf2046-20261218",
+      "updated_at": "2026-12-18T11:38:39.297767+00:00"
     }
   },
   "schema": 1
