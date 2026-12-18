@@ -1086,3 +1086,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## 林夏 V3 · 2026-12-18
 
 按新参考重画神态和站姿。正面近景采用收下巴直视、松辫与高领，正面全身穿长裤，车库侧身稿保留短裤。目视确认腰胯与摩托轮廓分开，肩部龙纹细节仍须统一。三图为候选稿，未锁定 UE 或电影连续性。独立私有快照 fbdf41e5d8d2a3ab5fb5d498c7644fa5a2f9bf7ee13fbdee3843bcf1828cc3cd 的 payload/.local/linxia-v3/ 中保存 Portrait.png、Full.png、Garage.png。
+
+## 林夏 V4 · 2026-12-18
+
+用户认可 V3 全身图的人物形象，明确采用紧身长裤。保留该图作为面貌和神态参考。V4 服装候选加入玫红立领光带、青色护腕与贴身骑行皮裤，目视检查全身造型和双腿轮廓。后续服装定稿仍待确认，沿用 V3 的面貌基准。独立私有快照 038e6705cea0b1ad80596cd3629d1bbcd04158e861dbd7d89665fd2bbd8e7166 中保存 payload/.local/linxia-v4/Full.png。

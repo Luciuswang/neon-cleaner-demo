@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261218T101737Z-8bcdcecef1",
+  "task_id": "lx-film-design-v4-20261218",
+  "timestamp_utc": "2026-12-18T10:17:37.166539+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: retain Lin Xia identity and refine cyberpunk riding outfit",
+  "commit_shas": [
+    "6431bfca4ad41547983787a649dcc4cdba41e5b9"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
