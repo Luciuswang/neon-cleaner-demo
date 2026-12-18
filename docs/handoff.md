@@ -1102,3 +1102,7 @@ The user selected GPT-6.3 Astra for this task. This supersedes the preflight blo
 ## 旧金山湾 01 · 2026-12-18
 
 [潮线以上](tasks/lx-sf-bay-20261218.md)已交付五张原画、三机位勘景文件、尺度图和离线设定册。下一步先验证一跨钢架和第一组街屋。
+
+## 坡街修车库 02 · 2026-12-18
+
+[侧院布局与鸟瞰](tasks/lx-sf-sideyard-20261218.md)替代 01 的车库位置。主路贯通，前院右转下坡。下一步核对车辆在接坡上的动态接地。

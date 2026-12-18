@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261218T111452Z-4f3f2b44e4",
+  "task_id": "lx-sf-sideyard-20261218",
+  "timestamp_utc": "2026-12-18T11:14:52.580389+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: relocate the workshop to a side lot and verify its exit from above",
+  "commit_shas": [
+    "1f8b93592a5c4ee814bb4c10e4463302fe4b1523"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
