@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "event_id": "20261219T013609Z-8f43d2a9c1",
+  "task_id": "biweekly-report-2026-12-19",
+  "timestamp_utc": "2026-12-19T01:36:09.538297+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "done",
+  "summary": "Published the Dec 6-19 biweekly report and emailed it to both requested recipients.",
+  "commit_shas": [
+    "940a157"
+  ],
+  "evidence": [
+    "docs/reports/biweekly-2026-12-06-to-2026-12-19.md",
+    ".local/reports/biweekly-2026-12-19T013149.864747_0000.json",
+    "gmail:1a28bf0e684dbc57"
+  ],
+  "blockers": [
+    "Private asset restore stopped on unrelated existing vault changes; preserved without syncing."
+  ],
+  "next_action": "Run real-device Riverfall tests and close the final Neon Cleaner cinematic gate before claiming release."
+}
