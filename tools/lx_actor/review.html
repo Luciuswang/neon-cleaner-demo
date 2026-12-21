@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>林夏 · 霓虹清道夫 | UE 5.8.1 静态定妆</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#f3f3f3;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1510px,94%);margin:auto;padding:28px 0 64px}header,nav,footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}header span,small,.mono{font:12px Consolas,monospace;letter-spacing:1.6px;color:#aab5c1}
+b{color:#85edce}header strong{font-weight:500;letter-spacing:3px}nav{gap:6px;padding:12px 0}
+button,a{color:inherit}button{font:inherit;font-size:14px;cursor:pointer;background:#1a202b;border:1px solid #242c38;padding:9px 18px;border-radius:3px}
+button:hover,button[aria-pressed=true]{background:#e6edf3;color:#111}button:focus-visible{outline:2px solid #85edce}
+article{display:grid;grid-template-columns:1fr minmax(238px,24%);background:#10151e;border-top:1px solid #39404a}
+figure{display:flex;align-items:center;justify-content:center;gap:1px;margin:0;background:#080d15;height:min(75vh,1020px);min-height:360px}
+figure a{display:block;min-width:0;height:100%}figure img{display:block;height:100%;width:100%;object-fit:contain}
+aside{padding:clamp(18px,3vw,46px);align-self:center}h1{margin:10px 0;font-size:42px;letter-spacing:6px}h2{font-size:19px;font-weight:500;margin:0 0 20px}
+p{color:#bec7d4;line-height:1.9}hr{border:0;border-top:1px solid #39404a;margin:25px 0}
+footer{justify-content:space-between;color:#8996a9;font-size:13px;padding-top:18px}a:hover{color:#90e8cf}
+#label{color:#e598b7}#note{min-height:90px}
+@media(max-width:840px){article{display:flex;flex-direction:column}figure{height:60vh;min-height:0}aside{width:100%}h1{font-size:28px}button{padding:6px 10px}#note{min-height:0}header{gap:4px}hr{margin:12px 0}}
+</style>
+<main>
+<header><strong>霓虹清道夫　 /　演员定妆</strong><span>LIN XIA　 ·　 UE 5.8.1　 /　 METAHUMAN</span></header>
+<article><figure id="frame"></figure><aside>
+<div class="mono" id="label"></div><h1>林夏</h1><h2 id="title"></h2><p id="note" aria-live="polite"></p>
+<hr><b>本轮仅评静态造型</b><p>头发分缝、编辫质感及唇形仍需对照。官方 8K 纹理、动态绑定和连续表演尚未通过验收。</p>
+<small>2026.12.21　 /　 SAN FRANCISCO</small>
+</aside></article>
+<nav id="tabs" aria-label="镜头选择"></nav>
+<footer><span>点击画面查看原尺寸　 ·　 ← → 切换镜头</span><span>离屏实渲　 /　 8 张静帧</span></footer>
+</main>
+<script>
+const views=[
+['定妆主照','Key','玫红轮廓光和冷色侧光下，核对眼神、衣领与左耳四段薄荷绿灯。'],
+['全身三视图','Full Side Rear','同一套角色和装备，按本人正面、左侧、背面排列。点击任一角度可单独放大。'],
+['正脸','Front','中性棚光。核对眉骨、眼距、鼻尖、唇线和下颌。'],
+['左前侧','Portrait','从林夏的左前方观察耳挂和发际线，检查编辫与立领的衔接。'],
+['侧脸校形','Profile','为露出鼻唇与下颌轮廓，这个镜头临时隐藏了独立编辫。全身侧面保留编辫。'],
+['左耳特写','LeftEar','银色耳夹固定上端，石墨色弧架沿耳廓下缘延伸到耳垂转轴。四段灯在本人左耳。'],
+['全身正面','Full','右前臂护具、左上臂纹身、左腰红绳与右腿玫红斜纹。手臂为静态收臂姿势。'],
+['全身侧面','Side','核对下颌、耳挂、辫根、袖笼、腰带与靴子的轮廓。'],
+['全身背面','Rear','检查单辫走向、背带与兜帽的关系。']
+]
+const el=id=>document.getElementById(id)
+let index=0
+function show(i){
+ index=(i+views.length)%views.length
+ const [title,keys,copy]=views[index]
+ el('title').textContent=title
+ el('note').textContent=copy
+ el('label').textContent='LOOK　 /　 0'+(index+1)
+ el('frame').replaceChildren(...keys.split(' ').map(key=>{
+ const a=document.createElement('a'),img=document.createElement('img')
+ a.href=img.src=key+'.png'
+ a.target='_blank'
+ a.rel='noopener'
+ img.alt=title+' · '+key
+ a.appendChild(img)
+ return a
+ }))
+ Array.from(el('tabs').children).forEach((b,k)=>b.setAttribute('aria-pressed',k===index))
+}
+views.forEach(([name],i)=>{const b=document.createElement('button')
+ b.textContent=name
+ b.onclick=()=>show(i)
+ el('tabs').appendChild(b)})
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(index+1)
+ if(e.key==='ArrowLeft')show(index-1)})
+show(0)
+</script>
+</html>

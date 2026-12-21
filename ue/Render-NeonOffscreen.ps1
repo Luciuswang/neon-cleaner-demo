@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept','RiverAstra','RiverCombat')]
+    [ValidateSet('Default','Side','Rear','Hands','HandsRight','Establishing','Bridge','RiverArt','RiverVillage','RiverConcept','RiverAstra','RiverCombat','LinXia')]
     [string]$View = 'Side',
     [ValidateSet('Build','Verify','Compare','Motion','Play')][string]$RiverPass = 'Build',
     [ValidateSet('Off','Baseline','Check','Sequence','Roster')][string]$CombatFX = 'Off',
@@ -27,6 +27,21 @@ if ($View -notin 'RiverConcept','RiverAstra','RiverCombat' -and (Get-Process Unr
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'A fresh evidence directory is required; existing evidence is never overwritten.' }
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
+if ($View -eq 'LinXia') {
+    $base=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+    $uproject=Join-Path $base '.local/lx-actor/Studio/LinXia.uproject'
+    $script=Join-Path $base 'tools/lx_actor/stage.py'
+    $engine=Join-Path $UEPath 'Engine/Binaries/Win64/UnrealEditor.exe'
+    $log=Join-Path $OutputDirectory 'editor.log'
+    if (!(Test-Path -LiteralPath $uproject)) {throw 'Set up the private Lin Xia editor project first.'}
+    $env:LX_OUT=$OutputDirectory
+    $argsUE=@(('"'+$uproject+'"'),'/Engine/Maps/Entry','-RenderOffscreen','-NoSplash','-unattended','-NoSound','-NoP4','-NoLiveCoding','-NoRestoreOpenAssetTabs','-NoAutoSave','-NoSteam','-NoCrashDialog','-ResX=960','-ResY=720',('-abslog="'+$log+'"'),('-ExecCmds="py '+$script.Replace('\','/')+'"'))
+    $p=Start-Process -FilePath $engine -ArgumentList $argsUE -WindowStyle Hidden -PassThru
+    $null=$p.Handle
+    if (!$p.WaitForExit(3600000)) {throw "Lin Xia editor timeout, inspect $log"}
+    if ($p.ExitCode -ne 0 -or !(Test-Path (Join-Path $OutputDirectory 'complete.json'))) {throw "Incomplete portrait stage, inspect $log"}
+    return
+}
 if ($View -eq 'RiverCombat') {
     $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
     $primary=Join-Path $root 'experiments\river-ue-art\RiverArt.uproject'

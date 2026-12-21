@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261221T062838Z-8c016a0804",
+  "task_id": "lx-actor-20261221",
+  "timestamp_utc": "2026-12-21T06:28:38.352856+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: build and verify Lin Xia UE5.8 static MetaHuman wardrobe and portrait stage",
+  "commit_shas": [
+    "56fdc3fa04b11fa2289f548e98756447ba303a80"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
