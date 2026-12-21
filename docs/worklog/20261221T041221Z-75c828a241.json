@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261221T041221Z-75c828a241",
+  "task_id": "lx-turnaround-20261221",
+  "timestamp_utc": "2026-12-21T04:12:21.124916+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: stage Lin Xia turnaround and facial references for user approval before MetaHuman work",
+  "commit_shas": [
+    "3c59cbaef8024833abbffa0d46bda8c789060726"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
