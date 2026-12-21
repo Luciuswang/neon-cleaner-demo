@@ -11,23 +11,43 @@ b{color:#85edce}header strong{font-weight:500;letter-spacing:3px}nav{gap:6px;pad
 button,a{color:inherit}button{font:inherit;font-size:14px;cursor:pointer;background:#1a202b;border:1px solid #242c38;padding:9px 18px;border-radius:3px}
 button:hover,button[aria-pressed=true]{background:#e6edf3;color:#111}button:focus-visible{outline:2px solid #85edce}
 article{display:grid;grid-template-columns:1fr minmax(238px,24%);background:#10151e;border-top:1px solid #39404a}
-figure{display:flex;align-items:center;justify-content:center;gap:1px;margin:0;background:#080d15;height:min(75vh,1020px);min-height:360px}
-figure a{display:block;min-width:0;height:100%}figure img{display:block;height:100%;width:100%;object-fit:contain}
+figure{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin:0;background:#080d15;height:min(75vh,1020px);min-height:360px;min-width:0}
+figure section{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.images{display:flex;min-height:0;gap:1px}
+figure a{flex:1;display:grid;place-items:center;min-width:0;container-type:size;cursor:zoom-in}
+figure img{display:block;height:100%;width:100%;object-fit:contain;min-height:0;min-width:0}
+figure .crop{width:min(100cqw,calc(100cqh * var(--ratio)));height:auto;aspect-ratio:var(--ratio);object-fit:cover}
+.caption{text-align:center;letter-spacing:2px;font-size:13px;padding:8px 0;background:#161e29;color:#85edce}
+section+section .caption{color:#f4b5ce}
+#compare{display:flex;align-items:center;gap:8px;border-color:#85edce;color:#85edce;background:transparent;min-height:44px}
+#compare[aria-pressed=true],#compare:hover{background:#85edce;color:#0b0e14}
+#compare::before{content:"";width:14px;height:13px;border:1px solid;border-radius:2px;background:linear-gradient(90deg,currentColor 42%,transparent 42%)}
+button:focus-visible,a:focus-visible{outline:2px solid #85edce;outline-offset:-2px}
+#status{color:#f4b5ce;font-size:13px}
 aside{padding:clamp(18px,3vw,46px);align-self:center}h1{margin:10px 0;font-size:42px;letter-spacing:6px}h2{font-size:19px;font-weight:500;margin:0 0 20px}
 p{color:#bec7d4;line-height:1.9}hr{border:0;border-top:1px solid #39404a;margin:25px 0}
 footer{justify-content:space-between;color:#8996a9;font-size:13px;padding-top:18px}a:hover{color:#90e8cf}
 #label{color:#e598b7}#note{min-height:90px}
-@media(max-width:840px){article{display:flex;flex-direction:column}figure{height:60vh;min-height:0}aside{width:100%}h1{font-size:28px}button{padding:6px 10px}#note{min-height:0}header{gap:4px}hr{margin:12px 0}}
+@media(max-width:840px){
+ main{padding:14px 0 30px}article{display:flex;flex-direction:column}figure{height:min(66svh,108vw);min-height:0}
+ figure.paired{height:min(66svh,calc(52vw + 40px))}figure.paired.body{height:min(74svh,calc(90vw + 40px))}
+ figure.paired.trio{grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);height:min(98svh,calc(110vw + 80px))}
+ aside{width:100%}h1{font-size:28px}button{padding:6px 8px;min-height:44px}
+ #note{min-height:0}header{gap:6px;margin-bottom:0}header span{order:3;width:100%;font-size:10px}
+ header strong{letter-spacing:1px}hr{margin:12px 0}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+}
 </style>
 <main>
-<header><strong>霓虹清道夫　 /　演员定妆</strong><span>LIN XIA　 ·　 UE 5.8.1　 /　 METAHUMAN</span></header>
+<header><strong>霓虹清道夫　 /　演员定妆</strong><span>LIN XIA　 ·　 UE 5.8.1　 /　 METAHUMAN</span>
+<button id="compare" aria-pressed="false" aria-controls="frame" aria-keyshortcuts="C" title="切换设定对照 (C)">对照设定</button></header>
+<nav id="tabs" aria-label="镜头选择"></nav>
+<div id="status" role="status"></div>
 <article><figure id="frame"></figure><aside>
 <div class="mono" id="label"></div><h1>林夏</h1><h2 id="title"></h2><p id="note" aria-live="polite"></p>
 <hr><b>本轮仅评静态造型</b><p>头发分缝、编辫质感及唇形仍需对照。官方 8K 纹理、动态绑定和连续表演尚未通过验收。</p>
 <small>2026.12.21　 /　 SAN FRANCISCO</small>
 </aside></article>
-<nav id="tabs" aria-label="镜头选择"></nav>
-<footer><span>点击画面查看原尺寸　 ·　 ← → 切换镜头</span><span>离屏实渲　 /　 8 张静帧</span></footer>
+<footer><span>点击查看原图　 ·　 ← → 切换镜头　 ·　 C 对照设定</span><span>离屏实渲　 /　 8 张静帧</span></footer>
 </main>
 <script>
 const views=[
@@ -42,30 +62,82 @@ const views=[
 ['全身背面','Rear','检查单辫走向、背带与兜帽的关系。']
 ]
 const el=id=>document.getElementById(id)
-let index=0
+// Original sheet, crop aspect ratio and object position. Keep both originals intact.
+const references={
+ Key:['LeftEar',864/1024,'left'],
+ Front:['Face',1,'left'],
+ Portrait:['Face',1,'center'],
+ Profile:['Face',1,'right'],
+ LeftEar:['LeftEar',672/1024,'right'],
+ Full:['Turnaround',.5,'6.25%'],
+ Side:['Turnaround',.5,'50.8%'],
+ Rear:['Turnaround',.5,'93.55%']
+}
+let index=0,compare=false
+const frame=el('frame')
+function panel(keys,isReference,title){
+ const section=document.createElement('section'),images=document.createElement('div')
+ images.className='images'
+ section.append(images)
+ for(const key of keys){
+  const a=document.createElement('a'),img=document.createElement('img')
+  let path=key+'.png'
+  if(isReference){
+   const [sheet,ratio,position]=references[key]
+   path='Reference/'+sheet+'.png'
+   img.className='crop'
+   img.style.setProperty('--ratio',ratio)
+   img.style.objectPosition=position+' center'
+   img.onerror=()=>{
+    if(!frame.contains(section))return
+    compare=false
+    show(index)
+    el('status').textContent='未能载入 '+path+'，已切回实渲画面。'
+   }
+  }
+  a.href=img.src=path
+  a.target='_blank'
+  a.rel='noopener'
+  img.alt=(isReference?'设定稿':'UE 实渲')+' · '+title+' · '+key
+  a.append(img)
+  images.append(a)
+ }
+ if(compare){
+  const caption=document.createElement('div')
+  caption.className='caption'
+  caption.textContent=isReference?'设定稿':'UE 实渲'
+  section.append(caption)
+ }
+ return section
+}
 function show(i){
  index=(i+views.length)%views.length
  const [title,keys,copy]=views[index]
  el('title').textContent=title
  el('note').textContent=copy
  el('label').textContent='LOOK　 /　 0'+(index+1)
- el('frame').replaceChildren(...keys.split(' ').map(key=>{
- const a=document.createElement('a'),img=document.createElement('img')
- a.href=img.src=key+'.png'
- a.target='_blank'
- a.rel='noopener'
- img.alt=title+' · '+key
- a.appendChild(img)
- return a
- }))
+ el('status').textContent=''
+ el('compare').setAttribute('aria-pressed',compare)
+ const shots=keys.split(' ')
+ frame.className=compare?'paired '+(shots.length>1?'trio':references[keys][0]==='Turnaround'?'body':''):''
+ frame.replaceChildren(panel(shots,false,title))
+ if(compare)frame.append(panel(shots,true,title))
  Array.from(el('tabs').children).forEach((b,k)=>b.setAttribute('aria-pressed',k===index))
 }
 views.forEach(([name],i)=>{const b=document.createElement('button')
  b.textContent=name
  b.onclick=()=>show(i)
  el('tabs').appendChild(b)})
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(index+1)
- if(e.key==='ArrowLeft')show(index-1)})
+el('compare').onclick=()=>{compare=!compare;show(index)}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return
+ if(e.key.toLowerCase()==='c'&&!e.repeat)el('compare').click()
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  show(index+(e.key==='ArrowRight'?1:-1))
+  if(el('tabs').contains(document.activeElement))el('tabs').children[index].focus()
+ }
+})
 show(0)
 </script>
 </html>

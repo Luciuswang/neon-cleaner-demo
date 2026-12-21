@@ -539,6 +539,10 @@ for i in range(260):
                  coat(a+da+radius*.76,z+dl*.5,lift),coat(a+da*2,z+dl,lift)],
          [(0,1,2),(0,2,3)])
 # Preserve native coordinate geometry for FBX, reflect centimetre data for UE.
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from neckline import drop
+for group in groups.values():
+    group["v"]=[(x,y,z-drop(y,z)) for x,y,z in group["v"]]
 for ob in list(bpy.context.scene.objects):
     bpy.data.objects.remove(ob,do_unlink=True)
 deliver=[]

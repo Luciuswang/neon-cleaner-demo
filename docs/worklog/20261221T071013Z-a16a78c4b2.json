@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261221T071013Z-a16a78c4b2",
+  "task_id": "lx-actor-polish-20261221",
+  "timestamp_utc": "2026-12-21T07:10:13.438970+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: refine Lin Xia V03 fitting and validate the rendered MetaHuman geometry; static review conditional, Epic rig and motion pending",
+  "commit_shas": [
+    "edd0c824d3cc67f304cc19e2eb8eb0adceee4a3b"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}

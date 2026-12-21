@@ -22,6 +22,9 @@ def warm_hair(pass_id):
 def deliver():
     yield from warm_hair(0)
     groom=next(m for m in actor.get_components_by_class(u.GroomComponent) if m.get_name()=='Hair')
+    # Test the native ponytail independently. The new braided nape occupies
+    # two of the existing background probe pixels in the fully dressed view.
+    lx_worn['braid'].set_actor_hidden_in_game(True)
     for i in range(3):
         if i:groom.set_hair_length_scale_enable(False)
         trim_hair(actor)
@@ -32,26 +35,34 @@ def deliver():
         log('Tail check '+str(sample))
         if min(sample)>86:break
     else:raise RuntimeError('Loose ponytail still visible behind the plait')
+    lx_worn['braid'].set_actor_hidden_in_game(False)
+    yield from wait(12)
 
+    # The rear softbox points straight through the hair in a frontal portrait.
+    # Use it only to show the back of the jacket and the trouser seams.
+    softbox=rig[6].get_component_by_class(u.RectLightComponent)
     for name,where in [('Full',(0,585,121)),('Side',(585,0,121)),('Rear',(0,-585,121))]:
+        softbox.set_intensity(1790*.008 if name=='Rear' else 0.)
         yield from capture(name,where,(0,0,82),1440,2400,11.35,54,-.25)
+    softbox.set_intensity(0.)
     stage_set[1].set_actor_hidden_in_game(True)
     yield from capture('LeftEar',(120,18,154),(7,0,153),1400,1400,5.5,54,-.18)
     yield from capture('Front',(0,202,175),(0,0,154),1800,1800,10,54,-.31)
-    yield from capture('Portrait',(78,186,173),(0,0,151),1620,1800,11,54,-.27)
+    yield from capture('Portrait',(103,173,180),(0,0,152),1620,1800,10.2,54,-.30)
     lx_worn['braid'].set_actor_hidden_in_game(True)
     yield from capture('Profile',(193,0,157),(0,0,153),1500,1500,10.5,54,-.25)
     lx_worn['braid'].set_actor_hidden_in_game(False)
-    for item,power,tint in zip(rig,(2580,910,3400,2400,650,740),
-            ((255,229,209),(169,212,255),(219,145,168),(158,224,255),(142,184,224),(218,195,202))):
+    for item,power,tint in zip(rig,(2470,1320,4150,2970,640,740,0,235),
+            ((255,237,217),(181,213,255),(235,151,175),(169,233,255),
+             (157,189,227),(218,195,202),(225,228,252),(246,248,255))):
         light=item.get_component_by_class(u.RectLightComponent)
         light.set_intensity(power*.008)
         light.set_light_color(u.LinearColor(*((v/255.)**2.2 for v in tint),1.))
     back=stage_set[0].get_component_by_class(u.StaticMeshComponent).get_material(0)
-    back.set_vector_parameter_value('Tint',u.LinearColor(.066,.081,.12,1.))
-    back.set_scalar_parameter_value('Glow',.94)
+    back.set_vector_parameter_value('Tint',u.LinearColor(.092,.125,.18,1.))
+    back.set_scalar_parameter_value('Glow',1.24)
     yield from wait(25)
-    yield from capture('Key',(94,202,173),(0,0,148),1920,1920,13,64,-.19)
+    yield from capture('Key',(91,198,182),(0,0,149),1920,1920,12.55,64,-.20)
     report={'profile':'offscreen-cinematic-v1','mode':'static','asset':ch.get_path_name(),
         'can_build':C.can_build_meta_human(ch),'body':'rest pose fitting duplicate',
         'parts':{name:ob.get_component_by_class(u.StaticMeshComponent).get_editor_property('static_mesh').get_path_name() for name,ob in lx_worn.items()},

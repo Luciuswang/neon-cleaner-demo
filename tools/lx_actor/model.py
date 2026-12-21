@@ -146,3 +146,53 @@ def director_pass(person):
     reshape(person,{(44,20):(.00,.02,.123),(51,35):(.02,0,.106),(52,36):(.01,0,.095),(53,37):(.00,.00,-.035),
         (9,16):(.045,-.01,-.12),(47,31):(.055,.01,.077),(48,32):(.105,.03,.025),
         (77,24):(-.025,.018,.025),(67,45):(.02,-.01,.035)}, {5:(0,.015,.104),4:(0,.01,-.145),64:(0,-.07,.027),62:(0,-.015,.02)})
+
+
+def closeup_pass(person):
+    """Fit the approved front and quarter views; keep the ear attachment region fixed."""
+    skin=person.skin_settings
+    skin.accents.lips.saturation=.24
+    skin.accents.lips.lightness=.455
+    skin.accents.cheeks.redness=.526
+    skin.accents.nose.redness=.533
+    skin.skin.roughness=1.025
+    skin.freckles.density=.19
+    skin.freckles.strength=.342
+    C.commit_skin_settings(person,skin)
+    eyes=person.eyes_settings
+    for eye in (eyes.eye_left,eyes.eye_right):
+        eye.pupil.dilation=.735
+        eye.iris.global_tint=u.LinearColor(1.,.79,.55,1.)
+        eye.iris.primary_color_v=.46
+        eye.sclera.use_custom_tint=True
+        eye.sclera.tint=u.LinearColor(.78,.73,.69,1.)
+    C.commit_eyes_settings(person,eyes)
+    for _ in range(2):
+        reshape(person,{
+            (77,24):(-.01,.035,-.145),(10,26):(.01,.01,-.04),(78,25):(-.02,.015,.06),
+            (33,19):(.03,0,-.055),(44,20):(.075,0,-.035),(51,35):(.06,0,.01),
+            (52,36):(.075,0,-.065),(53,37):(.085,0,.005),(22,18):(.045,0,.046),
+            (47,31):(-.085,.065,.026),(48,32):(-.19,.07,.065),(49,34):(-.09,.06,.06),
+            (9,16):(-.07,.01,.125),(3,30):(-.17,.025,.185),(2,29):(-.20,.04,.09),
+            (63,43):(-.22,.06,.15),(66,23):(-.145,0,.03),(67,45):(.025,.035,-.018)
+        },{5:(0,.085,.045),4:(0,-.015,.14),50:(0,.065,.06),
+           62:(0,.005,.22),59:(0,.015,-.075),64:(0,-.16,-.026),65:(0,.09,-.035)})
+
+
+def profile_pass(person):
+    """Narrow the lower face and soften the tip in the left profile."""
+    skin=person.skin_settings
+    skin.freckles.density=.225
+    skin.freckles.strength=.39
+    C.commit_skin_settings(person,skin)
+    for _ in range(2):
+        reshape(person,{
+            (67,45):(-.056,.016,.04),(70,74):(-.046,.012,.005),
+            (2,29):(-.18,.02,.105),(1,28):(-.16,.025,.14),
+            (63,43):(-.205,.09,.165),(3,30):(-.14,.04,.115),
+            (47,31):(-.02,.056,.075),(9,16):(-.025,.01,.02),
+            (33,19):(.06,.015,-.01),(22,18):(.04,.01,.018),
+            (44,20):(.04,0,.032),(52,36):(.034,.01,.03),
+            (77,24):(-.01,.0,-.05),(78,25):(.0,.01,.04)
+        },{64:(0,-.195,.145),65:(0,-.05,.03),62:(0,-.005,.14),
+           4:(0,.03,.015),5:(0,.095,.10),50:(0,.09,.045)})

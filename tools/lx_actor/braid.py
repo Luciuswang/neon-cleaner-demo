@@ -9,6 +9,9 @@ from random import Random
 import bpy
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from neckline import drop
 
 ROOT=Path(__file__).resolve().parents[2]
 BODY=ROOT/'.local/lx-actor/probe/Source_Body.fbx'
@@ -101,11 +104,13 @@ def closed(mat,rings):
 
 def plait():
     from bisect import bisect_left
-    colors=[material('Espresso',(.042,.021,.012),.61),
-            material('Chestnut',(.066,.032,.017),.59),
-            material('BlackTea',(.024,.012,.008),.64),
-            material('Auburn',(.096,.047,.024),.61),
-            material('Silk',(.133,.072,.038),.58)]
+    # The opaque underlayers are deliberately diffuse. Reserve the lighter
+    # chestnut tones for narrow strands, never a whole crossing.
+    colors=[material('Espresso',(.038,.024,.020),.70),
+            material('Chestnut',(.057,.035,.027),.65),
+            material('BlackTea',(.024,.015,.013),.79),
+            material('Auburn',(.078,.045,.035),.64),
+            material('Silk',(.097,.065,.047),.58)]
     # Resample by arc length, avoiding tight, regular coils at the collar.
     distance=[0.]
     for i in range(1,401):
@@ -117,79 +122,93 @@ def plait():
         return frame((i-1+(s-distance[i-1])/(distance[i]-distance[i-1]))/400)
     # A single shadowed, flattened backbone disappears behind overlapping fans.
     core=[]
-    for i in range(93):
-        p,r,u,w=along(length*i/92)
-        core.append([p+r*(.755*cos(k*tau/10)*u+.526*sin(k*tau/10)*w) for k in range(10)])
+    for i in range(73):
+        p,r,u,w=along(length*i/72)
+        core.append([p+r*(.69*cos(k*tau/10)*u+.418*sin(k*tau/10)*w) for k in range(10)])
     closed(colors[2],core)
     start=0.
     j=0
     while start<length-1.45:
         sign=(-1)**j
-        step=STEP*(.52+.48*along(start)[1]/2.3)*rand(.87,1.12)
-        span=min(length-start,step*rand(2.68,3.08))
-        phase=rand(-.28,.28)
+        step=STEP*(.52+.48*along(start)[1]/2.3)*rand(.84,1.17)
+        span=min(length-start,step*rand(2.77,3.28))
+        phase=rand(-.37,.37)
+        fullness=rand(.92,1.045)
+        roll=rand(-.45,.45)
+        drift=rand(-.15,.15)
         # Each broad lock emerges from behind its neighbour and folds inward.
         # Same coordinates drive its incised fibre ridges and the loose edges.
         def section(t):
             p,r,u,w=along(start+t*span)
             swell=sin(t*tau*.5)**.76
-            center=.145+.425*sin(t*tau*.5+.54)+.074*sin(t*tau+phase)
-            depth=-.145+.57*sin(t*tau*.5-.37)
+            center=.09+.456*sin(t*tau*.5+.58+drift)+.072*sin(t*tau+phase)
+            depth=-.18+.595*sin(t*tau*.5-.31)+.04*sin(t*tau+phase)
             c=p+r*(sign*center*u+depth*w)
             twist=sign*(.30*sin(t*tau-1)+phase)
             a=u*cos(twist)+w*sin(twist)
             b=w*cos(twist)-u*sin(twist)
-            return c,r*(.175+.39*swell)*a,r*(.15+.27*swell)*b
+            return c,r*(.09+.50*fullness*swell)*a,r*(.08+.35*swell)*b
+        # More samples on the outward arc. Sweep the shallow longitudinal
+        # grooves with the lock so the highlights follow the weave.
+        angles=[k*tau/48 for k in range(24)]+[tau*(.5+k/16) for k in range(8)]
+        ribs=[rand(.955,1.048) for _ in angles]
+        def surface(t,q):
+            return q+roll*(t-.5)+.105*sin(5*t+phase)*sin(q+.73)
         rings=[]
-        for i in range(18):
-            t=i/17
+        for i in range(14):
+            t=i/13
             c,a,b=section(t)
             ring=[]
-            for k in range(14):
-                angle=tau*k/14
-                rib=1+.075*sin(angle*5+3*t)+.061*cos(angle*7+phase)
+            for k,q in enumerate(angles):
+                angle=surface(t,q)
+                rib=ribs[k]+.016*sin(7*q+5*t+phase)
                 ring.append(c+rib*(a*cos(angle)+b*sin(angle)))
             rings.append(ring)
-        closed(colors[rng.choice([0,0,0,1,2])],rings)
+        closed(colors[rng.choice([0,0,0,2])],rings)
         # Differently tapered individual filaments fan across each crossing.
-        for k in range(28):
-            fly=k>=21
-            angle=(k/21)*tau+phase if not fly else rand(-.54,3.67)
-            twist=rand(-.77,.77)
-            h=rand(.005,.017) if fly else rand(.016,.039)
-            rise=rand(.19,.84) if fly else rand(.025,.115)
-            offset=rand(.01,.13)
-            stop=rand(.82,1.)
+        for k in range(35):
+            fly=k>=30
+            # Strands cluster in twos and threes. Drift across grooves
+            # slightly and tuck both ends into the body of the same lock.
+            if not k%3:
+                cluster=(k/30)*3.57-.19+rand(-.06,.06)
+                sweep=rand(-.27,.27)
+            angle=cluster+rand(-.09,.09) if not fly else rand(-.54,3.67)
+            twist=sweep+rand(-.08,.08) if not fly else rand(-.52,.52)
+            h=rand(.005,.010) if fly else rand(.009,.021)
+            rise=rand(.15,.49) if fly else rand(.014,.076)
+            offset=rand(.015,.20)
+            stop=rand(.80,.985)
             pts,thick=[],[]
-            for i in range(14):
-                f=i/13
+            for i in range(11):
+                f=i/10
                 t=offset+(stop-offset)*f
                 c,a,b=section(t)
-                q=angle+twist*t+.084*sin(9*t+k)
-                d=.84+(.21+rise)*sin(tau*f*.5)**.51+.031*cos(17*t+k)
+                q=surface(t,angle+twist*(t-.5)+.044*sin(8*t+k))
+                d=.87+(.16+rise)*sin(tau*f*.5)**.36+.018*cos(12*t+k)
                 px=c+(a*cos(q)+b*sin(q))*d
                 pts.append(px)
                 thick.append(h*(.21+.79*sin(f*tau*.5)**.56))
-            tone=rng.choices(colors,[25,27,27,16,5])[0]
-            add_tube(tone,pts,thick,3,.56)
+            tone=rng.choices(colors,[18,28,25,21,8])[0]
+            add_tube(tone,pts,thick,3,.78)
         start+=step
         j+=1
     print('Woven locks',j)
     # Finer broken hairs drift along the silhouette across multiple locks.
     # Keep the collar side tucked in, vary the ends to avoid a combed fringe.
-    for k in range(97):
+    for k in range(62):
         s=rand(.2,length-4)
         duration=min(rand(3.4,10.3),length-s)
         phase=rand(0,tau)
         side=rng.choice([-1,1])
         seed=rand(.45,1.34)
-        width=rand(.005,.013)
+        width=rand(.004,.010)
         pts,radii=[],[]
-        for i in range(20):
-            t=i/19
+        for i in range(16):
+            t=i/15
             c,r,u,w=along(s+t*duration)
             bulge=sin(tau*t*.5)**.65
-            x=.51+.56*bulge+.09*sin(t*9+phase)
+            x=.51+(.37+.19*seed)*bulge+.09*sin(t*9+phase)
             y=.32*sin(5*t+phase)+.24*bulge
             pts.append(c+r*(side*x*u+y*w)+seed*.17*sin(12*t+phase)*w)
             radii.append(width*(.22+.78*bulge))
@@ -203,21 +222,62 @@ def plait():
                  [knot+V((0,-z*.09,z+h)) for h in (.116,.068,-.068,-.116)],
                  [.89,1.003+.035*sin(k),1.007,.906],24,.9)
     # A soft uneven brush below the red tie. Layer in thin filaments.
-    for k in range(54):
+    for k in range(66):
         a=rand(0,tau)
-        far=k>=28
-        length=rand(6.2,10.8)
+        far=k>=24
+        tail=rand(6.2,10.8)
         radius=rand(.13,.81)
-        thickness=rand(.009,.033) if far else rand(.104,.252)
+        thickness=rand(.006,.019) if far else rand(.098,.219)
         pts,radii=[],[]
-        for i in range(23):
-            t=i/22
+        for i in range(17):
+            t=i/16
             b=a+.42*sin(4*t)+.22*sin(9*t+a)
             fan=radius*(.8+1.18*sin(t*2.04))+.13*t*sin(t*13+a)
             pts.append(knot+V((fan*cos(b)-.26*sin(4*t),
-                               fan*sin(b)-.28*sin(t*3.2)+.34*t*t,.2-length*t)))
+                               fan*sin(b)-.28*sin(t*3.2)+.34*t*t,.2-tail*t)))
             radii.append(thickness*(1.04-.99*t**2.6))
         add_tube(rng.choice(colors if far else colors[:3]),pts,radii,3 if far else 5,.62)
+
+
+def nape():
+    """Sweep staggered locks into the nape instead of ending at the hair tie."""
+    for k in range(2,7):
+        side=1 if k%2 else -1
+        z0=162.48-1.37*k+.13*sin(k*2.1)
+        offset=-.052*k*k
+        # Start inside the native swept groom. Fan out, cross, then tuck
+        # behind the adjoining lock. Slightly different depth on each pass.
+        a=V((side*(4.7-.11*k),4.1,z0))
+        b=V((side*(4.6-.16*k)+offset*.36,8.34+.16*sin(k*3),z0-1.27))
+        c=V((side*.86+offset,10.68-.10*k,z0-2.58+.22*cos(k)))
+        d=V((-side*.87+offset,5.78,z0-4.75))
+        if k==6:
+            c.x=-2.55
+            d=V((-3.64,6.7,151.68))
+        if k==5:
+            d=V((-2.95,6.19,151.59))
+        rings=[]
+        frames=[]
+        for i in range(15):
+            t=i/14
+            r=1-t
+            p=a*r**3+3*b*r*r*t+3*c*r*t*t+d*t**3
+            tangent=((b-a)*r*r+2*(c-b)*r*t+(d-c)*t*t).normalized()
+            lateral=tangent.cross(V((0,1,0))).normalized()
+            normal=lateral.cross(tangent)
+            s=.21+.82*sin(t*tau/2)**.74
+            u=lateral*(1.13+.19*sin(k))*s
+            v=normal*(.73+.12*sin(k*2.1))*s
+            frames.append((p,u,v))
+            rings.append([p+u*cos(q*tau/12)+v*sin(q*tau/12) for q in range(12)])
+        closed(parts[1 if k in (2,3,5) else 0],rings)
+        for j in range(12):
+            angle=(j+.32)*tau/24+rand(-.12,.12)
+            pts=[]
+            for i,(p,u,v) in enumerate(frames):
+                q=angle+.38*sin(i*.3+k*.84+j*.11)
+                pts.append(p+(u*cos(q)+v*sin(q))*(.89+(.18+.06*sin(j))*sin(i*tau/28)))
+            add_tube(parts[rng.choice((0,1,3,4))],pts,[.021*max(.08,sin(i*tau/28)) for i in range(15)],3,.6)
 
 
 def check():
@@ -246,12 +306,15 @@ def check():
                 rim.append((x,y,max(p[2] for p in ring)))
         def support(v):
             x,y,z=v
+            descent=drop(y,z)
+            v[2]=round(z-descent,6)
             if x>-8 or y>0 or not 143.8<z<149:
                 return
             surface=max(h+.072-1.07*((x-a)**2+(y-b)**2) for a,b,h in rim)
             # Gently compress the lock on approach, without changing the
             # underlying braid phase, radial ordering or attachment points.
             z-=.215*max(0,1-((x+11.6)/3.95)**2-((y+6.8)/3.85)**2)*max(0,1-((z-146.4)/2.6)**2)
+            z-=descent
             v[2]=round(z,6)
             gap=surface-z
             if gap>-.25:
@@ -291,4 +354,5 @@ def check():
 
 if __name__=='__main__':
     plait()
+    nape()
     check()
