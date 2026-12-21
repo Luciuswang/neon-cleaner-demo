@@ -14,21 +14,6 @@
       ],
       "task_id": "cinematic-polish-2026-10-30",
       "updated_at": "2026-10-30T11:24:39.782667+00:00"
-    },
-    "lx-actor-polish-20261221": {
-      "base_commit": "edd0c824d3cc67f304cc19e2eb8eb0adceee4a3b",
-      "branch": "codex/character-continuity-pipeline",
-      "expires_at": "2026-12-21T14:31:31.494755+00:00",
-      "owner": "c962db33-1d3e-4fe9-b725-02dd37288550",
-      "scopes": [
-        ".local/lx-actor",
-        "tools/lx_actor",
-        "docs/tasks/lx-actor-polish-20261221.md",
-        "docs/handoff.md",
-        "docs/sprint-2026-08-24.md"
-      ],
-      "task_id": "lx-actor-polish-20261221",
-      "updated_at": "2026-12-21T06:31:31.494755+00:00"
     }
   },
   "schema": 1
