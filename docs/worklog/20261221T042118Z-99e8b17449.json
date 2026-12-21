@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "event_id": "20261221T042118Z-99e8b17449",
+  "task_id": "lx-left-ear-20261221",
+  "timestamp_utc": "2026-12-21T04:21:18.844019+00:00",
+  "machine_id": "c962db33-1d3e-4fe9-b725-02dd37288550",
+  "branch": "codex/character-continuity-pipeline",
+  "status": "checkpoint",
+  "summary": "art: retain the mint left-ear device in the approved Lin Xia design",
+  "commit_shas": [
+    "5592c57bd8c76cce9499ef884ed195298c5d9307"
+  ],
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Read the task packet and latest QA before continuing.",
+  "provenance": "Written on the producing workstation; commit_shas are existing source checkpoints. The containing commit records this event; only remote events enter reports."
+}
